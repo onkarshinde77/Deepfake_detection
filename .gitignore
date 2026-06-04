@@ -1,5 +1,8 @@
 # I added
 data/
+dataset_analysis.csv
+split_info/
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
