@@ -1,1 +1,39 @@
-# Deepfake_detection
+## Total model is needed in our project
+1. RetinaFace (Use pretrained weights.)     # Model to detect face in the image
+2. EfficientNet-B4 
+- (This is the main deep learning model. Use pretrained weights.) 
+- (Model to extract features from the face)
+3. Attention Module (Use pretrained weights.)   # Module to focus on important features
+4. Dense Classifier                      # Classifier to classify the face as real or fake
+
+
+
+## Actual Pipeline
+
+Videos
+    ↓
+Frame Extraction (OpenCV)
+
+    ↓
+RetinaFace
+
+    ↓
+Face Crop
+
+    ↓
+224×224
+
+    ↓
+EfficientNet-B4
+
+    ↓
+Attention
+
+    ↓
+Dense Layer
+
+    ↓
+Sigmoid
+
+    ↓
+Real/Fake
