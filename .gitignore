@@ -2,7 +2,7 @@
 data/
 dataset_analysis.csv
 split_info/
-
+archive.zip
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
