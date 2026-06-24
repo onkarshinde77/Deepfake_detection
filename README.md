@@ -37,3 +37,23 @@ Sigmoid
 
     ↓
 Real/Fake
+
+
+
+
+#---------------------------------------------------------------------------------------------
+#---------------------------------------------------------------------------------------------
+#---------------------------------------------------------------------------------------------
+
+Spatial Artifacts :  (Information inside a single image/frame)
+Temporal Artifacts : (Information across multiple frames over time)
+
+
+## Deepfake artifacts mostly exist in:
+1. Eyes
+2. Mouth
+3. Skin Texture
+4. Face Boundary
+5. Jawline
+
+
