@@ -5,14 +5,9 @@ import torch.nn.functional as F
 
 class MultiHeadSelfAttention(nn.Module):
 
-    def __init__(
-        self,
-        embed_dim,
-        num_heads
-    ):
+    def __init__(self,embed_dim,num_heads):
 
         super().__init__()
-
         # Example:
         # embed_dim = 1792
         # num_heads = 8
@@ -22,40 +17,21 @@ class MultiHeadSelfAttention(nn.Module):
 
         # Dimension handled by each head
         self.head_dim = embed_dim // num_heads
-
-        assert (
-            self.head_dim * num_heads
-            == embed_dim
-        ), "embed_dim must be divisible by num_heads"
+        assert ( self.head_dim * num_heads == embed_dim), "embed_dim must be divisible by num_heads"
 
         # Query Linear Layer
-        self.query = nn.Linear(
-            embed_dim,
-            embed_dim
-        )
+        self.query = nn.Linear(embed_dim,embed_dim)
 
         # Key Linear Layer
-        self.key = nn.Linear(
-            embed_dim,
-            embed_dim
-        )
+        self.key = nn.Linear(embed_dim,embed_dim)
 
         # Value Linear Layer
-        self.value = nn.Linear(
-            embed_dim,
-            embed_dim
-        )
+        self.value = nn.Linear(embed_dim,embed_dim)
 
         # Final Projection Layer
-        self.fc_out = nn.Linear(
-            embed_dim,
-            embed_dim
-        )
+        self.fc_out = nn.Linear(embed_dim,embed_dim)   
 
-    def forward(
-        self,
-        x
-    ):
+    def forward(self,x):
 
         # x shape:
         # (batch_size, seq_len, embed_dim)
@@ -65,13 +41,10 @@ class MultiHeadSelfAttention(nn.Module):
 
         # Generate Query
         Q = self.query(x)
-
         # Generate Key
         K = self.key(x)
-
         # Generate Value
         V = self.value(x)
-
         # Split into multiple heads
 
         Q = Q.view(
@@ -94,19 +67,13 @@ class MultiHeadSelfAttention(nn.Module):
             self.num_heads,
             self.head_dim
         )
-
         # Rearrange dimensions
-
         Q = Q.transpose(1, 2)
         K = K.transpose(1, 2)
         V = V.transpose(1, 2)
 
         # Attention Score
-
-        attention_score = torch.matmul(
-            Q,
-            K.transpose(-1, -2)
-        )
+        attention_score = torch.matmul(Q,K.transpose(-1, -2))
 
         attention_score = (
             attention_score
@@ -115,36 +82,16 @@ class MultiHeadSelfAttention(nn.Module):
 
         # Softmax
 
-        attention_weights = F.softmax(
-            attention_score,
-            dim=-1
-        )
+        attention_weights = F.softmax(attention_score,dim=-1)
 
         # Weighted Sum
-
-        output = torch.matmul(
-            attention_weights,
-            V
-        )
-
+        output = torch.matmul(attention_weights,V)
         # Merge Heads
-
-        output = output.transpose(
-            1,
-            2
-        ).contiguous()
-
-        output = output.view(
-            batch_size,
-            seq_len,
-            self.embed_dim
-        )
+        output = output.transpose(1,2).contiguous()
+        output = output.view(batch_size,seq_len,self.embed_dim)
 
         # Final Linear Projection
-
-        output = self.fc_out(
-            output
-        )
+        output = self.fc_out(output)
 
         return output
 

@@ -17,39 +17,15 @@ class FeedForwardNetwork(nn.Module):
         # embed_dim = 1792
         # hidden_dim = 1792 * 4 = 7168
 
-        hidden_dim = (
-            embed_dim
-            * expansion_factor
-        )
-
+        hidden_dim = embed_dim * expansion_factor
         self.ffn = nn.Sequential(
-
-            # Expand features
-            nn.Linear(
-                embed_dim,
-                hidden_dim
-            ),
-
-            # Non-linearity
-            nn.GELU(),
-
-            # Regularization
-            nn.Dropout(
-                dropout
-            ),
-
-            # Compress back
-            nn.Linear(
-                hidden_dim,
-                embed_dim
-            )
+            nn.Linear(embed_dim, hidden_dim),  # Expand features
+            nn.GELU(),                         # Non-linearity
+            nn.Dropout(dropout),               # Regularization
+            nn.Linear(hidden_dim,embed_dim)    # Compress back
         )
 
-    def forward(
-        self,
-        x
-    ):
-
+    def forward(self,x):
         return self.ffn(x)
 
 

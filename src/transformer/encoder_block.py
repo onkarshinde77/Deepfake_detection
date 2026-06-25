@@ -36,55 +36,19 @@ class TransformerEncoderBlock(nn.Module):
         )
 
         # Second LayerNorm
-        self.norm2 = nn.LayerNorm(
-            embed_dim
-        )
+        self.norm2 = nn.LayerNorm(embed_dim)
 
         # Dropout
-        self.dropout = nn.Dropout(
-            dropout
-        )
+        self.dropout = nn.Dropout(dropout)
 
-    def forward(
-        self,
-        x
-    ):
-
-        # -------------------------
-        # Multi Head Attention
-        # -------------------------
-
-        attention_output = self.attention(
-            x
-        )
-
-        # Residual Connection
-        x = x + self.dropout(
-            attention_output
-        )
-
-        # Layer Normalization
-        x = self.norm1(
-            x
-        )
-
-        # -------------------------
-        # Feed Forward Network
-        # -------------------------
-
-        ff_output = self.feed_forward(
-            x
-        )
-
-        # Residual Connection
-        x = x + self.dropout(
-            ff_output
-        )
-
-        # Layer Normalization
-        x = self.norm2(
-            x
-        )
+    # Multi Head Attention
+    def forward(self,x):
+        attention_output = self.attention(x)
+        x = x + self.dropout(attention_output)  # Residual Connection
+        x = self.norm1(x)                       # Layer Normalization
+        ff_output = self.feed_forward(x)        # Feed Forward Network
+        x = x + self.dropout(ff_output)         # Residual Connection
+        x = self.norm2(x)                       # Layer Normalization
         return x
 
 
