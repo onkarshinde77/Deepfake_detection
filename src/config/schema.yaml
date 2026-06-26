@@ -1,0 +1,157 @@
+# ===========================================
+# Data Ingestion Configuration
+# ===========================================
+
+data_ingestion:
+  dataset_directory: data
+
+  artifact_directory: artifacts/data_ingestion
+
+  dataset_summary_file_name: dataset_summary.json
+
+# ===========================================
+# Video Validation Configuration
+# ===========================================
+
+video_validation:
+  artifact_directory: artifacts/video_validation
+
+  valid_video_directory: valid_videos
+
+  invalid_video_directory: invalid_videos
+
+  validation_report_file_name: validation_report.json
+
+# ===========================================
+# Frame Extraction Configuration
+# ===========================================
+
+frame_extraction:
+  artifact_directory: artifacts/frame_extraction
+
+  extracted_frame_directory: extracted_frames
+
+  frames_per_video: 32
+
+  frame_sampling_method: uniform
+
+# ===========================================
+# Face Detection Configuration
+# ===========================================
+
+face_detection:
+  artifact_directory: artifacts/face_detection
+
+  detected_face_directory: detected_faces
+
+  confidence_threshold: 0.80
+
+  save_failed_frames: true
+
+# ===========================================
+# Face Preprocessing Configuration
+# ===========================================
+
+face_preprocessing:
+  artifact_directory: artifacts/face_preprocessing
+
+  processed_face_directory: processed_faces
+
+  image_size: 224
+
+  normalize_mean:
+    - 0.485
+    - 0.456
+    - 0.406
+
+  normalize_std:
+    - 0.229
+    - 0.224
+    - 0.225
+
+# ===========================================
+# Dataset Creation Configuration
+# ===========================================
+
+dataset_creation:
+  artifact_directory: artifacts/dataset_creation
+
+  train_csv_file: train.csv
+
+  validation_csv_file: validation.csv
+
+  test_csv_file: test.csv
+
+  train_ratio: 0.70
+
+  validation_ratio: 0.15
+
+  test_ratio: 0.15
+
+  random_seed: 42
+
+# ===========================================
+# Model Preparation Configuration
+# ===========================================
+
+model_preparation:
+  artifact_directory: artifacts/model_preparation
+
+  efficientnet_model_name: efficientnet_b4
+
+  use_pretrained_weights: true
+
+  transformer_embedding_dimension: 1792
+
+  transformer_number_of_heads: 8
+
+  transformer_number_of_layers: 6
+
+  dropout_probability: 0.10
+
+# ===========================================
+# Model Training Configuration
+# ===========================================
+
+model_training:
+  artifact_directory: artifacts/model_training
+
+  batch_size: 8
+
+  learning_rate: 0.0001
+
+  weight_decay: 0.00001
+
+  number_of_epochs: 30
+
+  number_of_workers: 4
+
+  shuffle_training_data: true
+
+  pin_memory: true
+
+  save_best_model_only: true
+
+# ===========================================
+# Model Evaluation Configuration
+# ===========================================
+
+model_evaluation:
+  artifact_directory: artifacts/model_evaluation
+
+  metrics_file_name: metrics.json
+
+  confusion_matrix_file_name: confusion_matrix.png
+
+  roc_curve_file_name: roc_curve.png
+
+# ===========================================
+# Prediction Configuration
+# ===========================================
+
+prediction:
+  artifact_directory: artifacts/prediction
+
+  prediction_result_file_name: prediction_result.json
+
+  confidence_threshold: 0.50

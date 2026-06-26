@@ -1,9 +1,6 @@
 # I added
 data/
-dataset_analysis.csv
-split_info/
-archive.zip
-deepfake-detection-challenge/
+artifacts/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
