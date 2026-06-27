@@ -5,6 +5,8 @@ from src.components.data_ingestion import DataIngestion
 from src.components.video_validation import VideoValidation
 from src.exception.exception import CustomException
 from src.components.frame_extraction import FrameExtraction
+from src.components.face_detection import FaceDetection
+
 
 try:
     configuration = ConfigurationManager()
@@ -39,6 +41,20 @@ try:
     frame_extraction_artifact = frame_extraction.initiate_frame_extraction()
     print("\nFrame Extraction completed successfully.\n")
     print(frame_extraction_artifact)
+    
+    
+    # Stage 4 : Face Detection
+    face_detection_config = configuration.get_face_detection_config(
+        frame_extraction_artifact=frame_extraction_artifact
+    )
+    face_detection = FaceDetection(
+        face_detection_config=face_detection_config,
+        frame_extraction_artifact=frame_extraction_artifact
+    )
+    face_detection_artifact = face_detection.initiate_face_detection()
+    print("\nFace Detection completed successfully.\n")
+    print(face_detection_artifact)
+    
     
 except Exception as error:
     raise CustomException(error, sys)

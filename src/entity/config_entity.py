@@ -43,3 +43,16 @@ class FrameExtractionConfig:
     image_extension: str                # Extracted frame image extension.
     image_name_prefix: str              # Extracted frame file name prefix.
     frame_sampling_method: str          # Frame sampling strategy.
+    
+    
+@dataclass(frozen=True)
+class FaceDetectionConfig:
+    artifact_directory: Path         # Root directory for Face Detection artifacts.
+    detected_face_directory: Path    # Root directory containing detected faces.
+    deepfake_face_directory: Path    # Directory containing detected deepfake faces.
+    original_face_directory: Path    # Directory containing detected original faces.
+    detector_model: str              # Face detector model.
+    minimum_face_confidence: float   # Minimum confidence required for face detection.
+    save_frame_without_face: bool    # Whether to save frames without detected faces.
+    select_largest_face: bool        # Whether to keep only the largest detected face.
+    

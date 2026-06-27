@@ -32,6 +32,10 @@ face_detection:
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
   save_failed_frames: true
+  detector_model: mtcnn
+  minimum_face_confidence: 0.95
+  save_frame_without_face: false
+  select_largest_face: true
 
 # Face Preprocessing Configuration
 face_preprocessing:

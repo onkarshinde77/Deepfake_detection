@@ -46,3 +46,14 @@ class FrameExtractionArtifact:
     extracted_frame_directory: Path     # Root directory containing all extracted frames.
     deepfake_frame_directory: Path      # Directory containing extracted deepfake frames.
     original_frame_directory: Path      # Directory containing extracted original frames.
+    
+@dataclass(frozen=True)
+class FaceDetectionArtifact:
+    artifact_directory: Path         # Root directory containing Face Detection artifacts.
+    detected_face_directory: Path    # Root directory containing detected faces.
+    deepfake_face_directory: Path    # Directory containing detected deepfake faces.
+    original_face_directory: Path    # Directory containing detected original faces.
+    
+    
+    
+    

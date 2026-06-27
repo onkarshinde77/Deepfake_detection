@@ -10,11 +10,13 @@ from src.entity.config_entity import DataIngestionConfig
 from src.entity.config_entity import (
     DataIngestionConfig,
     VideoValidationConfig,
-    FrameExtractionConfig
+    FrameExtractionConfig,
+    FaceDetectionConfig
 )
 from src.entity.artifact_entity import (
     DataIngestionArtifact,
-    VideoValidationArtifact
+    VideoValidationArtifact,
+    FrameExtractionArtifact
 )
 
 
@@ -98,4 +100,24 @@ class ConfigurationManager:
             image_extension=config["image_extension"],
             image_name_prefix=config["image_name_prefix"],
             frame_sampling_method=config["frame_sampling_method"]
+        )
+        # Return Face Detection configuration.
+    def get_face_detection_config(self,
+        frame_extraction_artifact: FrameExtractionArtifact) -> FaceDetectionConfig:
+
+        config = self.configuration["face_detection"]
+        artifact_directory = Path(config["artifact_directory"])
+        detected_face_directory = (artifact_directory / config["detected_face_directory"])
+        deepfake_face_directory = (detected_face_directory / DEEPFAKE_CLASS_NAME)
+        original_face_directory = (detected_face_directory / ORIGINAL_CLASS_NAME)
+
+        return FaceDetectionConfig(
+            artifact_directory=artifact_directory,
+            detected_face_directory=detected_face_directory,
+            deepfake_face_directory=deepfake_face_directory,
+            original_face_directory=original_face_directory,
+            detector_model=config["detector_model"],
+            minimum_face_confidence=config["minimum_face_confidence"],
+            save_frame_without_face=config["save_frame_without_face"],
+            select_largest_face=config["select_largest_face"]
         )
