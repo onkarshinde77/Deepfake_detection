@@ -27,6 +27,22 @@ class DataIngestion:
         )
 
 
+    # Check whether ingestion artifact already exists.
+    def is_artifact_present(self) -> bool:
+
+        return self.data_ingestion_config.dataset_summary_file_path.exists()
+
+
+    # Load dataset summary from existing artifact.
+    def load_dataset_summary(self) -> dict:
+
+        with open(
+            self.data_ingestion_config.dataset_summary_file_path,
+            "r", encoding="utf-8"
+        ) as json_file:
+            return json.load(json_file)
+
+
     # Check whether dataset directories exist.
     def validate_dataset_directory(self):
 
@@ -89,6 +105,22 @@ class DataIngestion:
             logging.info("Data Ingestion started.")
             self.create_artifact_directory()
             self.validate_dataset_directory()
+
+            if self.is_artifact_present():
+                logging.info(
+                    "Data ingestion artifact already exists. Skipping data ingestion step."
+                )
+                summary = self.load_dataset_summary()
+                return DataIngestionArtifact(
+                    artifact_directory=self.data_ingestion_config.artifact_directory,
+                    dataset_directory=self.data_ingestion_config.dataset_directory,
+                    deepfake_directory=self.data_ingestion_config.deepfake_directory,
+                    original_directory=self.data_ingestion_config.original_directory,
+                    total_deepfake_videos=summary.get("total_deepfake_videos", 0),
+                    total_original_videos=summary.get("total_original_videos", 0),
+                    total_dataset_videos=summary.get("total_dataset_videos", 0),
+                    dataset_summary_file_path=self.data_ingestion_config.dataset_summary_file_path
+                )
 
             total_deepfake_videos = self.count_videos(
                 self.data_ingestion_config.deepfake_directory

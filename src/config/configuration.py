@@ -1,19 +1,22 @@
 from pathlib import Path
 import yaml
 
-from src.constants import CONFIG_FILE_PATH
-from src.entity.config_entity import DataIngestionConfig
-from src.entity.config_entity import (
-    DataIngestionConfig,
-    VideoValidationConfig
-)
-
-from src.entity.artifact_entity import DataIngestionArtifact
 from src.constants import (
     CONFIG_FILE_PATH,
     DEEPFAKE_CLASS_NAME,
     ORIGINAL_CLASS_NAME
 )
+from src.entity.config_entity import DataIngestionConfig
+from src.entity.config_entity import (
+    DataIngestionConfig,
+    VideoValidationConfig,
+    FrameExtractionConfig
+)
+from src.entity.artifact_entity import (
+    DataIngestionArtifact,
+    VideoValidationArtifact
+)
+
 
 class ConfigurationManager:
     def __init__(self, config_file_path: Path = CONFIG_FILE_PATH):
@@ -69,5 +72,30 @@ class ConfigurationManager:
             validation_report_file_path=validation_report_file_path,
             minimum_frame_count=config["minimum_frame_count"],
             minimum_fps=config["minimum_fps"],
+            minimum_width=config["minimum_width"],
+            minimum_height=config["minimum_height"],
             remove_corrupted_video=config["remove_corrupted_video"]
+        )
+        # Return Frame Extraction configuration.
+    def get_frame_extraction_config(self,
+            video_validation_artifact: VideoValidationArtifact) -> FrameExtractionConfig:
+
+        config = self.configuration["frame_extraction"]
+        artifact_directory = Path(config["artifact_directory"])
+        extracted_frame_directory = (
+            artifact_directory /
+            config["extracted_frame_directory"]
+        )
+        deepfake_frame_directory = (extracted_frame_directory / DEEPFAKE_CLASS_NAME)
+        original_frame_directory = (extracted_frame_directory / ORIGINAL_CLASS_NAME)
+
+        return FrameExtractionConfig(
+            artifact_directory=artifact_directory,
+            extracted_frame_directory=extracted_frame_directory,
+            deepfake_frame_directory=deepfake_frame_directory,
+            original_frame_directory=original_frame_directory,
+            frames_per_video=config["frames_per_video"],
+            image_extension=config["image_extension"],
+            image_name_prefix=config["image_name_prefix"],
+            frame_sampling_method=config["frame_sampling_method"]
         )

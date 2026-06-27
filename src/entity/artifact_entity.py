@@ -39,3 +39,10 @@ class VideoValidationArtifact:
     invalid_original_videos: int        # Total invalid original videos.
     total_valid_videos: int             # Total validated videos.
     total_invalid_videos: int           # Total invalid videos.
+
+@dataclass(frozen=True)
+class FrameExtractionArtifact:
+    artifact_directory: Path            # Root directory containing Frame Extraction artifacts.
+    extracted_frame_directory: Path     # Root directory containing all extracted frames.
+    deepfake_frame_directory: Path      # Directory containing extracted deepfake frames.
+    original_frame_directory: Path      # Directory containing extracted original frames.

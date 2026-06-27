@@ -29,5 +29,17 @@ class VideoValidationConfig:
     validation_report_file_path: Path    # Validation report file path.
     minimum_frame_count: int             # Minimum number of frames required in a video.
     minimum_fps: int                     # Minimum FPS required in a video.
+    minimum_width: int                   # Minimum video width required in a video.
+    minimum_height: int                  # Minimum video height required in a video.
     remove_corrupted_video: bool         # Whether to remove corrupted videos.
     
+@dataclass(frozen=True)
+class FrameExtractionConfig:
+    artifact_directory: Path            # Root directory for Frame Extraction artifacts.
+    extracted_frame_directory: Path     # Root directory containing extracted frames.
+    deepfake_frame_directory: Path      # Directory containing deepfake frames.
+    original_frame_directory: Path      # Directory containing original frames.
+    frames_per_video: int               # Number of frames to extract from each video.
+    image_extension: str                # Extracted frame image extension.
+    image_name_prefix: str              # Extracted frame file name prefix.
+    frame_sampling_method: str          # Frame sampling strategy.

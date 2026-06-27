@@ -13,6 +13,8 @@ video_validation:
   validated_dataset_directory: validated_dataset
   minimum_frame_count: 1
   minimum_fps: 1
+  minimum_width: 1
+  minimum_height: 1
   remove_corrupted_video: false
 
 # Frame Extraction Configuration
@@ -20,6 +22,8 @@ frame_extraction:
   artifact_directory: artifacts/frame_extraction
   extracted_frame_directory: extracted_frames
   frames_per_video: 32
+  image_extension: .jpg
+  image_name_prefix: frame
   frame_sampling_method: uniform
 
 # Face Detection Configuration
