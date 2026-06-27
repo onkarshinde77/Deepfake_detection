@@ -35,12 +35,23 @@ class FaceDetection:
         self.face_detection_config.deepfake_face_directory.mkdir(parents=True,exist_ok=True)
         self.face_detection_config.original_face_directory.mkdir(parents=True,exist_ok=True)
 
+    # Check whether a directory contains at least one file.
+    def is_directory_populated(self, directory: Path) -> bool:
+        if not directory.exists():
+            return False
+
+        for item in directory.rglob("*"):
+            if item.is_file():
+                return True
+
+        return False
+
     # Check whether face detection artifact already exists.
     def is_artifact_present(self) -> bool:
         return (
-            self.face_detection_config.detected_face_directory.exists() and
-            self.face_detection_config.deepfake_face_directory.exists() and
-            self.face_detection_config.original_face_directory.exists()
+            self.is_directory_populated(self.face_detection_config.detected_face_directory) and
+            self.is_directory_populated(self.face_detection_config.deepfake_face_directory) and
+            self.is_directory_populated(self.face_detection_config.original_face_directory)
         )
 
     # Return all video frame directories.
