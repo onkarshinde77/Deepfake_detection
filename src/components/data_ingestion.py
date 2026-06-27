@@ -2,8 +2,8 @@ import json
 import sys
 from pathlib import Path
 
-from logger.logger import logging
-from exception.exception import CustomException
+from src.logger.logger import logging
+from src.exception.exception import CustomException
 
 from src.constants import SUPPORTED_VIDEO_EXTENSIONS
 

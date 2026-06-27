@@ -3,7 +3,17 @@ import yaml
 
 from src.constants import CONFIG_FILE_PATH
 from src.entity.config_entity import DataIngestionConfig
+from src.entity.config_entity import (
+    DataIngestionConfig,
+    VideoValidationConfig
+)
 
+from src.entity.artifact_entity import DataIngestionArtifact
+from src.constants import (
+    CONFIG_FILE_PATH,
+    DEEPFAKE_CLASS_NAME,
+    ORIGINAL_CLASS_NAME
+)
 
 class ConfigurationManager:
     def __init__(self, config_file_path: Path = CONFIG_FILE_PATH):
@@ -12,13 +22,10 @@ class ConfigurationManager:
 
     # Read YAML configuration file.
     def read_yaml_file(self, file_path: Path) -> dict:
-
         if not file_path.exists():
             raise FileNotFoundError(f"Configuration file not found: {file_path}")
-
         with open(file_path, "r", encoding="utf-8") as yaml_file:
             configuration = yaml.safe_load(yaml_file)
-
         if configuration is None:
             raise ValueError("Configuration file is empty.")
 
@@ -26,17 +33,11 @@ class ConfigurationManager:
 
     # Return Data Ingestion configuration.
     def get_data_ingestion_config(self) -> DataIngestionConfig:
-
         config = self.configuration["data_ingestion"]
-
         dataset_directory = Path(config["dataset_directory"])
-
         deepfake_directory = dataset_directory / "deepfake"
-
         original_directory = dataset_directory / "original"
-
         artifact_directory = Path(config["artifact_directory"])
-
         dataset_summary_file_path = artifact_directory / config["dataset_summary_file_name"]
 
         return DataIngestionConfig(
@@ -45,4 +46,28 @@ class ConfigurationManager:
             deepfake_directory=deepfake_directory,
             original_directory=original_directory,
             dataset_summary_file_path=dataset_summary_file_path
+        )
+        
+        # Return Video Validation configuration.
+    def get_video_validation_config(self,
+            data_ingestion_artifact: DataIngestionArtifact) -> VideoValidationConfig:
+        config = self.configuration["video_validation"]
+        artifact_directory = Path(config["artifact_directory"])
+        validated_dataset_directory = (
+            artifact_directory /
+            config["validated_dataset_directory"]
+        )
+        validated_deepfake_directory = (validated_dataset_directory /DEEPFAKE_CLASS_NAME)
+        validated_original_directory = (validated_dataset_directory /ORIGINAL_CLASS_NAME)
+        validation_report_file_path = (artifact_directory /config["validation_report_file_name"])
+
+        return VideoValidationConfig(
+            artifact_directory=artifact_directory,
+            validated_dataset_directory=validated_dataset_directory,
+            validated_deepfake_directory=validated_deepfake_directory,
+            validated_original_directory=validated_original_directory,
+            validation_report_file_path=validation_report_file_path,
+            minimum_frame_count=config["minimum_frame_count"],
+            minimum_fps=config["minimum_fps"],
+            remove_corrupted_video=config["remove_corrupted_video"]
         )

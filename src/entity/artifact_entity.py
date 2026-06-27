@@ -12,3 +12,30 @@ class DataIngestionArtifact:
     total_original_videos: int  # Total number of original videos.
     total_dataset_videos: int   # Total number of videos in the dataset.
     dataset_summary_file_path: Path    # Dataset summary JSON file path.
+    
+# Data Ingestion Artifact
+@dataclass(frozen=True)
+class DataIngestionArtifact:
+    artifact_directory: Path
+    dataset_directory: Path
+    deepfake_directory: Path
+    original_directory: Path
+    total_deepfake_videos: int
+    total_original_videos: int
+    total_dataset_videos: int
+    dataset_summary_file_path: Path
+
+# Video Validation Artifact
+@dataclass(frozen=True)
+class VideoValidationArtifact:
+    artifact_directory: Path            # Root directory containing Video Validation artifacts.
+    validated_dataset_directory: Path   # Root directory containing validated dataset.
+    validated_deepfake_directory: Path  # Directory containing validated deepfake videos.
+    validated_original_directory: Path  # Directory containing validated original videos.
+    validation_report_file_path: Path   # Validation report JSON file.
+    valid_deepfake_videos: int          # Total valid deepfake videos.
+    valid_original_videos: int          # Total valid original videos.
+    invalid_deepfake_videos: int        # Total invalid deepfake videos.
+    invalid_original_videos: int        # Total invalid original videos.
+    total_valid_videos: int             # Total validated videos.
+    total_invalid_videos: int           # Total invalid videos.
