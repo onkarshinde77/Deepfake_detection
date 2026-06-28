@@ -11,12 +11,16 @@ from src.entity.config_entity import (
     DataIngestionConfig,
     VideoValidationConfig,
     FrameExtractionConfig,
-    FaceDetectionConfig
+    FaceDetectionConfig,
+    DatasetCreationConfig,
+    ModelPreparationConfig
 )
 from src.entity.artifact_entity import (
     DataIngestionArtifact,
     VideoValidationArtifact,
-    FrameExtractionArtifact
+    FrameExtractionArtifact,
+    FaceDetectionArtifact,
+    DatasetCreationArtifact
 )
 
 
@@ -143,4 +147,28 @@ class ConfigurationManager:
             test_split_ratio=config["test_split_ratio"],
             random_seed=config["random_seed"],
             shuffle_dataset=config["shuffle_dataset"]
+        )
+        # Return Model Preparation configuration.
+    def get_model_preparation_config(
+        self,dataset_creation_artifact: DatasetCreationArtifact) -> ModelPreparationConfig:
+
+        config = self.configuration["model_preparation"]
+
+        return ModelPreparationConfig(
+            image_size=config["image_size"],
+            image_channels=config["image_channels"],
+            sequence_length=config["sequence_length"],
+            batch_size=config["batch_size"],
+            number_of_workers=config["number_of_workers"],
+            pin_memory=config["pin_memory"],
+            shuffle_training_data=config["shuffle_training_data"],
+            efficientnet_model_name=config["efficientnet_model_name"],
+            use_pretrained_weights=config["use_pretrained_weights"],
+            feature_dimension=config["feature_dimension"],
+            number_of_classes=config["number_of_classes"],
+            transformer_embedding_dimension=config["transformer_embedding_dimension"],
+            transformer_number_of_heads=config["transformer_number_of_heads"],
+            transformer_feedforward_dimension=config["transformer_feedforward_dimension"],
+            transformer_number_of_layers=config["transformer_number_of_layers"],
+            transformer_dropout=config["transformer_dropout"]
         )

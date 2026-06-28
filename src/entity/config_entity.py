@@ -4,11 +4,11 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class DataIngestionConfig:
-    artifact_directory: Path # Root directory where Data Ingestion artifacts will be stored.
-    dataset_directory: Path  # Dataset root directory. 
-    deepfake_directory: Path # Deepfake video directory.
-    original_directory: Path # Original video directory.
-    dataset_summary_file_path: Path # Dataset summary JSON file path.
+    artifact_directory: Path            # Root directory where Data Ingestion artifacts will be stored.
+    dataset_directory: Path             # Dataset root directory. 
+    deepfake_directory: Path            # Deepfake video directory.
+    original_directory: Path            # Original video directory.
+    dataset_summary_file_path: Path     # Dataset summary JSON file path.
     
 # Data Ingestion Config
 @dataclass(frozen=True)
@@ -71,3 +71,21 @@ class DatasetCreationConfig:
     shuffle_dataset: bool           # Whether to shuffle videos before splitting.
     
     
+@dataclass(frozen=True)
+class ModelPreparationConfig:
+    image_size: int                         # Input image size.
+    image_channels: int                     # Number of image channels.
+    sequence_length: int                    # Number of frames per video.
+    batch_size: int                         # Batch size.
+    number_of_workers: int                  # Enable pinned memory.
+    pin_memory: bool                        # Number of DataLoader workers.
+    shuffle_training_data: bool             # Shuffle training dataset.
+    efficientnet_model_name: str            # Load pretrained EfficientNet weights.
+    use_pretrained_weights: bool            # EfficientNet backbone name.
+    feature_dimension: int                  # EfficientNet output feature dimension.
+    number_of_classes: int                  # Number of output classes.
+    transformer_embedding_dimension: int    # Transformer embedding dimension.
+    transformer_number_of_heads: int        # Transformer feedforward dimension.
+    transformer_feedforward_dimension: int  # Transformer attention heads.
+    transformer_number_of_layers: int       # Number of Transformer encoder layers.
+    transformer_dropout: float              # Transformer dropout probability.
