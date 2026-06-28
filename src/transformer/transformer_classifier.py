@@ -1,6 +1,16 @@
 import torch
 import torch.nn as nn
 
+from src.constants import (
+    TRANSFORMER_EMBEDDING_DIM,
+    TRANSFORMER_NUM_HEADS,
+    TRANSFORMER_NUM_LAYERS,
+    TRANSFORMER_EXPANSION_FACTOR,
+    TRANSFORMER_DROPOUT,
+    CLASSIFIER_HIDDEN_DIM_1,
+    CLASSIFIER_HIDDEN_DIM_2,
+    CLASSIFIER_OUTPUT_DIM
+)
 from src.transformer.encoder import TransformerEncoder
 
 
@@ -8,11 +18,11 @@ class DeepfakeTransformer(nn.Module):
 
     def __init__(
         self,
-        embed_dim=1792,
-        num_heads=8,
-        num_layers=4,
-        expansion_factor=4,
-        dropout=0.1
+        embed_dim=TRANSFORMER_EMBEDDING_DIM,
+        num_heads=TRANSFORMER_NUM_HEADS,
+        num_layers=TRANSFORMER_NUM_LAYERS,
+        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
+        dropout=TRANSFORMER_DROPOUT
     ):
 
         super().__init__()
@@ -26,15 +36,15 @@ class DeepfakeTransformer(nn.Module):
         )
 
         self.classifier = nn.Sequential(
-            nn.Linear(embed_dim, 512),
+            nn.Linear(embed_dim, CLASSIFIER_HIDDEN_DIM_1),
             nn.ReLU(),
             nn.Dropout(dropout),
 
-            nn.Linear(512, 128),
+            nn.Linear(CLASSIFIER_HIDDEN_DIM_1, CLASSIFIER_HIDDEN_DIM_2),
             nn.ReLU(),
             nn.Dropout(dropout),
 
-            nn.Linear(128, 1)
+            nn.Linear(CLASSIFIER_HIDDEN_DIM_2, CLASSIFIER_OUTPUT_DIM)
         )
 
     def forward(self, x):

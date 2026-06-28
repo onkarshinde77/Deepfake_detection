@@ -1,31 +1,33 @@
 import torch
 import torch.nn as nn
 
+from src.constants import (
+    TRANSFORMER_EMBEDDING_DIM,
+    TRANSFORMER_EXPANSION_FACTOR,
+    TRANSFORMER_DROPOUT
+)
+
 
 class FeedForwardNetwork(nn.Module):
 
     def __init__(
         self,
-        embed_dim,
-        expansion_factor=4,
-        dropout=0.1
+        embed_dim=TRANSFORMER_EMBEDDING_DIM,
+        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
+        dropout=TRANSFORMER_DROPOUT
     ):
 
         super().__init__()
-
-        # Example:
-        # embed_dim = 1792
-        # hidden_dim = 1792 * 4 = 7168
 
         hidden_dim = embed_dim * expansion_factor
         self.ffn = nn.Sequential(
             nn.Linear(embed_dim, hidden_dim),  # Expand features
             nn.GELU(),                         # Non-linearity
             nn.Dropout(dropout),               # Regularization
-            nn.Linear(hidden_dim,embed_dim)    # Compress back
+            nn.Linear(hidden_dim, embed_dim)   # Compress back
         )
 
-    def forward(self,x):
+    def forward(self, x):
         return self.ffn(x)
 
 

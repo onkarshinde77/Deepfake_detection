@@ -1,6 +1,12 @@
 import torch
 import torch.nn as nn
 
+from src.constants import (
+    TRANSFORMER_EMBEDDING_DIM,
+    TRANSFORMER_NUM_HEADS,
+    TRANSFORMER_EXPANSION_FACTOR,
+    TRANSFORMER_DROPOUT
+)
 from src.transformer.attention import MultiHeadSelfAttention
 from src.transformer.feed_forward import FeedForwardNetwork
 
@@ -9,10 +15,10 @@ class TransformerEncoderBlock(nn.Module):
 
     def __init__(
         self,
-        embed_dim,
-        num_heads,
-        expansion_factor=4,
-        dropout=0.1
+        embed_dim=TRANSFORMER_EMBEDDING_DIM,
+        num_heads=TRANSFORMER_NUM_HEADS,
+        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
+        dropout=TRANSFORMER_DROPOUT
     ):
 
         super().__init__()
@@ -42,7 +48,7 @@ class TransformerEncoderBlock(nn.Module):
         self.dropout = nn.Dropout(dropout)
 
     # Multi Head Attention
-    def forward(self,x):
+    def forward(self, x):
         attention_output = self.attention(x)
         x = x + self.dropout(attention_output)  # Residual Connection
         x = self.norm1(x)                       # Layer Normalization
