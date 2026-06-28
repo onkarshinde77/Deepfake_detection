@@ -16,7 +16,6 @@ from src.entity.artifact_entity import (
 
 
 class FaceDetection:
-
     def __init__(self,
         face_detection_config: FaceDetectionConfig,
         frame_extraction_artifact: FrameExtractionArtifact

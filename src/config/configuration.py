@@ -54,8 +54,8 @@ class ConfigurationManager:
         )
         
         # Return Video Validation configuration.
-    def get_video_validation_config(self,
-            data_ingestion_artifact: DataIngestionArtifact) -> VideoValidationConfig:
+    def get_video_validation_config(
+        self,data_ingestion_artifact: DataIngestionArtifact) -> VideoValidationConfig:
         config = self.configuration["video_validation"]
         artifact_directory = Path(config["artifact_directory"])
         validated_dataset_directory = (
@@ -79,8 +79,8 @@ class ConfigurationManager:
             remove_corrupted_video=config["remove_corrupted_video"]
         )
         # Return Frame Extraction configuration.
-    def get_frame_extraction_config(self,
-            video_validation_artifact: VideoValidationArtifact) -> FrameExtractionConfig:
+    def get_frame_extraction_config(
+        self,video_validation_artifact: VideoValidationArtifact) -> FrameExtractionConfig:
 
         config = self.configuration["frame_extraction"]
         artifact_directory = Path(config["artifact_directory"])
@@ -102,8 +102,8 @@ class ConfigurationManager:
             frame_sampling_method=config["frame_sampling_method"]
         )
         # Return Face Detection configuration.
-    def get_face_detection_config(self,
-        frame_extraction_artifact: FrameExtractionArtifact) -> FaceDetectionConfig:
+    def get_face_detection_config(
+        self,frame_extraction_artifact: FrameExtractionArtifact) -> FaceDetectionConfig:
 
         config = self.configuration["face_detection"]
         artifact_directory = Path(config["artifact_directory"])
@@ -120,4 +120,27 @@ class ConfigurationManager:
             minimum_face_confidence=config["minimum_face_confidence"],
             save_frame_without_face=config["save_frame_without_face"],
             select_largest_face=config["select_largest_face"]
+        )
+        # Return Dataset Creation configuration.
+    def get_dataset_creation_config(
+        self,face_detection_artifact: FaceDetectionArtifact) -> DatasetCreationConfig:
+
+        config = self.configuration["dataset_creation"]
+        artifact_directory = Path(config["artifact_directory"])
+        dataset_directory = (artifact_directory / config["dataset_directory"])
+        train_directory = (dataset_directory / config["train_directory"])
+        validation_directory = (dataset_directory / config["validation_directory"])
+        test_directory = ( dataset_directory / config["test_directory"])
+
+        return DatasetCreationConfig(
+            artifact_directory=artifact_directory,
+            dataset_directory=dataset_directory,
+            train_directory=train_directory,
+            validation_directory=validation_directory,
+            test_directory=test_directory,
+            train_split_ratio=config["train_split_ratio"],
+            validation_split_ratio=config["validation_split_ratio"],
+            test_split_ratio=config["test_split_ratio"],
+            random_seed=config["random_seed"],
+            shuffle_dataset=config["shuffle_dataset"]
         )

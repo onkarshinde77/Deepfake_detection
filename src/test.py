@@ -6,7 +6,7 @@ from src.components.video_validation import VideoValidation
 from src.exception.exception import CustomException
 from src.components.frame_extraction import FrameExtraction
 from src.components.face_detection import FaceDetection
-
+from src.components.dataset_creation import DatasetCreation
 
 try:
     configuration = ConfigurationManager()
@@ -55,6 +55,16 @@ try:
     print("\nFace Detection completed successfully.\n")
     print(face_detection_artifact)
     
-    
+    # Stage 5 : Dataset Creation
+    dataset_creation_config = configuration.get_dataset_creation_config(
+        face_detection_artifact=face_detection_artifact
+    )
+    dataset_creation = DatasetCreation(
+        dataset_creation_config=dataset_creation_config,
+        face_detection_artifact=face_detection_artifact
+    )
+    dataset_creation_artifact = dataset_creation.initiate_dataset_creation()
+    print("\nDataset Creation completed successfully.\n")
+    print(dataset_creation_artifact)
 except Exception as error:
     raise CustomException(error, sys)

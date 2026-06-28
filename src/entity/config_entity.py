@@ -56,3 +56,18 @@ class FaceDetectionConfig:
     save_frame_without_face: bool    # Whether to save frames without detected faces.
     select_largest_face: bool        # Whether to keep only the largest detected face.
     
+
+@dataclass(frozen=True)
+class DatasetCreationConfig:
+    artifact_directory: Path        # Root directory for Dataset Creation artifacts.
+    dataset_directory: Path         # Root dataset directory.
+    train_directory: Path           # Training dataset directory.
+    validation_directory: Path      # Validation dataset directory.
+    test_directory: Path            # Testing dataset directory.
+    train_split_ratio: float        # Training split ratio.
+    validation_split_ratio: float   # Validation split ratio.
+    test_split_ratio: float         # Random seed for dataset splitting.
+    random_seed: int                # Testing split ratio.
+    shuffle_dataset: bool           # Whether to shuffle videos before splitting.
+    
+    
