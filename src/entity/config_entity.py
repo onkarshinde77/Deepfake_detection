@@ -88,4 +88,5 @@ class ModelPreparationConfig:
     transformer_number_of_heads: int        # Transformer feedforward dimension.
     transformer_feedforward_dimension: int  # Transformer attention heads.
     transformer_number_of_layers: int       # Number of Transformer encoder layers.
+    transformer_expansion_factor: int
     transformer_dropout: float              # Transformer dropout probability.

@@ -170,5 +170,6 @@ class ConfigurationManager:
             transformer_number_of_heads=config["transformer_number_of_heads"],
             transformer_feedforward_dimension=config["transformer_feedforward_dimension"],
             transformer_number_of_layers=config["transformer_number_of_layers"],
+            transformer_expansion_factor=config["transformer_expansion_factor"],
             transformer_dropout=config["transformer_dropout"]
         )
