@@ -7,6 +7,11 @@ from src.exception.exception import CustomException
 from src.components.frame_extraction import FrameExtraction
 from src.components.face_detection import FaceDetection
 from src.components.dataset_creation import DatasetCreation
+from src.components.prediction import Prediction
+from src.components.model_preparation import ModelPreparation
+from pathlib import Path
+from src.entity.artifact_entity import ModelTrainingArtifact
+
 
 try:
     configuration = ConfigurationManager()
@@ -66,5 +71,37 @@ try:
     dataset_creation_artifact = dataset_creation.initiate_dataset_creation()
     print("\nDataset Creation completed successfully.\n")
     print(dataset_creation_artifact)
+
+    configuration = ConfigurationManager()
+    model_preparation_config = configuration.get_model_preparation_config()
+    model = ModelPreparation(model_preparation_config=model_preparation_config).get_model()
+    model_training_config = configuration.get_model_training_config()
+    model_training_artifact = ModelTrainingArtifact(
+        artifact_directory=model_training_config.artifact_directory,
+        model_directory=model_training_config.model_directory,
+        best_model_file_path=model_training_config.best_model_file_path,
+        last_model_file_path=model_training_config.last_model_file_path,
+        training_history_file_path=model_training_config.training_history_file_path,
+        best_validation_accuracy=0.0,
+        best_validation_loss=0.0,
+        completed_epochs=0
+    )
+    prediction_config = configuration.get_prediction_config(
+        model_training_artifact=model_training_artifact
+    )
+    prediction = Prediction(
+        prediction_config=prediction_config,
+        model_training_artifact=model_training_artifact,
+        model=model
+    )
+
+    prediction_artifact = prediction.initiate_prediction(
+        video_path=Path("sample_video.mp4"),
+        sequence_length=32
+    )
+
+    print("\nPrediction completed successfully.\n")
+    print(prediction_artifact)
+
 except Exception as error:
     raise CustomException(error, sys)

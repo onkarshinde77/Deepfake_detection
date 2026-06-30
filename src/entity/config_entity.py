@@ -122,3 +122,9 @@ class ModelEvaluationConfig:
     prediction_result_file_path: Path       # Prediction result file path.
 
 
+@dataclass(frozen=True)
+class PredictionConfig:
+    artifact_directory: Path            # Root directory for Prediction artifacts.
+    extracted_frames_directory: Path    # Directory containing extracted frames.
+    detected_faces_directory: Path      # Directory containing detected faces.
+    prediction_result_file_path: Path   # Prediction result file path.

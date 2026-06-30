@@ -132,3 +132,6 @@ prediction:
   artifact_directory: artifacts/prediction
   prediction_result_file_name: prediction_result.json
   confidence_threshold: 0.50
+  extracted_frames_directory: extracted_frames
+  detected_faces_directory: detected_faces
+  prediction_result_file: prediction_result.json

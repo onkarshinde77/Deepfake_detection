@@ -97,3 +97,13 @@ class ModelEvaluationArtifact:
     f1_score: float                         # Test F1-score.
     roc_auc: float                          # Test ROC-AUC score.
     best_model_file_path: Path
+    
+@dataclass(frozen=True)
+class PredictionArtifact:
+    artifact_directory: Path                # Root directory containing Prediction artifacts.
+    extracted_frames_directory: Path        # Directory containing extracted frames.
+    detected_faces_directory: Path          # Directory containing detected faces.
+    prediction_result_file_path: Path       # Prediction result file.
+    best_model_file_path: Path              # Best trained model.
+    predicted_class: str                    # Predicted class.
+    prediction_probability: float           # Prediction probability.

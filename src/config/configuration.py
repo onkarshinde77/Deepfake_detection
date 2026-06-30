@@ -15,7 +15,8 @@ from src.entity.config_entity import (
     DatasetCreationConfig,
     ModelPreparationConfig,
     ModelTrainingConfig,
-    ModelEvaluationConfig
+    ModelEvaluationConfig,
+    PredictionConfig
 )
 from src.entity.artifact_entity import (
     DataIngestionArtifact,
@@ -24,7 +25,8 @@ from src.entity.artifact_entity import (
     FaceDetectionArtifact,
     DatasetCreationArtifact,
     ModelTrainingArtifact,
-    ModelEvaluationArtifact
+    ModelEvaluationArtifact,
+    PredictionArtifact
 )
 
 
@@ -248,5 +250,39 @@ class ConfigurationManager:
             classification_report_file_path=classification_report_file_path,
             confusion_matrix_image_path=confusion_matrix_image_path,
             roc_curve_image_path=roc_curve_image_path,
+            prediction_result_file_path=prediction_result_file_path
+        )
+    
+    # Return Prediction configuration.
+    def get_prediction_config(
+        self,
+        model_training_artifact: ModelTrainingArtifact
+    ) -> PredictionConfig:
+
+        config = self.configuration["prediction"]
+
+        artifact_directory = Path(
+            config["artifact_directory"]
+        )
+
+        extracted_frames_directory = (
+            artifact_directory /
+            config["extracted_frames_directory"]
+        )
+
+        detected_faces_directory = (
+            artifact_directory /
+            config["detected_faces_directory"]
+        )
+
+        prediction_result_file_path = (
+            artifact_directory /
+            config["prediction_result_file"]
+        )
+
+        return PredictionConfig(
+            artifact_directory=artifact_directory,
+            extracted_frames_directory=extracted_frames_directory,
+            detected_faces_directory=detected_faces_directory,
             prediction_result_file_path=prediction_result_file_path
         )
