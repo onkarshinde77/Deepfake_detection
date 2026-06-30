@@ -90,3 +90,28 @@ class ModelPreparationConfig:
     transformer_number_of_layers: int       # Number of Transformer encoder layers.
     transformer_expansion_factor: int
     transformer_dropout: float              # Transformer dropout probability.
+    
+    
+@dataclass(frozen=True)
+class ModelTrainingConfig:
+    artifact_directory: Path            # Root directory for Model Training artifacts.
+    model_directory: Path               # Directory for storing trained models.
+    best_model_file_path: Path          # Best model file path.
+    last_model_file_path: Path          # Last model file path.
+    training_history_file_path: Path    # Training history file path.
+    number_of_epochs: int               # Number of training epochs.
+    learning_rate: float                # Initial learning rate.
+    weight_decay: float                 # Weight decay for optimizer.
+    gradient_clipping_value: float      # Gradient clipping value.
+    optimizer: str                      # Optimizer name.
+    scheduler: str                      # Learning rate scheduler name.
+    scheduler_t_max: int                # Scheduler maximum iterations.
+    scheduler_eta_min: float            # Minimum learning rate.
+    early_stopping_patience: int        # Save only the best model.
+    save_best_model_only: bool          # Early stopping patience.
+    use_mixed_precision: bool           # Enable Automatic Mixed Precision.
+    random_seed: int                    # Random seed.
+    
+
+
+

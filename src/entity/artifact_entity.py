@@ -63,4 +63,22 @@ class DatasetCreationArtifact:
     validation_directory: Path      # Validation dataset directory.
     test_directory: Path            # Testing dataset directory.
     
-    
+
+@dataclass(frozen=True)
+class ModelTrainingArtifact:
+    artifact_directory: Path            # Root directory containing Model Training artifacts.
+    model_directory: Path               # Directory containing trained models.
+    best_model_file_path: Path          # Best trained model.
+    last_model_file_path: Path          # Last trained model.
+    training_history_file_path: Path    # Training history file.
+    best_validation_accuracy: float     # Best validation accuracy.
+    best_validation_loss: float         # Best validation loss.
+    completed_epochs: int               # Total completed epochs.
+"""
+- I intentionally did not store these in the artifact:
+- model
+- optimizer
+- scheduler
+- dataloaders
+- because they are runtime objects, not artifacts. Instead, we save the trained model to disk (best_model.pth / last_model.pth) and pass the file paths through the artifact, which is the standard production approach.
+"""

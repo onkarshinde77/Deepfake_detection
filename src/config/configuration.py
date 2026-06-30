@@ -13,14 +13,16 @@ from src.entity.config_entity import (
     FrameExtractionConfig,
     FaceDetectionConfig,
     DatasetCreationConfig,
-    ModelPreparationConfig
+    ModelPreparationConfig,
+    ModelTrainingConfig
 )
 from src.entity.artifact_entity import (
     DataIngestionArtifact,
     VideoValidationArtifact,
     FrameExtractionArtifact,
     FaceDetectionArtifact,
-    DatasetCreationArtifact
+    DatasetCreationArtifact,
+    ModelTrainingArtifact
 )
 
 
@@ -172,4 +174,34 @@ class ConfigurationManager:
             transformer_number_of_layers=config["transformer_number_of_layers"],
             transformer_expansion_factor=config["transformer_expansion_factor"],
             transformer_dropout=config["transformer_dropout"]
+        )
+        # Return Model Training configuration.
+    def get_model_training_config(self) -> ModelTrainingConfig:
+
+        config = self.configuration["model_training"]
+        artifact_directory = Path(config["artifact_directory"])
+
+        model_directory = (artifact_directory / config["model_directory"] )
+        best_model_file_path = ( model_directory / config["best_model_name"])
+        last_model_file_path = ( model_directory / config["last_model_name"])
+        training_history_file_path = ( artifact_directory / config["training_history_file"] )
+
+        return ModelTrainingConfig(
+            artifact_directory=artifact_directory,
+            model_directory=model_directory,
+            best_model_file_path=best_model_file_path,
+            last_model_file_path=last_model_file_path,
+            training_history_file_path=training_history_file_path,
+            number_of_epochs=config["number_of_epochs"],
+            learning_rate=config["learning_rate"],
+            weight_decay=config["weight_decay"],
+            gradient_clipping_value=config["gradient_clipping_value"],
+            optimizer=config["optimizer"],
+            scheduler=config["scheduler"],
+            scheduler_t_max=config["scheduler_t_max"],
+            scheduler_eta_min=config["scheduler_eta_min"],
+            early_stopping_patience=config["early_stopping_patience"],
+            save_best_model_only=config["save_best_model_only"],
+            use_mixed_precision=config["use_mixed_precision"],
+            random_seed=config["random_seed"]
         )
