@@ -14,7 +14,8 @@ from src.entity.config_entity import (
     FaceDetectionConfig,
     DatasetCreationConfig,
     ModelPreparationConfig,
-    ModelTrainingConfig
+    ModelTrainingConfig,
+    ModelEvaluationConfig
 )
 from src.entity.artifact_entity import (
     DataIngestionArtifact,
@@ -22,7 +23,8 @@ from src.entity.artifact_entity import (
     FrameExtractionArtifact,
     FaceDetectionArtifact,
     DatasetCreationArtifact,
-    ModelTrainingArtifact
+    ModelTrainingArtifact,
+    ModelEvaluationArtifact
 )
 
 
@@ -204,4 +206,47 @@ class ConfigurationManager:
             save_best_model_only=config["save_best_model_only"],
             use_mixed_precision=config["use_mixed_precision"],
             random_seed=config["random_seed"]
+        )
+        # Return Model Evaluation configuration.
+    def get_model_evaluation_config(
+        self,model_training_artifact: ModelTrainingArtifact) -> ModelEvaluationConfig:
+
+        config = self.configuration["model_evaluation"]
+
+        artifact_directory = Path(
+            config["artifact_directory"]
+        )
+
+        evaluation_metrics_file_path = (
+            artifact_directory /
+            config["evaluation_metrics_file"]
+        )
+
+        classification_report_file_path = (
+            artifact_directory /
+            config["classification_report_file"]
+        )
+
+        confusion_matrix_image_path = (
+            artifact_directory /
+            config["confusion_matrix_image"]
+        )
+
+        roc_curve_image_path = (
+            artifact_directory /
+            config["roc_curve_image"]
+        )
+
+        prediction_result_file_path = (
+            artifact_directory /
+            config["prediction_result_file"]
+        )
+
+        return ModelEvaluationConfig(
+            artifact_directory=artifact_directory,
+            evaluation_metrics_file_path=evaluation_metrics_file_path,
+            classification_report_file_path=classification_report_file_path,
+            confusion_matrix_image_path=confusion_matrix_image_path,
+            roc_curve_image_path=roc_curve_image_path,
+            prediction_result_file_path=prediction_result_file_path
         )

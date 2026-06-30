@@ -112,6 +112,13 @@ class ModelTrainingConfig:
     use_mixed_precision: bool           # Enable Automatic Mixed Precision.
     random_seed: int                    # Random seed.
     
-
+@dataclass(frozen=True)
+class ModelEvaluationConfig:
+    artifact_directory: Path                # Root directory for Model Evaluation artifacts.
+    evaluation_metrics_file_path: Path      # Evaluation metrics file path.
+    classification_report_file_path: Path   # Classification report file path.
+    confusion_matrix_image_path: Path       # Confusion matrix image path.
+    roc_curve_image_path: Path              # ROC curve image path.
+    prediction_result_file_path: Path       # Prediction result file path.
 
 

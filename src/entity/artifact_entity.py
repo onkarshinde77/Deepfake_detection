@@ -82,3 +82,18 @@ class ModelTrainingArtifact:
 - dataloaders
 - because they are runtime objects, not artifacts. Instead, we save the trained model to disk (best_model.pth / last_model.pth) and pass the file paths through the artifact, which is the standard production approach.
 """
+
+@dataclass(frozen=True)
+class ModelEvaluationArtifact:
+    artifact_directory: Path                # Root directory containing Model Evaluation artifacts.
+    evaluation_metrics_file_path: Path      # Evaluation metrics file.
+    classification_report_file_path: Path   # Classification report file.
+    confusion_matrix_image_path: Path       # Confusion matrix image.
+    roc_curve_image_path: Path              # ROC curve image.
+    prediction_result_file_path: Path       # Prediction result file.
+    accuracy: float                         # Test accuracy.
+    precision: float                        # Test precision.
+    recall: float                           # Test recall.
+    f1_score: float                         # Test F1-score.
+    roc_auc: float                          # Test ROC-AUC score.
+    best_model_file_path: Path

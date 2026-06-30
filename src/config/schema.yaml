@@ -121,6 +121,11 @@ model_evaluation:
   metrics_file_name: metrics.json
   confusion_matrix_file_name: confusion_matrix.png
   roc_curve_file_name: roc_curve.png
+  evaluation_metrics_file: evaluation_metrics.json
+  classification_report_file: classification_report.txt
+  confusion_matrix_image: confusion_matrix.png
+  roc_curve_image: roc_curve.png
+  prediction_result_file: prediction_result.csv
 
 # Prediction Configuration
 prediction:
