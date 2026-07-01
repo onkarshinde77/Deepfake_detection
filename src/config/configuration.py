@@ -159,7 +159,6 @@ class ConfigurationManager:
             number_of_classes=config["number_of_classes"],
             transformer_embedding_dimension=config["transformer_embedding_dimension"],
             transformer_number_of_heads=config["transformer_number_of_heads"],
-            transformer_feedforward_dimension=config["transformer_feedforward_dimension"],
             transformer_number_of_layers=config["transformer_number_of_layers"],
             transformer_expansion_factor=config["transformer_expansion_factor"],
             transformer_dropout=config["transformer_dropout"]
@@ -198,35 +197,12 @@ class ConfigurationManager:
     def get_model_evaluation_config(self) -> ModelEvaluationConfig:
 
         config = self.configuration["model_evaluation"]
-
-        artifact_directory = Path(
-            config["artifact_directory"]
-        )
-
-        evaluation_metrics_file_path = (
-            artifact_directory /
-            config["evaluation_metrics_file"]
-        )
-
-        classification_report_file_path = (
-            artifact_directory /
-            config["classification_report_file"]
-        )
-
-        confusion_matrix_image_path = (
-            artifact_directory /
-            config["confusion_matrix_image"]
-        )
-
-        roc_curve_image_path = (
-            artifact_directory /
-            config["roc_curve_image"]
-        )
-
-        prediction_result_file_path = (
-            artifact_directory /
-            config["prediction_result_file"]
-        )
+        artifact_directory = Path(config["artifact_directory"])
+        evaluation_metrics_file_path = (artifact_directory / config["evaluation_metrics_file"])
+        classification_report_file_path = (artifact_directory / config["classification_report_file"])
+        confusion_matrix_image_path = (artifact_directory / config["confusion_matrix_image"])
+        roc_curve_image_path = (artifact_directory / config["roc_curve_image"])
+        prediction_result_file_path = (artifact_directory / config["prediction_result_file"])
 
         return ModelEvaluationConfig(
             artifact_directory=artifact_directory,

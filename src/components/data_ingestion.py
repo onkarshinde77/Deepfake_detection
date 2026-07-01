@@ -4,9 +4,7 @@ from pathlib import Path
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
-
 from src.constants import SUPPORTED_VIDEO_EXTENSIONS
-
 from src.entity.config_entity import DataIngestionConfig
 from src.entity.artifact_entity import DataIngestionArtifact
 
@@ -17,7 +15,6 @@ class DataIngestion:
         # Store Data Ingestion configuration.
         self.data_ingestion_config = data_ingestion_config
 
-
     # Create artifact directory.
     def create_artifact_directory(self):
 
@@ -26,12 +23,9 @@ class DataIngestion:
             exist_ok=True
         )
 
-
     # Check whether ingestion artifact already exists.
     def is_artifact_present(self) -> bool:
-
         return self.data_ingestion_config.dataset_summary_file_path.exists()
-
 
     # Load dataset summary from existing artifact.
     def load_dataset_summary(self) -> dict:
@@ -103,8 +97,6 @@ class DataIngestion:
     def initiate_data_ingestion(self) -> DataIngestionArtifact:
         try:
             logging.info("Data Ingestion started.")
-            self.create_artifact_directory()
-            self.validate_dataset_directory()
 
             if self.is_artifact_present():
                 logging.info(
@@ -121,6 +113,9 @@ class DataIngestion:
                     total_dataset_videos=summary.get("total_dataset_videos", 0),
                     dataset_summary_file_path=self.data_ingestion_config.dataset_summary_file_path
                 )
+
+            self.create_artifact_directory()
+            self.validate_dataset_directory()
 
             total_deepfake_videos = self.count_videos(
                 self.data_ingestion_config.deepfake_directory

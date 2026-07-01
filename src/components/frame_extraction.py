@@ -29,11 +29,16 @@ class FrameExtraction:
         self.frame_extraction_config.original_frame_directory.mkdir(parents=True,exist_ok=True)
 
     # Check whether frame extraction artifacts already exist.
+    def is_directory_populated(self, directory: Path) -> bool:
+        if not directory.exists():
+            return False
+
+        return any(item.is_file() for item in directory.rglob("*"))
+
     def is_artifact_present(self) -> bool:
         return (
-            self.frame_extraction_config.extracted_frame_directory.exists() and
-            self.frame_extraction_config.deepfake_frame_directory.exists() and
-            self.frame_extraction_config.original_frame_directory.exists()
+            self.is_directory_populated(self.frame_extraction_config.deepfake_frame_directory) and
+            self.is_directory_populated(self.frame_extraction_config.original_frame_directory)
         )
 
     # Return all validated videos.
@@ -127,7 +132,7 @@ class FrameExtraction:
         try:
 
             logging.info("Frame Extraction started.")
-            self.create_artifact_directories()
+
             if self.is_artifact_present():
                 logging.info(
                     "Frame extraction artifact already exists. Skipping frame extraction step."
@@ -138,6 +143,8 @@ class FrameExtraction:
                     deepfake_frame_directory=self.frame_extraction_config.deepfake_frame_directory,
                     original_frame_directory=self.frame_extraction_config.original_frame_directory
                 )
+
+            self.create_artifact_directories()
             
             deepfake_frame_count = self.extract_frames_from_directory(
                 source_directory=self.video_validation_artifact.validated_deepfake_directory,

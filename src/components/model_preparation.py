@@ -15,8 +15,7 @@ from src.model.deepfake_model import DeepfakeModel
 class ModelPreparation:
 
     # Initialize Model Preparation.
-    def __init__(
-        self,
+    def __init__(self,
         model_preparation_config: ModelPreparationConfig,
         dataset_creation_artifact: DatasetCreationArtifact
     ):
@@ -24,28 +23,17 @@ class ModelPreparation:
         self.dataset_creation_artifact = dataset_creation_artifact
 
     # Create PyTorch dataset.
-    def create_dataset(
-        self,
-        dataset_directory,
-        training: bool
-    ):
-
+    def create_dataset(self,dataset_directory,training: bool):
         dataset = DeepfakeDataset(
             dataset_directory=dataset_directory,
             image_size=self.model_preparation_config.image_size,
             sequence_length=self.model_preparation_config.sequence_length,
             training=training
         )
-
         return dataset
 
     # Create PyTorch DataLoader.
-    def create_dataloader(
-        self,
-        dataset,
-        shuffle: bool
-    ):
-
+    def create_dataloader(self,dataset,shuffle: bool):
         dataloader = DataLoader(
             dataset=dataset,
             batch_size=self.model_preparation_config.batch_size,
@@ -53,7 +41,6 @@ class ModelPreparation:
             num_workers=self.model_preparation_config.number_of_workers,
             pin_memory=self.model_preparation_config.pin_memory
         )
-
         return dataloader
 
     # Create complete DeepFake Detection model.
@@ -65,7 +52,7 @@ class ModelPreparation:
             feature_dimension=self.model_preparation_config.feature_dimension,
             transformer_number_of_heads=self.model_preparation_config.transformer_number_of_heads,
             transformer_number_of_layers=self.model_preparation_config.transformer_number_of_layers,
-            transformer_feedforward_dimension=self.model_preparation_config.transformer_feedforward_dimension,
+            transformer_expansion_factor=self.model_preparation_config.transformer_expansion_factor,
             transformer_dropout=self.model_preparation_config.transformer_dropout,
             number_of_classes=self.model_preparation_config.number_of_classes
         )
@@ -74,7 +61,6 @@ class ModelPreparation:
 
     # Prepare datasets, dataloaders and model.
     def prepare_model(self):
-
         try:
 
             logging.info("Model Preparation started.")

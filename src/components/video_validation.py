@@ -272,7 +272,6 @@ class VideoValidation:
     def initiate_video_validation(self) -> VideoValidationArtifact:
         try:
             logging.info("Video Validation started.")
-            self.create_artifact_directories()
 
             if self.is_artifact_present():
                 logging.info(
@@ -280,6 +279,8 @@ class VideoValidation:
                 )
                 validation_report = self.load_validation_report()
                 return self.build_video_validation_artifact(validation_report)
+
+            self.create_artifact_directories()
 
             (   valid_deepfake_videos,
                 invalid_deepfake_videos,

@@ -165,7 +165,6 @@ class FaceDetection:
     def initiate_face_detection(self) -> FaceDetectionArtifact:
         try:
             logging.info("Face Detection started.")
-            self.create_artifact_directories()
 
             if self.is_artifact_present():
                 logging.info(
@@ -177,6 +176,8 @@ class FaceDetection:
                     deepfake_face_directory=self.face_detection_config.deepfake_face_directory,
                     original_face_directory=self.face_detection_config.original_face_directory
                 )
+
+            self.create_artifact_directories()
 
             self.detect_faces_from_directory(
                 source_directory=self.frame_extraction_artifact.deepfake_frame_directory,

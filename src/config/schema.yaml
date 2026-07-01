@@ -1,6 +1,6 @@
 # Data Ingestion Configuration
 data_ingestion:
-  dataset_directory: data
+  dataset_directory: test_data
   artifact_directory: artifacts/data_ingestion
   dataset_summary_file_name: dataset_summary.json
 
@@ -55,16 +55,13 @@ face_preprocessing:
 # Dataset Creation Configuration
 dataset_creation:
   artifact_directory: artifacts/dataset_creation
-  train_csv_file: train.csv
-  validation_csv_file: validation.csv
-  test_csv_file: test.csv
   train_ratio: 0.70
   validation_ratio: 0.15
   test_ratio: 0.15
   random_seed: 42
   dataset_directory: dataset
   train_directory: train
-  valid_directory: validation
+  validation_directory: validation
   test_directory: test
   train_split_ratio: 0.70
   validation_split_ratio: 0.15
@@ -89,16 +86,15 @@ model_preparation:
   shuffle_training_data: true
   feature_dimension: 1792
   number_of_classes: 2
-  transformer_feedforward_dimension: 2048
   transformer_dropout: 0.1
 
 # Model Training Configuration
 model_training:
   artifact_directory: artifacts/model_training
-  batch_size: 8
+  batch_size: 7
   learning_rate: 0.0001
   weight_decay: 0.00001
-  number_of_epochs: 30
+  number_of_epochs: 5
   number_of_workers: 4
   shuffle_training_data: true
   pin_memory: true
@@ -114,6 +110,7 @@ model_training:
   scheduler_eta_min: 0.000001
   early_stopping_patience: 7
   use_mixed_precision: true
+  random_seed: 42
 
 # Model Evaluation Configuration
 model_evaluation:

@@ -25,45 +25,39 @@ class DatasetCreation:
     ):
         # Store Dataset Creation configuration.
         self.dataset_creation_config = dataset_creation_config
-
         # Store Face Detection artifact.
         self.face_detection_artifact = face_detection_artifact
 
     # Create artifact directories.
     def create_artifact_directories(self):
-        self.dataset_creation_config.artifact_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.dataset_creation_config.artifact_directory.mkdir(parents=True,exist_ok=True)
+        self.dataset_creation_config.dataset_directory.mkdir(parents=True,exist_ok=True)
+        self.dataset_creation_config.train_directory.mkdir(parents=True,exist_ok=True)
+        self.dataset_creation_config.validation_directory.mkdir(parents=True,exist_ok=True)
+        self.dataset_creation_config.test_directory.mkdir(parents=True,exist_ok=True)
 
-        self.dataset_creation_config.dataset_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+    # Check whether dataset artifacts already exist.
+    def is_directory_populated(self, directory: Path) -> bool:
+        if not directory.exists():
+            return False
 
-        self.dataset_creation_config.train_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        return any(item.is_file() for item in directory.rglob("*"))
 
-        self.dataset_creation_config.validation_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+    def is_artifact_present(self) -> bool:
+        required_directories = [
+            self.dataset_creation_config.train_directory / DEEPFAKE_CLASS_NAME,
+            self.dataset_creation_config.validation_directory / DEEPFAKE_CLASS_NAME,
+            self.dataset_creation_config.test_directory / DEEPFAKE_CLASS_NAME,
+            self.dataset_creation_config.train_directory / ORIGINAL_CLASS_NAME,
+            self.dataset_creation_config.validation_directory / ORIGINAL_CLASS_NAME,
+            self.dataset_creation_config.test_directory / ORIGINAL_CLASS_NAME,
+        ]
 
-        self.dataset_creation_config.test_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        return all(self.is_directory_populated(directory) for directory in required_directories)
 
     # Return all video directories.
-    def get_video_directories(
-        self,
-        class_directory: Path
-    ) -> list[Path]:
-
+    def get_video_directories(self,class_directory: Path) -> list[Path]:
         video_directory_list = []
-
         for video_directory in sorted(class_directory.iterdir()):
 
             if video_directory.is_dir():
@@ -72,13 +66,8 @@ class DatasetCreation:
         return video_directory_list
 
     # Split videos into train, validation and test.
-    def split_video_directories(
-        self,
-        video_directory_list: list[Path]
-    ):
-
+    def split_video_directories(self,video_directory_list: list[Path]):
         if self.dataset_creation_config.shuffle_dataset:
-
             random.seed(
                 self.dataset_creation_config.random_seed
             )
@@ -116,17 +105,9 @@ class DatasetCreation:
             test_videos
         )
         # Copy video directories to the destination directory.
-    def copy_video_directories(
-        self,
-        video_directory_list: list[Path],
-        destination_class_directory: Path
-    ):
+    def copy_video_directories(self,video_directory_list: list[Path],destination_class_directory: Path):
 
-        destination_class_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
+        destination_class_directory.mkdir(parents=True,exist_ok=True)
         for video_directory in video_directory_list:
 
             destination_video_directory = (
@@ -149,17 +130,13 @@ class DatasetCreation:
         test_class_directory: Path
     ):
 
-        video_directory_list = self.get_video_directories(
-            source_class_directory
-        )
+        video_directory_list = self.get_video_directories(source_class_directory)
 
         (
             train_videos,
             validation_videos,
             test_videos
-        ) = self.split_video_directories(
-            video_directory_list
-        )
+        ) = self.split_video_directories(video_directory_list)
 
         self.copy_video_directories(
             video_directory_list=train_videos,
@@ -199,6 +176,18 @@ class DatasetCreation:
             if abs(total_ratio - 1.0) > 1e-6:
                 raise ValueError(
                     "Dataset split ratios must sum to 1.0."
+                )
+
+            if self.is_artifact_present():
+                logging.info(
+                    "Dataset creation artifact already exists. Skipping dataset creation step."
+                )
+                return DatasetCreationArtifact(
+                    artifact_directory=self.dataset_creation_config.artifact_directory,
+                    dataset_directory=self.dataset_creation_config.dataset_directory,
+                    train_directory=self.dataset_creation_config.train_directory,
+                    validation_directory=self.dataset_creation_config.validation_directory,
+                    test_directory=self.dataset_creation_config.test_directory
                 )
 
             self.create_artifact_directories()

@@ -19,23 +19,14 @@ from src.entity.artifact_entity import ModelTrainingArtifact
 
 class ModelTraining:
     # Initialize Model Training.
-    def __init__(
-        self,
-        model_training_config: ModelTrainingConfig,
-        train_dataloader,
-        validation_dataloader,
-        model
-    ):
+    def __init__(self,model_training_config: ModelTrainingConfig,train_dataloader,validation_dataloader,model):
         self.model_training_config = model_training_config
         self.train_dataloader = train_dataloader
         self.validation_dataloader = validation_dataloader
         self.model = model
-
         self.device = self.get_device()
         self.model.to(self.device)
-
         self.set_random_seed()
-
         self.criterion = self.create_loss_function()
         self.optimizer = self.create_optimizer()
         self.scheduler = self.create_scheduler()
@@ -79,7 +70,6 @@ class ModelTraining:
 
     # Create optimizer.
     def create_optimizer(self):
-
         return AdamW(
             params=self.model.parameters(),
             lr=self.model_training_config.learning_rate,
@@ -88,7 +78,6 @@ class ModelTraining:
 
     # Create learning rate scheduler.
     def create_scheduler(self):
-
         return CosineAnnealingLR(
             optimizer=self.optimizer,
             T_max=self.model_training_config.scheduler_t_max,
@@ -97,17 +86,10 @@ class ModelTraining:
 
     # Create artifact directories.
     def create_artifact_directories(self):
+        self.model_training_config.artifact_directory.mkdir(parents=True,exist_ok=True)
+        self.model_training_config.model_directory.mkdir(parents=True,exist_ok=True)
 
-        self.model_training_config.artifact_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        self.model_training_config.model_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-        # Train model for one epoch.
+    # Train model for one epoch.
     def train_one_epoch(self):
 
         self.model.train()
@@ -127,57 +109,35 @@ class ModelTraining:
             label_batch = label_batch.to(self.device)
             self.optimizer.zero_grad()
 
-            with autocast(
-                enabled=self.model_training_config.use_mixed_precision
-            ):
+            with autocast(enabled=self.model_training_config.use_mixed_precision):
 
-                prediction = self.model(
-                    video_batch
-                )
-
-                loss = self.criterion(
-                    prediction,
-                    label_batch
-                )
+                prediction = self.model(video_batch)
+                loss = self.criterion(prediction,label_batch)
 
             self.scaler.scale(loss).backward()
-
-            self.scaler.unscale_(
-                self.optimizer
-            )
+            self.scaler.unscale_(self.optimizer)
 
             torch.nn.utils.clip_grad_norm_(
                 self.model.parameters(),
                 self.model_training_config.gradient_clipping_value
             )
 
-            self.scaler.step(
-                self.optimizer
-            )
-
+            self.scaler.step(self.optimizer)
             self.scaler.update()
             total_loss += loss.item()
-            
-            predicted_class = torch.argmax(
-                prediction,
-                dim=1
-            )
+            predicted_class = torch.argmax(prediction,dim=1)
 
             total_correct_predictions += (
                 predicted_class == label_batch
             ).sum().item()
 
             total_samples += label_batch.size(0)
-
-            progress_bar.set_postfix(
-                loss=f"{loss.item():.4f}"
-            )
+            progress_bar.set_postfix(loss=f"{loss.item():.4f}")
 
         average_loss = (
             total_loss /
             len(self.train_dataloader)
         )
-
         average_accuracy = (
             total_correct_predictions /
             total_samples
@@ -189,7 +149,6 @@ class ModelTraining:
     def validate_one_epoch(self):
 
         self.model.eval()
-
         total_loss = 0.0
         total_correct_predictions = 0
         total_samples = 0
@@ -211,14 +170,8 @@ class ModelTraining:
                     enabled=self.model_training_config.use_mixed_precision
                 ):
 
-                    prediction = self.model(
-                        video_batch
-                    )
-
-                    loss = self.criterion(
-                        prediction,
-                        label_batch
-                    )
+                    prediction = self.model(video_batch)
+                    loss = self.criterion(prediction,label_batch)
 
                 total_loss += loss.item()
 
@@ -251,7 +204,8 @@ class ModelTraining:
             average_loss,
             average_accuracy
         )
-        # Save model checkpoint.
+    
+    # Save model checkpoint.
     def save_model(self,model_file_path):
 
         torch.save(
@@ -261,7 +215,6 @@ class ModelTraining:
 
     # Save training history.
     def save_training_history(self):
-
         with open(
             self.model_training_config.training_history_file_path,
             "w",encoding="utf-8") as json_file:
@@ -344,9 +297,7 @@ class ModelTraining:
                         self.model_training_config.best_model_file_path
                     )
 
-                    logging.info(
-                        "Best model updated."
-                    )
+                    logging.info("Best model updated.")
 
                 completed_epochs = epoch + 1
 
@@ -361,21 +312,13 @@ class ModelTraining:
                 )
 
                 if stop_training:
-
-                    logging.info(
-                        "Early stopping triggered."
-                    )
-
+                    logging.info("Early stopping triggered.")
                     break
 
             if not self.model_training_config.save_best_model_only:
-
-                self.save_model(
-                    self.model_training_config.last_model_file_path
-                )
+                self.save_model(self.model_training_config.last_model_file_path)
 
             self.save_training_history()
-
             logging.info("Model Training completed.")
 
             return ModelTrainingArtifact(

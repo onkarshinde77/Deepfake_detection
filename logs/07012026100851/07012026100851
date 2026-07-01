@@ -1,0 +1,33 @@
+[2026-07-01 10:08:57,516] 5 root - INFO - =*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*=
+[2026-07-01 10:08:57,531] 26 root - INFO - ========== configuration initialization done ==========
+[2026-07-01 10:08:57,632] 30 root - INFO - ========== Data Ingestion Initialization done ==========
+[2026-07-01 10:08:57,642] 99 root - INFO - Data Ingestion started.
+[2026-07-01 10:08:57,712] 102 root - INFO - Data ingestion artifact already exists. Skipping data ingestion step.
+[2026-07-01 10:08:57,764] 34 root - INFO - ========== Data Ingestion Execution done ==========
+[2026-07-01 10:08:57,774] 37 root - INFO - ========== Video Validation Initialization Done ==========
+[2026-07-01 10:08:57,782] 274 root - INFO - Video Validation started.
+[2026-07-01 10:08:57,834] 277 root - INFO - Video validation artifact already exists. Skipping validation step.
+[2026-07-01 10:08:57,898] 44 root - INFO - ========== Video Validation Execution Done ==========
+[2026-07-01 10:08:57,906] 47 root - INFO - ========== Frame Extraction Initialization Done ==========
+[2026-07-01 10:08:57,914] 134 root - INFO - Frame Extraction started.
+[2026-07-01 10:08:58,020] 137 root - INFO - Frame extraction artifact already exists. Skipping frame extraction step.
+[2026-07-01 10:08:58,020] 54 root - INFO - ========== Frame Extraction Execution Done ==========
+[2026-07-01 10:08:58,020] 57 root - INFO - ========== Face Detection Initialization Done ==========
+[2026-07-01 10:08:58,453] 167 root - INFO - Face Detection started.
+[2026-07-01 10:08:58,880] 170 root - INFO - Face detection artifact already exists. Skipping face detection step.
+[2026-07-01 10:08:58,881] 64 root - INFO - ========== Face Detection Execution Done ==========
+[2026-07-01 10:08:58,890] 67 root - INFO - ========== Dataset Creation Initialization Done ==========
+[2026-07-01 10:08:58,890] 168 root - INFO - Dataset Creation started.
+[2026-07-01 10:09:25,369] 156 root - INFO - deepfake -> Train : 3, Validation : 0, Test : 2
+[2026-07-01 10:09:50,784] 156 root - INFO - original -> Train : 3, Validation : 0, Test : 2
+[2026-07-01 10:09:50,785] 209 root - INFO - Dataset Creation completed.
+[2026-07-01 10:09:50,785] 74 root - INFO - ========== Dataset Creation Execution Done ==========
+[2026-07-01 10:09:50,786] 79 root - INFO - ========== Model Preperation Initialization Done ==========
+[2026-07-01 10:09:50,786] 66 root - INFO - Model Preparation started.
+[2026-07-01 10:09:50,997] 217 timm.models._builder - INFO - Loading pretrained weights from Hugging Face hub (timm/efficientnet_b4.ra2_in1k)
+[2026-07-01 10:09:51,412] 1025 httpx - INFO - HTTP Request: GET https://huggingface.co/api/agent-harnesses "HTTP/1.1 200 OK"
+[2026-07-01 10:09:51,685] 1025 httpx - INFO - HTTP Request: HEAD https://huggingface.co/timm/efficientnet_b4.ra2_in1k/resolve/main/model.safetensors "HTTP/1.1 302 Found"
+[2026-07-01 10:09:57,882] 235 timm.models._hub - INFO - [timm/efficientnet_b4.ra2_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+[2026-07-01 10:09:58,879] 100 root - INFO - Model Preparation completed.
+[2026-07-01 10:09:58,895] 88 root - INFO - ========== Model Preperation Execution Done ==========
+[2026-07-01 10:09:58,926] 91 root - INFO - ========== Model Training Initialization Done ==========

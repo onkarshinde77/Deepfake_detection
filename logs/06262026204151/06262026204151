@@ -1,5 +1,0 @@
-[2026-06-26 20:41:51,702] 89 root - INFO - Data Ingestion started.
-[2026-06-26 20:41:52,012] 112 root - INFO - Deepfake Videos : 1000
-[2026-06-26 20:41:52,012] 113 root - INFO - Original Videos : 1000
-[2026-06-26 20:41:52,014] 114 root - INFO - Total Videos : 2000
-[2026-06-26 20:41:52,014] 115 root - INFO - Data Ingestion completed.

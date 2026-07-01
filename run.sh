@@ -1,6 +1,10 @@
 python -m venv .venv
-
 .venv/Scripts/activate
-
 python -m pip install -r requirements.txt
 
+# activate gpu virtual enviroment
+wsl -d Ubuntu -u meow
+# activate virtual environment
+conda activate tfgpu         # if rename this tfgpu -> pygpu then execute this command --> conda create --name pygpu --clone tfgpu
+# test the GPU availability
+python -c "import torch; print('CUDA Available:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'Not Available'); print('CUDA Version:', torch.version.cuda)"
