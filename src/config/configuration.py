@@ -18,16 +18,6 @@ from src.entity.config_entity import (
     ModelEvaluationConfig,
     PredictionConfig
 )
-from src.entity.artifact_entity import (
-    DataIngestionArtifact,
-    VideoValidationArtifact,
-    FrameExtractionArtifact,
-    FaceDetectionArtifact,
-    DatasetCreationArtifact,
-    ModelTrainingArtifact,
-    ModelEvaluationArtifact,
-    PredictionArtifact
-)
 
 
 class ConfigurationManager:
@@ -64,8 +54,7 @@ class ConfigurationManager:
         )
         
         # Return Video Validation configuration.
-    def get_video_validation_config(
-        self,data_ingestion_artifact: DataIngestionArtifact) -> VideoValidationConfig:
+    def get_video_validation_config(self) -> VideoValidationConfig:
         config = self.configuration["video_validation"]
         artifact_directory = Path(config["artifact_directory"])
         validated_dataset_directory = (
@@ -89,8 +78,7 @@ class ConfigurationManager:
             remove_corrupted_video=config["remove_corrupted_video"]
         )
         # Return Frame Extraction configuration.
-    def get_frame_extraction_config(
-        self,video_validation_artifact: VideoValidationArtifact) -> FrameExtractionConfig:
+    def get_frame_extraction_config(self) -> FrameExtractionConfig:
 
         config = self.configuration["frame_extraction"]
         artifact_directory = Path(config["artifact_directory"])
@@ -112,8 +100,7 @@ class ConfigurationManager:
             frame_sampling_method=config["frame_sampling_method"]
         )
         # Return Face Detection configuration.
-    def get_face_detection_config(
-        self,frame_extraction_artifact: FrameExtractionArtifact) -> FaceDetectionConfig:
+    def get_face_detection_config(self) -> FaceDetectionConfig:
 
         config = self.configuration["face_detection"]
         artifact_directory = Path(config["artifact_directory"])
@@ -132,8 +119,7 @@ class ConfigurationManager:
             select_largest_face=config["select_largest_face"]
         )
         # Return Dataset Creation configuration.
-    def get_dataset_creation_config(
-        self,face_detection_artifact: FaceDetectionArtifact) -> DatasetCreationConfig:
+    def get_dataset_creation_config(self) -> DatasetCreationConfig:
 
         config = self.configuration["dataset_creation"]
         artifact_directory = Path(config["artifact_directory"])
@@ -155,8 +141,7 @@ class ConfigurationManager:
             shuffle_dataset=config["shuffle_dataset"]
         )
         # Return Model Preparation configuration.
-    def get_model_preparation_config(
-        self,dataset_creation_artifact: DatasetCreationArtifact) -> ModelPreparationConfig:
+    def get_model_preparation_config(self) -> ModelPreparationConfig:
 
         config = self.configuration["model_preparation"]
 
@@ -210,8 +195,7 @@ class ConfigurationManager:
             random_seed=config["random_seed"]
         )
         # Return Model Evaluation configuration.
-    def get_model_evaluation_config(
-        self,model_training_artifact: ModelTrainingArtifact) -> ModelEvaluationConfig:
+    def get_model_evaluation_config(self) -> ModelEvaluationConfig:
 
         config = self.configuration["model_evaluation"]
 
@@ -254,31 +238,13 @@ class ConfigurationManager:
         )
     
     # Return Prediction configuration.
-    def get_prediction_config(
-        self,
-        model_training_artifact: ModelTrainingArtifact
-    ) -> PredictionConfig:
+    def get_prediction_config(self) -> PredictionConfig:
 
         config = self.configuration["prediction"]
-
-        artifact_directory = Path(
-            config["artifact_directory"]
-        )
-
-        extracted_frames_directory = (
-            artifact_directory /
-            config["extracted_frames_directory"]
-        )
-
-        detected_faces_directory = (
-            artifact_directory /
-            config["detected_faces_directory"]
-        )
-
-        prediction_result_file_path = (
-            artifact_directory /
-            config["prediction_result_file"]
-        )
+        artifact_directory = Path(config["artifact_directory"])
+        extracted_frames_directory = (artifact_directory / config["extracted_frames_directory"])
+        detected_faces_directory = ( artifact_directory / config["detected_faces_directory"])
+        prediction_result_file_path = (artifact_directory / config["prediction_result_file"])
 
         return PredictionConfig(
             artifact_directory=artifact_directory,

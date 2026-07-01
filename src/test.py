@@ -72,20 +72,7 @@ try:
     print("\nDataset Creation completed successfully.\n")
     print(dataset_creation_artifact)
 
-    configuration = ConfigurationManager()
-    model_preparation_config = configuration.get_model_preparation_config()
-    model = ModelPreparation(model_preparation_config=model_preparation_config).get_model()
-    model_training_config = configuration.get_model_training_config()
-    model_training_artifact = ModelTrainingArtifact(
-        artifact_directory=model_training_config.artifact_directory,
-        model_directory=model_training_config.model_directory,
-        best_model_file_path=model_training_config.best_model_file_path,
-        last_model_file_path=model_training_config.last_model_file_path,
-        training_history_file_path=model_training_config.training_history_file_path,
-        best_validation_accuracy=0.0,
-        best_validation_loss=0.0,
-        completed_epochs=0
-    )
+    
     prediction_config = configuration.get_prediction_config(
         model_training_artifact=model_training_artifact
     )

@@ -20,8 +20,7 @@ from src.dataset.dataset import DeepfakeDataset
 class Prediction:
 
     # Initialize Prediction.
-    def __init__(
-        self,
+    def __init__(self,
         prediction_config: PredictionConfig,
         model_training_artifact: ModelTrainingArtifact,
         model

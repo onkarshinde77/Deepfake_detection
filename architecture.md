@@ -1,3 +1,4 @@
+```bash
 DeepFake_Detection/
 │
 ├── config/
@@ -54,3 +55,51 @@ DeepFake_Detection/
 ├── predict.py
 ├── requirements.txt
 └── setup.py
+
+```bash
+
+<!-- flow of the pipeline -->
+```bash
+TrainPipeline
+
+↓
+
+DataIngestion
+initiate_data_ingestion()
+
+↓
+
+VideoValidation
+initiate_video_validation()
+
+↓
+
+FrameExtraction
+initiate_frame_extraction()
+
+↓
+
+FaceDetection
+initiate_face_detection()
+
+↓
+
+DatasetCreation
+initiate_dataset_creation()
+
+↓
+
+ModelPreparation
+initiate_model_preparation()
+
+↓
+
+ModelTraining
+initiate_model_training()
+
+↓
+
+ModelEvaluation
+initiate_model_evaluation()
+
+```
