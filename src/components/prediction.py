@@ -14,7 +14,7 @@ from src.entity.artifact_entity import (
     ModelTrainingArtifact,
     PredictionArtifact
 )
-from src.dataset.dataset import DeepfakeDataset
+from src.model.dataset import DeepfakeDataset
 
 
 class Prediction:

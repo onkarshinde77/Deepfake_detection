@@ -112,7 +112,3 @@ class TrainingPipeline:
             
         except Exception as error:
             raise CustomException(error,sys) 
-
-if __name__ == "__main__":
-    pipeline = TrainingPipeline()
-    pipeline.init_training_pipeline()
