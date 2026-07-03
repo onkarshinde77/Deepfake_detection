@@ -7,12 +7,9 @@ from src.constants import (
     TRANSFORMER_NUM_LAYERS,
     TRANSFORMER_EXPANSION_FACTOR,
     TRANSFORMER_DROPOUT,
-    CLASSIFIER_HIDDEN_DIM_1,
-    CLASSIFIER_HIDDEN_DIM_2,
-    CLASSIFIER_OUTPUT_DIM
 )
 from src.transformer.encoder import TransformerEncoder
-
+from src.transformer.input_embedding import InputEmbedding
 
 class DeepfakeTransformer(nn.Module):
 
@@ -34,6 +31,7 @@ class DeepfakeTransformer(nn.Module):
             expansion_factor=expansion_factor,
             dropout=dropout
         )
+        self.input_embedding = InputEmbedding()
 
         # self.classifier = nn.Sequential(
         #     nn.Linear(embed_dim, CLASSIFIER_HIDDEN_DIM_1),
@@ -57,6 +55,11 @@ class DeepfakeTransformer(nn.Module):
     #     x = self.classifier(x)
     #     return x
 
+
     def forward(self, x):
+        # EfficientNet Output
+        # (Batch, Seq_Length, 1792)
+        x = self.input_embedding(x)
+        # (Batch, Seq_Length, 512)
         x = self.encoder(x)
         return x

@@ -105,7 +105,9 @@ class TrainingPipeline:
             model_evaluation = ModelEvaluation(
                 model_evaluation_config=model_evaluation_config,
                 model_training_artifact=model_training_artifact,
-                test_dataloader=test_dataloader,model=model
+                test_dataloader=test_dataloader,
+                model=model,
+                device=model_training.device
             )
             model_evaluation_artifact = model_evaluation.initiate_model_evaluation()
             logging.info("========== Model Evaluation Execution Done ==========")

@@ -4,8 +4,10 @@ from src.transformer.encoder import TransformerEncoder
 from src.transformer.feed_forward import FeedForwardNetwork
 from src.transformer.positional_encoder import PositionalEncoding
 from src.transformer.transformer import DeepfakeTransformer
+from src.transformer.input_embedding import InputEmbedding
 
 __all__ = [
+    "InputEmbedding",
     "MultiHeadSelfAttention",
     "TransformerEncoderBlock",
     "TransformerEncoder",

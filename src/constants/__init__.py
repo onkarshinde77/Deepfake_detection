@@ -38,16 +38,15 @@ TEST_DIRECTORY_NAME = "test"
 # Metadata file names.
 DATASET_SUMMARY_FILE_NAME = "dataset_summary.json"
 
-# ============================================================================
 # TRANSFORMER ARCHITECTURE CONSTANTS
-# ============================================================================
 
 # Feature Extraction
 BACKBONE_MODEL_NAME = "efficientnet_b4"
 BACKBONE_OUTPUT_FEATURES = 1792  # EfficientNet-B4 output dimension
 
 # Transformer Architecture
-TRANSFORMER_EMBEDDING_DIM = 1792           # Embedding dimension (from EfficientNet-B4)
+TRANSFORMER_INPUT_DIM = 1792
+TRANSFORMER_EMBEDDING_DIM = 512
 TRANSFORMER_NUM_HEADS = 8                  # Number of attention heads
 TRANSFORMER_NUM_LAYERS = 6                 # Number of transformer encoder layers
 TRANSFORMER_EXPANSION_FACTOR = 4           # FFN expansion factor
@@ -72,3 +71,5 @@ NUMBER_OF_CLASSES = 2                      # Number of classes (deepfake vs orig
 
 # Positional Encoding
 PE_BASE_VALUE = 10000.0                    # Base value for positional encoding (used in sin/cos calculation)
+
+
