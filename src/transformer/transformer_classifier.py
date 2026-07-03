@@ -48,7 +48,6 @@ class DeepfakeTransformer(nn.Module):
         )
 
     def forward(self, x):
-
         # x shape:
         # (batch_size, seq_len, embed_dim)
 

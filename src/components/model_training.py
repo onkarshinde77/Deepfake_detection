@@ -103,7 +103,7 @@ class ModelTraining:
             leave=False
         )
 
-        for video_batch, label_batch in progress_bar:
+        for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
 
             video_batch = video_batch.to(self.device)
             label_batch = label_batch.to(self.device)
@@ -133,6 +133,9 @@ class ModelTraining:
 
             total_samples += label_batch.size(0)
             progress_bar.set_postfix(loss=f"{loss.item():.4f}")
+            logging.info(
+                f"Training batch completed: {batch_idx}/{len(self.train_dataloader)} | loss={loss.item():.4f}"
+            )
 
         average_loss = (
             total_loss /
@@ -161,7 +164,7 @@ class ModelTraining:
 
         with torch.no_grad():
 
-            for video_batch, label_batch in progress_bar:
+            for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
 
                 video_batch = video_batch.to(self.device)
                 label_batch = label_batch.to(self.device)
@@ -188,6 +191,9 @@ class ModelTraining:
 
                 progress_bar.set_postfix(
                     loss=f"{loss.item():.4f}"
+                )
+                logging.info(
+                    f"Validation batch completed: {batch_idx}/{len(self.validation_dataloader)} | loss={loss.item():.4f}"
                 )
 
         average_loss = (
@@ -287,6 +293,8 @@ class ModelTraining:
                     f"Validation Loss : {validation_loss:.4f} | "
                     f"Validation Accuracy : {validation_accuracy:.4f}"
                 )
+
+                logging.info(f"Epoch {epoch + 1} completed.")
 
                 if validation_loss < best_validation_loss:
 

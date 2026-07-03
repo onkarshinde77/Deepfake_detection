@@ -80,8 +80,9 @@ class DeepfakeModel(nn.Module):
     # Execute forward propagation.
     def forward(self,x):
         frame_features = self.extract_frame_features(x)
+        print("Frame Features:", frame_features.shape)
         transformer_features = self.transformer(frame_features)
+        print("Transformer Features:", transformer_features.shape)
         aggregated_features = self.aggregate_temporal_features(transformer_features)
         logits = self.classifier(aggregated_features)
-
         return logits

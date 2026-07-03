@@ -46,36 +46,19 @@ class DeepfakeDetector(nn.Module):
         )
 
     def forward(self, x):
-
         # x shape:
         # (batch_size, seq_len, 3, height, width)
-
         batch_size, seq_len, c, h, w = x.shape
-
         # Merge batch and sequence dimension
-        x = x.view(
-            batch_size * seq_len,
-            c,
-            h,
-            w
-        )
-
+        x = x.view(batch_size * seq_len,c,h,w)
         # Extract EfficientNet Features
         x = self.backbone(x)
-
-        # Shape:
-        # (batch_size * seq_len, embed_dim)
-
+        
+        # Shape: (batch_size * seq_len, embed_dim)
         # Restore sequence dimension
-        x = x.view(
-            batch_size,
-            seq_len,
-            -1
-        )
-
+        x = x.view(batch_size,seq_len,-1)
         # Transformer
         x = self.transformer(x)
-
         return x
 
 
