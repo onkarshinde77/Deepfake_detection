@@ -403,9 +403,7 @@ class ModelTraining:
                 # ── 2. Training loop ────────────────────────────────────────
                 for epoch in range(start_epoch, total_epochs):
 
-                    logging.info(
-                        f"Epoch {epoch + 1}/{total_epochs}"
-                    )
+                    logging.info(f"Epoch {epoch + 1}/{total_epochs}")
 
                     train_loss, train_accuracy = self.train_one_epoch()
                     validation_loss, validation_accuracy = self.validate_one_epoch()

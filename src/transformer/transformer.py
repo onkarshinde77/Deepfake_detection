@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 
 from src.constants import (
+    TRANSFORMER_INPUT_DIM,
     TRANSFORMER_EMBEDDING_DIM,
     TRANSFORMER_NUM_HEADS,
     TRANSFORMER_NUM_LAYERS,
@@ -11,11 +12,13 @@ from src.constants import (
 from src.transformer.encoder import TransformerEncoder
 from src.transformer.input_embedding import InputEmbedding
 
+
 class DeepfakeTransformer(nn.Module):
 
     def __init__(
         self,
-        embed_dim=TRANSFORMER_EMBEDDING_DIM,
+        input_dim=TRANSFORMER_INPUT_DIM,        # EfficientNet output dim (1792)
+        embed_dim=TRANSFORMER_EMBEDDING_DIM,    # Transformer internal dim (512)
         num_heads=TRANSFORMER_NUM_HEADS,
         num_layers=TRANSFORMER_NUM_LAYERS,
         expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
@@ -24,6 +27,15 @@ class DeepfakeTransformer(nn.Module):
 
         super().__init__()
 
+        # Project EfficientNet features (input_dim) → Transformer dim (embed_dim).
+        # Both dims are passed explicitly so this always matches what the caller
+        # configured — no accidental use of hardcoded constant defaults.
+        self.input_embedding = InputEmbedding(
+            input_dim=input_dim,
+            embed_dim=embed_dim
+        )
+
+        # Encoder is built with embed_dim (512), matching the projected output.
         self.encoder = TransformerEncoder(
             embed_dim=embed_dim,
             num_heads=num_heads,
@@ -31,35 +43,11 @@ class DeepfakeTransformer(nn.Module):
             expansion_factor=expansion_factor,
             dropout=dropout
         )
-        self.input_embedding = InputEmbedding()
-
-        # self.classifier = nn.Sequential(
-        #     nn.Linear(embed_dim, CLASSIFIER_HIDDEN_DIM_1),
-        #     nn.ReLU(),
-        #     nn.Dropout(dropout),
-
-        #     nn.Linear(CLASSIFIER_HIDDEN_DIM_1, CLASSIFIER_HIDDEN_DIM_2),
-        #     nn.ReLU(),
-        #     nn.Dropout(dropout),
-
-        #     nn.Linear(CLASSIFIER_HIDDEN_DIM_2, CLASSIFIER_OUTPUT_DIM)
-        # )
-
-    # def forward(self, x):
-    #     # x shape:
-    #     # (batch_size, seq_len, embed_dim)
-    #     x = self.encoder(x)
-    #     # Mean Pooling
-    #     x = torch.mean(x, dim=1)
-    #     # Classification
-    #     x = self.classifier(x)
-    #     return x
-
 
     def forward(self, x):
-        # EfficientNet Output
-        # (Batch, Seq_Length, 1792)
+        # x: (Batch, Seq_Length, input_dim=1792)  — raw EfficientNet features
         x = self.input_embedding(x)
-        # (Batch, Seq_Length, 512)
+        # x: (Batch, Seq_Length, embed_dim=512)   — projected
         x = self.encoder(x)
+        # x: (Batch, Seq_Length, embed_dim=512)   — encoded
         return x

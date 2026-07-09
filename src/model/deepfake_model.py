@@ -4,7 +4,8 @@ import timm
 
 from src.constants import (
     CLASSIFIER_HIDDEN_DIM_1,
-    CLASSIFIER_HIDDEN_DIM_2
+    CLASSIFIER_HIDDEN_DIM_2,
+    TRANSFORMER_EMBEDDING_DIM   # 512 — transformer internal / output dim
 )
 from src.transformer.transformer import DeepfakeTransformer
 
@@ -14,7 +15,7 @@ class DeepfakeModel(nn.Module):
         self,
         efficientnet_model_name: str,
         use_pretrained_weights: bool,
-        feature_dimension: int,
+        feature_dimension: int,             # EfficientNet output dim (1792)
         transformer_number_of_heads: int,
         transformer_number_of_layers: int,
         transformer_expansion_factor: int,
@@ -29,37 +30,41 @@ class DeepfakeModel(nn.Module):
             pretrained=use_pretrained_weights,
             num_classes=0
         )
+
         # Initialize Transformer.
+        # feature_dimension (1792) → input_dim  (EfficientNet output)
+        # TRANSFORMER_EMBEDDING_DIM (512) → embed_dim  (internal transformer dim)
         self.transformer = DeepfakeTransformer(
-            embed_dim=feature_dimension,
+            input_dim=feature_dimension,
             num_heads=transformer_number_of_heads,
             num_layers=transformer_number_of_layers,
             expansion_factor=transformer_expansion_factor,
             dropout=transformer_dropout
         )
 
-        # Initialize temporal attention module.
+        # Temporal attention operates on transformer OUTPUT dim (512).
         self.temporal_attention = nn.Sequential(
-            nn.Linear(feature_dimension,64),
+            nn.Linear(TRANSFORMER_EMBEDDING_DIM, 64),
             nn.ReLU(),
-            nn.Linear(64,1),
+            nn.Linear(64, 1),
             nn.Softmax(dim=1)
         )
 
-        # Initialize classifier.
-        self.classifier = nn.Sequential(nn.Linear(feature_dimension,CLASSIFIER_HIDDEN_DIM_1),
+        # Classifier also operates on transformer OUTPUT dim (512).
+        self.classifier = nn.Sequential(
+            nn.Linear(TRANSFORMER_EMBEDDING_DIM, CLASSIFIER_HIDDEN_DIM_1),
             nn.BatchNorm1d(CLASSIFIER_HIDDEN_DIM_1),
             nn.ReLU(),
             nn.Dropout(transformer_dropout),
-            nn.Linear(CLASSIFIER_HIDDEN_DIM_1,CLASSIFIER_HIDDEN_DIM_2),
+            nn.Linear(CLASSIFIER_HIDDEN_DIM_1, CLASSIFIER_HIDDEN_DIM_2),
             nn.BatchNorm1d(CLASSIFIER_HIDDEN_DIM_2),
             nn.ReLU(),
             nn.Dropout(transformer_dropout),
-            nn.Linear(CLASSIFIER_HIDDEN_DIM_2,CLASSIFIER_HIDDEN_DIM_2 // 2),
+            nn.Linear(CLASSIFIER_HIDDEN_DIM_2, CLASSIFIER_HIDDEN_DIM_2 // 2),
             nn.BatchNorm1d(CLASSIFIER_HIDDEN_DIM_2 // 2),
             nn.ReLU(),
             nn.Dropout(transformer_dropout * 0.5),
-            nn.Linear(CLASSIFIER_HIDDEN_DIM_2 // 2,number_of_classes)
+            nn.Linear(CLASSIFIER_HIDDEN_DIM_2 // 2, number_of_classes)
         )
 
     # Extract EfficientNet features from every frame.
@@ -80,9 +85,9 @@ class DeepfakeModel(nn.Module):
     # Execute forward propagation.
     def forward(self,x):
         frame_features = self.extract_frame_features(x)
-        print("Frame Features:", frame_features.shape)
+        # print("Frame Features:", frame_features.shape)
         transformer_features = self.transformer(frame_features)
-        print("Transformer Features:", transformer_features.shape)
+        # print("Transformer Features:", transformer_features.shape)
         aggregated_features = self.aggregate_temporal_features(transformer_features)
         logits = self.classifier(aggregated_features)
         return logits
