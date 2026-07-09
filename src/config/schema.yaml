@@ -103,6 +103,8 @@ model_training:
   best_model_name: best_model.pth
   last_model_name: last_model.pth
   training_history_file: training_history.json
+  checkpoint_directory: checkpoints
+  checkpoint_file_name: latest_checkpoint.pth
   gradient_clipping_value: 1.0
   optimizer: adamw
   scheduler: cosine_annealing_lr

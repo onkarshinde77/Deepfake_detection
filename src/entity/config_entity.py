@@ -95,6 +95,8 @@ class ModelPreparationConfig:
 class ModelTrainingConfig:
     artifact_directory: Path            # Root directory for Model Training artifacts.
     model_directory: Path               # Directory for storing trained models.
+    checkpoint_directory: Path          # Directory for per-epoch checkpoints.
+    checkpoint_file_path: Path          # Latest checkpoint file path (used to resume training).
     best_model_file_path: Path          # Best model file path.
     last_model_file_path: Path          # Last model file path.
     training_history_file_path: Path    # Training history file path.

@@ -170,6 +170,8 @@ class ConfigurationManager:
         artifact_directory = Path(config["artifact_directory"])
 
         model_directory = (artifact_directory / config["model_directory"] )
+        checkpoint_directory = (artifact_directory / config["checkpoint_directory"])
+        checkpoint_file_path = (checkpoint_directory / config["checkpoint_file_name"])
         best_model_file_path = ( model_directory / config["best_model_name"])
         last_model_file_path = ( model_directory / config["last_model_name"])
         training_history_file_path = ( artifact_directory / config["training_history_file"] )
@@ -177,6 +179,8 @@ class ConfigurationManager:
         return ModelTrainingConfig(
             artifact_directory=artifact_directory,
             model_directory=model_directory,
+            checkpoint_directory=checkpoint_directory,
+            checkpoint_file_path=checkpoint_file_path,
             best_model_file_path=best_model_file_path,
             last_model_file_path=last_model_file_path,
             training_history_file_path=training_history_file_path,
