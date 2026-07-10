@@ -2,8 +2,6 @@ import torch.nn as nn
 
 from src.transformer.encoder_block import TransformerEncoderBlock
 from src.transformer.positional_encoder import PositionalEncoding
-from src.constants import TRANSFORMER_MAX_SEQ_LENGTH
-
 
 class TransformerEncoder(nn.Module):
 
@@ -14,7 +12,7 @@ class TransformerEncoder(nn.Module):
         num_layers: int,
         expansion_factor: int,
         dropout: float,
-        max_seq_length: int = TRANSFORMER_MAX_SEQ_LENGTH
+        max_seq_length: int
     ):
 
         super().__init__()

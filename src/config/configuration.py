@@ -158,6 +158,7 @@ class ConfigurationManager:
             feature_dimension=config["feature_dimension"],
             number_of_classes=config["number_of_classes"],
             transformer_embedding_dimension=config["transformer_embedding_dimension"],
+            transformer_max_seq_length=config["transformer_max_seq_length"],
             transformer_number_of_heads=config["transformer_number_of_heads"],
             transformer_number_of_layers=config["transformer_number_of_layers"],
             transformer_expansion_factor=config["transformer_expansion_factor"],

@@ -51,6 +51,7 @@ class ModelPreparation:
             use_pretrained_weights=self.model_preparation_config.use_pretrained_weights,
             feature_dimension=self.model_preparation_config.feature_dimension,
             transformer_embedding_dimension=self.model_preparation_config.transformer_embedding_dimension,
+            transformer_max_seq_length=self.model_preparation_config.transformer_max_seq_length,
             transformer_number_of_heads=self.model_preparation_config.transformer_number_of_heads,
             transformer_number_of_layers=self.model_preparation_config.transformer_number_of_layers,
             transformer_expansion_factor=self.model_preparation_config.transformer_expansion_factor,

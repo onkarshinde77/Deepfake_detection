@@ -11,6 +11,7 @@ class DeepfakeModel(nn.Module):
         use_pretrained_weights: bool,
         feature_dimension: int,             # EfficientNet output dim (1792)
         transformer_embedding_dimension: int,
+        transformer_max_seq_length: int,
         transformer_number_of_heads: int,
         transformer_number_of_layers: int,
         transformer_expansion_factor: int,
@@ -30,9 +31,10 @@ class DeepfakeModel(nn.Module):
 
         # Initialize Transformer.
         # feature_dimension (1792) → input_dim  (EfficientNet output)
-        # TRANSFORMER_EMBEDDING_DIM (512) → embed_dim  (internal transformer dim)
         self.transformer = DeepfakeTransformer(
             input_dim=feature_dimension,
+            embed_dim=transformer_embedding_dimension,
+            max_seq_length=transformer_max_seq_length,
             num_heads=transformer_number_of_heads,
             num_layers=transformer_number_of_layers,
             expansion_factor=transformer_expansion_factor,

@@ -30,13 +30,14 @@ face_detection:
   detector_model: mtcnn
   minimum_face_confidence: 0.95
   save_failed_frames: true
-  save_frame_without_face: false
+  save_frame_without_face: false  # yaml recognize its False value (false->False)
   select_largest_face: true
 
 face_preprocessing:
   artifact_directory: artifacts/face_preprocessing
   processed_face_directory: processed_faces
   image_size: 380
+  # given - syntax indicate the defined the list in yaml file
   normalize_mean:
     - 0.485
     - 0.456
@@ -57,15 +58,16 @@ dataset_creation:
   test_split_ratio: 0.15
   shuffle_dataset: true
   random_seed: 42
-  
+
 model_preparation:
   efficientnet_model_name: efficientnet_b4
   use_pretrained_weights: true
-  image_size: 380
+  image_size: 224
   image_channels: 3
   sequence_length: 32
   feature_dimension: 1792
   transformer_embedding_dimension: 512
+  transformer_max_seq_length: 5000
   transformer_number_of_heads: 8
   transformer_number_of_layers: 6
   transformer_expansion_factor: 4

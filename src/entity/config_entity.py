@@ -85,6 +85,7 @@ class ModelPreparationConfig:
     feature_dimension: int                  # EfficientNet output feature dimension.
     number_of_classes: int                  # Number of output classes.
     transformer_embedding_dimension: int    # Transformer embedding dimension.
+    transformer_max_seq_length: int         # Transformer maximum sequence length.
     transformer_number_of_heads: int        # Transformer feedforward dimension.
     transformer_number_of_layers: int       # Number of Transformer encoder layers.
     transformer_expansion_factor: int

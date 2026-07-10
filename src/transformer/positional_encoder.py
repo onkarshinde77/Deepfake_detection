@@ -1,15 +1,14 @@
 import torch
 import torch.nn as nn
 
-from src.constants import PE_BASE_VALUE, TRANSFORMER_MAX_SEQ_LENGTH
-
+from src.constants import PE_BASE_VALUE
 
 class PositionalEncoding(nn.Module):
 
     def __init__(
         self,
         embed_dim: int,
-        max_seq_length: int = TRANSFORMER_MAX_SEQ_LENGTH
+        max_seq_length: int
     ):
         super().__init__()
 

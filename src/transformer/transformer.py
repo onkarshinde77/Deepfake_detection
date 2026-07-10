@@ -1,14 +1,8 @@
 import torch
 import torch.nn as nn
 
-from src.constants import (
-    TRANSFORMER_INPUT_DIM,
-    TRANSFORMER_EMBEDDING_DIM,
-    TRANSFORMER_NUM_HEADS,
-    TRANSFORMER_NUM_LAYERS,
-    TRANSFORMER_EXPANSION_FACTOR,
-    TRANSFORMER_DROPOUT,
-)
+import torch.nn as nn
+
 from src.transformer.encoder import TransformerEncoder
 from src.transformer.input_embedding import InputEmbedding
 
@@ -17,12 +11,13 @@ class DeepfakeTransformer(nn.Module):
 
     def __init__(
         self,
-        input_dim=TRANSFORMER_INPUT_DIM,        # EfficientNet output dim (1792)
-        embed_dim=TRANSFORMER_EMBEDDING_DIM,    # Transformer internal dim (512)
-        num_heads=TRANSFORMER_NUM_HEADS,
-        num_layers=TRANSFORMER_NUM_LAYERS,
-        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
-        dropout=TRANSFORMER_DROPOUT
+        input_dim: int,
+        embed_dim: int,
+        max_seq_length: int,
+        num_heads: int,
+        num_layers: int,
+        expansion_factor: int,
+        dropout: float
     ):
 
         super().__init__()
@@ -38,6 +33,7 @@ class DeepfakeTransformer(nn.Module):
         # Encoder is built with embed_dim (512), matching the projected output.
         self.encoder = TransformerEncoder(
             embed_dim=embed_dim,
+            max_seq_length=max_seq_length,
             num_heads=num_heads,
             num_layers=num_layers,
             expansion_factor=expansion_factor,
