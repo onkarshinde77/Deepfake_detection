@@ -8,7 +8,6 @@ from src.constants import (
     TRANSFORMER_EMBEDDING_DIM   # 512 — transformer internal / output dim
 )
 from src.transformer.transformer import DeepfakeTransformer
-
 class DeepfakeModel(nn.Module):
     # Initialize complete Deepfake Detection model.
     def __init__(

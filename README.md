@@ -56,8 +56,3 @@ Temporal Artifacts : (Information across multiple frames over time)
 4. Face Boundary
 5. Jawline
 
-
-<!-- change this before actual training start -->
-data_dir name in yaml file
-epochs 5 -> 30 
-batch_size = 7 -> 8 or more

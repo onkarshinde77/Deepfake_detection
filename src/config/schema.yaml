@@ -1,10 +1,8 @@
-# Data Ingestion Configuration
 data_ingestion:
   dataset_directory: data
   artifact_directory: artifacts/data_ingestion
   dataset_summary_file_name: dataset_summary.json
 
-# Video Validation Configuration
 video_validation:
   artifact_directory: artifacts/video_validation
   valid_video_directory: valid_videos
@@ -17,7 +15,6 @@ video_validation:
   minimum_height: 1
   remove_corrupted_video: false
 
-# Frame Extraction Configuration
 frame_extraction:
   artifact_directory: artifacts/frame_extraction
   extracted_frame_directory: extracted_frames
@@ -26,39 +23,31 @@ frame_extraction:
   image_name_prefix: frame
   frame_sampling_method: uniform
 
-# Face Detection Configuration
 face_detection:
   artifact_directory: artifacts/face_detection
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
-  save_failed_frames: true
   detector_model: mtcnn
   minimum_face_confidence: 0.95
+  save_failed_frames: true
   save_frame_without_face: false
   select_largest_face: true
 
-# Face Preprocessing Configuration
 face_preprocessing:
   artifact_directory: artifacts/face_preprocessing
   processed_face_directory: processed_faces
-  image_size: 224
+  image_size: 380
   normalize_mean:
     - 0.485
     - 0.456
     - 0.406
-
   normalize_std:
     - 0.229
     - 0.224
     - 0.225
 
-# Dataset Creation Configuration
 dataset_creation:
   artifact_directory: artifacts/dataset_creation
-  train_ratio: 0.70
-  validation_ratio: 0.15
-  test_ratio: 0.15
-  random_seed: 42
   dataset_directory: dataset
   train_directory: train
   validation_directory: validation
@@ -67,28 +56,29 @@ dataset_creation:
   validation_split_ratio: 0.15
   test_split_ratio: 0.15
   shuffle_dataset: true
-
-# Model Preparation Configuration
+  random_seed: 42
+  
 model_preparation:
   efficientnet_model_name: efficientnet_b4
   use_pretrained_weights: true
-  transformer_embedding_dimension: 1792
-  transformer_number_of_heads: 8
-  transformer_expansion_factor: 4
-  transformer_number_of_layers: 6
-  dropout_probability: 0.10
-  image_size: 224
+  image_size: 380
   image_channels: 3
   sequence_length: 32
+  feature_dimension: 1792
+  transformer_embedding_dimension: 512
+  transformer_number_of_heads: 8
+  transformer_number_of_layers: 6
+  transformer_expansion_factor: 4
+  transformer_dropout: 0.1
+  classifier_hidden_dim_1: 512
+  classifier_hidden_dim_2: 128
+  classifier_output_dim: 1
+  number_of_classes: 2
   batch_size: 2
   number_of_workers: 4
   pin_memory: true
   shuffle_training_data: true
-  feature_dimension: 1792
-  number_of_classes: 2
-  transformer_dropout: 0.1
 
-# Model Training Configuration
 model_training:
   artifact_directory: artifacts/model_training
   batch_size: 2
@@ -98,6 +88,14 @@ model_training:
   number_of_workers: 4
   shuffle_training_data: true
   pin_memory: true
+  optimizer: adamw
+  scheduler: cosine_annealing_lr
+  scheduler_t_max: 30
+  scheduler_eta_min: 0.000001
+  gradient_clipping_value: 1.0
+  early_stopping_patience: 7
+  use_mixed_precision: true
+  random_seed: 42
   save_best_model_only: true
   model_directory: trained_model
   best_model_name: best_model.pth
@@ -105,32 +103,20 @@ model_training:
   training_history_file: training_history.json
   checkpoint_directory: checkpoints
   checkpoint_file_name: latest_checkpoint.pth
-  gradient_clipping_value: 1.0
-  optimizer: adamw
-  scheduler: cosine_annealing_lr
-  scheduler_t_max: 30
-  scheduler_eta_min: 0.000001
-  early_stopping_patience: 7
-  use_mixed_precision: true
-  random_seed: 42
 
-# Model Evaluation Configuration
 model_evaluation:
   artifact_directory: artifacts/model_evaluation
   metrics_file_name: metrics.json
-  confusion_matrix_file_name: confusion_matrix.png
-  roc_curve_file_name: roc_curve.png
-  evaluation_metrics_file: evaluation_metrics.json
   classification_report_file: classification_report.txt
+  evaluation_metrics_file: evaluation_metrics.json
   confusion_matrix_image: confusion_matrix.png
   roc_curve_image: roc_curve.png
   prediction_result_file: prediction_result.csv
 
-# Prediction Configuration
 prediction:
   artifact_directory: artifacts/prediction
-  prediction_result_file_name: prediction_result.json
-  confidence_threshold: 0.50
   extracted_frames_directory: extracted_frames
   detected_faces_directory: detected_faces
+  prediction_result_file_name: prediction_result.json
   prediction_result_file: prediction_result.json
+  confidence_threshold: 0.50
