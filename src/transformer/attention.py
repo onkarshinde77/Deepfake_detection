@@ -2,12 +2,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from src.constants import TRANSFORMER_EMBEDDING_DIM, TRANSFORMER_NUM_HEADS
-
 
 class MultiHeadSelfAttention(nn.Module):
 
-    def __init__(self, embed_dim=TRANSFORMER_EMBEDDING_DIM, num_heads=TRANSFORMER_NUM_HEADS):
+    def __init__(self, embed_dim: int, num_heads: int):
 
         super().__init__()
 
@@ -28,7 +26,7 @@ class MultiHeadSelfAttention(nn.Module):
         self.value = nn.Linear(embed_dim, embed_dim)
 
         # Final Projection Layer
-        self.fc_out = nn.Linear(embed_dim, embed_dim)   
+        self.fc_out = nn.Linear(embed_dim, embed_dim)
 
     def forward(self, x):
 
@@ -80,7 +78,6 @@ class MultiHeadSelfAttention(nn.Module):
         )
 
         # Softmax
-
         attention_weights = F.softmax(attention_score, dim=-1)
 
         # Weighted Sum

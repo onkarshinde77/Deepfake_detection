@@ -50,10 +50,13 @@ class ModelPreparation:
             efficientnet_model_name=self.model_preparation_config.efficientnet_model_name,
             use_pretrained_weights=self.model_preparation_config.use_pretrained_weights,
             feature_dimension=self.model_preparation_config.feature_dimension,
+            transformer_embedding_dimension=self.model_preparation_config.transformer_embedding_dimension,
             transformer_number_of_heads=self.model_preparation_config.transformer_number_of_heads,
             transformer_number_of_layers=self.model_preparation_config.transformer_number_of_layers,
             transformer_expansion_factor=self.model_preparation_config.transformer_expansion_factor,
             transformer_dropout=self.model_preparation_config.transformer_dropout,
+            classifier_hidden_dim_1=self.model_preparation_config.classifier_hidden_dim_1,
+            classifier_hidden_dim_2=self.model_preparation_config.classifier_hidden_dim_2,
             number_of_classes=self.model_preparation_config.number_of_classes
         )
 

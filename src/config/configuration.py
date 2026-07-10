@@ -161,7 +161,10 @@ class ConfigurationManager:
             transformer_number_of_heads=config["transformer_number_of_heads"],
             transformer_number_of_layers=config["transformer_number_of_layers"],
             transformer_expansion_factor=config["transformer_expansion_factor"],
-            transformer_dropout=config["transformer_dropout"]
+            transformer_dropout=config["transformer_dropout"],
+            classifier_hidden_dim_1=config["classifier_hidden_dim_1"],
+            classifier_hidden_dim_2=config["classifier_hidden_dim_2"],
+            classifier_output_dim=config["classifier_output_dim"]
         )
         # Return Model Training configuration.
     def get_model_training_config(self) -> ModelTrainingConfig:

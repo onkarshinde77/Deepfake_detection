@@ -89,6 +89,9 @@ class ModelPreparationConfig:
     transformer_number_of_layers: int       # Number of Transformer encoder layers.
     transformer_expansion_factor: int
     transformer_dropout: float              # Transformer dropout probability.
+    classifier_hidden_dim_1: int            # Classifier hidden dimension 1.
+    classifier_hidden_dim_2: int            # Classifier hidden dimension 2.
+    classifier_output_dim: int              # Classifier output dimension.
     
     
 @dataclass(frozen=True)

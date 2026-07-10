@@ -1,21 +1,9 @@
-import torch
 import torch.nn as nn
-
-from src.constants import (
-    TRANSFORMER_EMBEDDING_DIM,
-    TRANSFORMER_EXPANSION_FACTOR,
-    TRANSFORMER_DROPOUT
-)
 
 
 class FeedForwardNetwork(nn.Module):
 
-    def __init__(
-        self,
-        embed_dim=TRANSFORMER_EMBEDDING_DIM,
-        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
-        dropout=TRANSFORMER_DROPOUT
-    ):
+    def __init__(self, embed_dim: int, expansion_factor: int, dropout: float):
 
         super().__init__()
 
@@ -36,12 +24,12 @@ Sample Input:
 x = torch.randn(
     32,
     10,
-    1792
+    512
 )
 
 (Batch_Size, Seq_Length, Embed_Dim)
 
-(32, 10, 1792)
+(32, 10, 512)
 
 """
 

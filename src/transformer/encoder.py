@@ -1,28 +1,20 @@
-import torch
 import torch.nn as nn
 
-from src.constants import (
-    TRANSFORMER_EMBEDDING_DIM,
-    TRANSFORMER_NUM_HEADS,
-    TRANSFORMER_NUM_LAYERS,
-    TRANSFORMER_EXPANSION_FACTOR,
-    TRANSFORMER_DROPOUT,
-    TRANSFORMER_MAX_SEQ_LENGTH
-)
 from src.transformer.encoder_block import TransformerEncoderBlock
 from src.transformer.positional_encoder import PositionalEncoding
+from src.constants import TRANSFORMER_MAX_SEQ_LENGTH
 
 
 class TransformerEncoder(nn.Module):
 
     def __init__(
         self,
-        embed_dim=TRANSFORMER_EMBEDDING_DIM,
-        num_heads=TRANSFORMER_NUM_HEADS,
-        num_layers=TRANSFORMER_NUM_LAYERS,
-        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
-        dropout=TRANSFORMER_DROPOUT,
-        max_seq_length=TRANSFORMER_MAX_SEQ_LENGTH
+        embed_dim: int,
+        num_heads: int,
+        num_layers: int,
+        expansion_factor: int,
+        dropout: float,
+        max_seq_length: int = TRANSFORMER_MAX_SEQ_LENGTH
     ):
 
         super().__init__()

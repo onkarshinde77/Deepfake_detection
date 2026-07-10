@@ -2,11 +2,6 @@ import torch
 import torch.nn as nn
 import timm
 
-from src.constants import (
-    CLASSIFIER_HIDDEN_DIM_1,
-    CLASSIFIER_HIDDEN_DIM_2,
-    TRANSFORMER_EMBEDDING_DIM   # 512 — transformer internal / output dim
-)
 from src.transformer.transformer import DeepfakeTransformer
 class DeepfakeModel(nn.Module):
     # Initialize complete Deepfake Detection model.
@@ -15,10 +10,13 @@ class DeepfakeModel(nn.Module):
         efficientnet_model_name: str,
         use_pretrained_weights: bool,
         feature_dimension: int,             # EfficientNet output dim (1792)
+        transformer_embedding_dimension: int,
         transformer_number_of_heads: int,
         transformer_number_of_layers: int,
         transformer_expansion_factor: int,
         transformer_dropout: float,
+        classifier_hidden_dim_1: int,
+        classifier_hidden_dim_2: int,
         number_of_classes: int
     ):
         super().__init__()
@@ -41,29 +39,29 @@ class DeepfakeModel(nn.Module):
             dropout=transformer_dropout
         )
 
-        # Temporal attention operates on transformer OUTPUT dim (512).
+        # Temporal attention operates on transformer OUTPUT dim.
         self.temporal_attention = nn.Sequential(
-            nn.Linear(TRANSFORMER_EMBEDDING_DIM, 64),
+            nn.Linear(transformer_embedding_dimension, 64),
             nn.ReLU(),
             nn.Linear(64, 1),
             nn.Softmax(dim=1)
         )
 
-        # Classifier also operates on transformer OUTPUT dim (512).
+        # Classifier also operates on transformer OUTPUT dim.
         self.classifier = nn.Sequential(
-            nn.Linear(TRANSFORMER_EMBEDDING_DIM, CLASSIFIER_HIDDEN_DIM_1),
-            nn.BatchNorm1d(CLASSIFIER_HIDDEN_DIM_1),
+            nn.Linear(transformer_embedding_dimension, classifier_hidden_dim_1),
+            nn.BatchNorm1d(classifier_hidden_dim_1),
             nn.ReLU(),
             nn.Dropout(transformer_dropout),
-            nn.Linear(CLASSIFIER_HIDDEN_DIM_1, CLASSIFIER_HIDDEN_DIM_2),
-            nn.BatchNorm1d(CLASSIFIER_HIDDEN_DIM_2),
+            nn.Linear(classifier_hidden_dim_1, classifier_hidden_dim_2),
+            nn.BatchNorm1d(classifier_hidden_dim_2),
             nn.ReLU(),
             nn.Dropout(transformer_dropout),
-            nn.Linear(CLASSIFIER_HIDDEN_DIM_2, CLASSIFIER_HIDDEN_DIM_2 // 2),
-            nn.BatchNorm1d(CLASSIFIER_HIDDEN_DIM_2 // 2),
+            nn.Linear(classifier_hidden_dim_2, classifier_hidden_dim_2 // 2),
+            nn.BatchNorm1d(classifier_hidden_dim_2 // 2),
             nn.ReLU(),
             nn.Dropout(transformer_dropout * 0.5),
-            nn.Linear(CLASSIFIER_HIDDEN_DIM_2 // 2, number_of_classes)
+            nn.Linear(classifier_hidden_dim_2 // 2, number_of_classes)
         )
 
     # Extract EfficientNet features from every frame.

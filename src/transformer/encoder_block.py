@@ -1,12 +1,5 @@
-import torch
 import torch.nn as nn
 
-from src.constants import (
-    TRANSFORMER_EMBEDDING_DIM,
-    TRANSFORMER_NUM_HEADS,
-    TRANSFORMER_EXPANSION_FACTOR,
-    TRANSFORMER_DROPOUT
-)
 from src.transformer.attention import MultiHeadSelfAttention
 from src.transformer.feed_forward import FeedForwardNetwork
 
@@ -15,10 +8,10 @@ class TransformerEncoderBlock(nn.Module):
 
     def __init__(
         self,
-        embed_dim=TRANSFORMER_EMBEDDING_DIM,
-        num_heads=TRANSFORMER_NUM_HEADS,
-        expansion_factor=TRANSFORMER_EXPANSION_FACTOR,
-        dropout=TRANSFORMER_DROPOUT
+        embed_dim: int,
+        num_heads: int,
+        expansion_factor: int,
+        dropout: float
     ):
 
         super().__init__()
@@ -30,9 +23,7 @@ class TransformerEncoderBlock(nn.Module):
         )
 
         # First LayerNorm
-        self.norm1 = nn.LayerNorm(
-            embed_dim
-        )
+        self.norm1 = nn.LayerNorm(embed_dim)
 
         # Feed Forward Network
         self.feed_forward = FeedForwardNetwork(
@@ -62,11 +53,11 @@ class TransformerEncoderBlock(nn.Module):
 x = torch.randn(
     32,
     10,
-    1792
+    512
 )
 
 32  = Batch Size
 10  = Frames Per Video
-1792 = EfficientNet-B4 Features
+512 = Transformer Embedding Dim
 
 """
