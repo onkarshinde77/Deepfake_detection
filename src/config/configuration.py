@@ -2,9 +2,7 @@ from pathlib import Path
 import yaml
 
 from src.constants import (
-    CONFIG_FILE_PATH,
-    DEEPFAKE_CLASS_NAME,
-    ORIGINAL_CLASS_NAME
+    CONFIG_FILE_PATH
 )
 from src.entity.config_entity import DataIngestionConfig
 from src.entity.config_entity import (
@@ -61,8 +59,8 @@ class ConfigurationManager:
             artifact_directory /
             config["validated_dataset_directory"]
         )
-        validated_deepfake_directory = (validated_dataset_directory /DEEPFAKE_CLASS_NAME)
-        validated_original_directory = (validated_dataset_directory /ORIGINAL_CLASS_NAME)
+        validated_deepfake_directory = (validated_dataset_directory / "deepfake")
+        validated_original_directory = (validated_dataset_directory / "original")
         validation_report_file_path = (artifact_directory /config["validation_report_file_name"])
 
         return VideoValidationConfig(
@@ -86,8 +84,8 @@ class ConfigurationManager:
             artifact_directory /
             config["extracted_frame_directory"]
         )
-        deepfake_frame_directory = (extracted_frame_directory / DEEPFAKE_CLASS_NAME)
-        original_frame_directory = (extracted_frame_directory / ORIGINAL_CLASS_NAME)
+        deepfake_frame_directory = (extracted_frame_directory / "deepfake")
+        original_frame_directory = (extracted_frame_directory / "original")
 
         return FrameExtractionConfig(
             artifact_directory=artifact_directory,
@@ -105,8 +103,8 @@ class ConfigurationManager:
         config = self.configuration["face_detection"]
         artifact_directory = Path(config["artifact_directory"])
         detected_face_directory = (artifact_directory / config["detected_face_directory"])
-        deepfake_face_directory = (detected_face_directory / DEEPFAKE_CLASS_NAME)
-        original_face_directory = (detected_face_directory / ORIGINAL_CLASS_NAME)
+        deepfake_face_directory = (detected_face_directory / "deepfake")
+        original_face_directory = (detected_face_directory / "original")
 
         return FaceDetectionConfig(
             artifact_directory=artifact_directory,
@@ -165,7 +163,8 @@ class ConfigurationManager:
             transformer_dropout=config["transformer_dropout"],
             classifier_hidden_dim_1=config["classifier_hidden_dim_1"],
             classifier_hidden_dim_2=config["classifier_hidden_dim_2"],
-            classifier_output_dim=config["classifier_output_dim"]
+            classifier_output_dim=config["classifier_output_dim"],
+            deepfake_class_name=config["deepfake_class_name"]
         )
         # Return Model Training configuration.
     def get_model_training_config(self) -> ModelTrainingConfig:

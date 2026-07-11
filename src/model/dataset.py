@@ -5,10 +5,6 @@ import cv2
 import torch
 from torch.utils.data import Dataset
 from torchvision import transforms
-from src.constants import (
-    DEEPFAKE_CLASS_NAME,
-    ORIGINAL_CLASS_NAME
-)
 
 class DeepfakeDataset(Dataset):
     # Initialize dataset.
@@ -17,11 +13,13 @@ class DeepfakeDataset(Dataset):
         dataset_directory: Path,
         image_size: int,
         sequence_length: int,
+        deepfake_class_name: str,
         training: bool
     ):
         self.dataset_directory = dataset_directory
         self.image_size = image_size
         self.sequence_length = sequence_length
+        self.deepfake_class_name = deepfake_class_name
         self.training = training
         self.video_directory_list = self.load_video_directories()
         self.transform = self.create_transform()
@@ -65,7 +63,7 @@ class DeepfakeDataset(Dataset):
         for class_directory in sorted(self.dataset_directory.iterdir()):
             if not class_directory.is_dir():
                 continue
-            label = (1 if class_directory.name == DEEPFAKE_CLASS_NAME else 0)
+            label = (1 if class_directory.name == self.deepfake_class_name else 0)
 
             for video_directory in sorted(class_directory.iterdir()):
                 if not video_directory.is_dir():
@@ -118,6 +116,7 @@ class DeepfakeDataset(Dataset):
     # Return one training sample.
     def __getitem__(self, index):
         video_directory, label = self.video_directory_list[index]
+        print(f"Loading Index: {index} | {video_directory}")
         frame_list = self.read_video_frames(video_directory)
 
         frame_list = self.pad_or_sample_frames(frame_list)

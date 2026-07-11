@@ -28,6 +28,7 @@ class ModelPreparation:
             dataset_directory=dataset_directory,
             image_size=self.model_preparation_config.image_size,
             sequence_length=self.model_preparation_config.sequence_length,
+            deepfake_class_name=self.model_preparation_config.deepfake_class_name,
             training=training
         )
         return dataset

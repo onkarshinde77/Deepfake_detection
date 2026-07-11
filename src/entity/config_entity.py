@@ -93,6 +93,7 @@ class ModelPreparationConfig:
     classifier_hidden_dim_1: int            # Classifier hidden dimension 1.
     classifier_hidden_dim_2: int            # Classifier hidden dimension 2.
     classifier_output_dim: int              # Classifier output dimension.
+    deepfake_class_name: str                # Directory name for deepfake class.
     
     
 @dataclass(frozen=True)

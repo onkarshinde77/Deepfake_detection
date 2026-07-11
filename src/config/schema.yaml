@@ -60,6 +60,7 @@ dataset_creation:
   random_seed: 42
 
 model_preparation:
+  deepfake_class_name: deepfake
   efficientnet_model_name: efficientnet_b4
   use_pretrained_weights: true
   image_size: 224
@@ -77,7 +78,7 @@ model_preparation:
   classifier_output_dim: 1
   number_of_classes: 2
   batch_size: 2
-  number_of_workers: 4
+  number_of_workers: 2
   pin_memory: true
   shuffle_training_data: true
 
@@ -87,7 +88,7 @@ model_training:
   learning_rate: 0.0001
   weight_decay: 0.00001
   number_of_epochs: 30
-  number_of_workers: 4
+  number_of_workers: 2
   shuffle_training_data: true
   pin_memory: true
   optimizer: adamw
