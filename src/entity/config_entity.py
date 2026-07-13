@@ -97,6 +97,9 @@ class ModelPreparationConfig:
     classifier_hidden_dim_2: int            # Classifier hidden dimension 2.
     classifier_output_dim: int              # Classifier output dimension.
     deepfake_class_name: str                # Directory name for deepfake class.
+    # ── Fine-tuning strategy ──────────────────────────────────────────────────
+    finetune_last_percent: float            # % of backbone params to unfreeze (e.g. 25.0).
+    backbone_lr: float                      # Learning rate for the unfrozen backbone tail.
     
     
 @dataclass(frozen=True)
@@ -106,7 +109,7 @@ class ModelPreparationArtifact:
 
 
 @dataclass(frozen=True)
-class ModelTrainingArtifact:
+class ModelTrainingConfig:
     artifact_directory: Path            # Root directory for Model Training artifacts.
     model_directory: Path               # Directory for storing trained models.
     checkpoint_directory: Path          # Directory for per-epoch checkpoints.
@@ -115,15 +118,15 @@ class ModelTrainingArtifact:
     last_model_file_path: Path          # Last model file path.
     training_history_file_path: Path    # Training history file path.
     number_of_epochs: int               # Number of training epochs.
-    learning_rate: float                # Initial learning rate.
+    learning_rate: float                # Main learning rate (Transformer / Classifier).
     weight_decay: float                 # Weight decay for optimizer.
     gradient_clipping_value: float      # Gradient clipping value.
     optimizer: str                      # Optimizer name.
     scheduler: str                      # Learning rate scheduler name.
     scheduler_t_max: int                # Scheduler maximum iterations.
     scheduler_eta_min: float            # Minimum learning rate.
-    early_stopping_patience: int        # Save only the best model.
-    save_best_model_only: bool          # Early stopping patience.
+    early_stopping_patience: int        # Early stopping patience counter.
+    save_best_model_only: bool          # Save only the best model weights.
     use_mixed_precision: bool           # Enable Automatic Mixed Precision.
     random_seed: int                    # Random seed.
     

@@ -170,7 +170,9 @@ class ConfigurationManager:
             classifier_hidden_dim_1=config["classifier_hidden_dim_1"],
             classifier_hidden_dim_2=config["classifier_hidden_dim_2"],
             classifier_output_dim=config["classifier_output_dim"],
-            deepfake_class_name=config["deepfake_class_name"]
+            deepfake_class_name=config["deepfake_class_name"],
+            finetune_last_percent=config["finetune_last_percent"],
+            backbone_lr=config["backbone_lr"]
         )
         # Return Model Training configuration.
     def get_model_training_config(self) -> ModelTrainingConfig:

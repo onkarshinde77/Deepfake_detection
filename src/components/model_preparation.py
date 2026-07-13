@@ -79,7 +79,8 @@ class ModelPreparation:
                 f"EfficientNet-B4 pretrained weights saved to: {weight_path}"
             )
 
-    # Create complete DeepFake Detection model and load backbone weights.
+    # Create complete DeepFake Detection model, load backbone weights,
+    # and apply the EfficientNet-B4 fine-tuning strategy.
     def create_model(self) -> DeepfakeModel:
         logging.info("Building DeepfakeModel architecture.")
 
@@ -97,13 +98,54 @@ class ModelPreparation:
             number_of_classes=self.model_preparation_config.number_of_classes
         )
 
-        # Load backbone weights from artifact (never from cache / internet).
+        # ── Step A: Load pretrained EfficientNet-B4 weights ──────────────────
         weight_path = self.model_preparation_config.backbone_weight_file_path
-        logging.info(f"Loading EfficientNet-B4 backbone weights from: {weight_path}")
+        logging.info(f"Loading EfficientNet-B4 pretrained weights from: {weight_path}")
         model.load_backbone_weights(weight_path)
-        logging.info("EfficientNet-B4 backbone weights loaded successfully.")
+        logging.info("EfficientNet-B4 pretrained weights loaded successfully.")
+
+        # ── Step B: Apply fine-tuning strategy ───────────────────────────────
+        # 1. Freeze ALL backbone layers.
+        # 2. Unfreeze the last `finetune_last_percent`% of backbone parameters.
+        # 3. Transformer, Temporal Attention, and Classifier remain fully
+        #    trainable (random-init → requires_grad=True already).
+        finetune_percent = self.model_preparation_config.finetune_last_percent
+        logging.info(
+            f"Applying fine-tuning strategy: "
+            f"freeze early backbone layers, unfreeze last {finetune_percent:.1f}% of params."
+        )
+        frozen_count, unfrozen_count = model.apply_finetuning_strategy(
+            finetune_last_percent=finetune_percent
+        )
+        total_backbone = frozen_count + unfrozen_count
+        logging.info(
+            f"  Backbone parameters  : {total_backbone} total | "
+            f"{frozen_count} frozen | {unfrozen_count} fine-tuned"
+        )
+
+        # Count scratch-trained parameters (Transformer + Attention + Classifier).
+        scratch_params = (
+            sum(p.numel() for p in model.transformer.parameters()) +
+            sum(p.numel() for p in model.temporal_attention.parameters()) +
+            sum(p.numel() for p in model.classifier.parameters())
+        )
+        logging.info(
+            f"  Scratch components   : {scratch_params:,} parameters "
+            f"(Linear proj 1792→512, Transformer, Temporal Attention, Classifier)"
+        )
+
+        # ── Step C: Attach backbone_lr so the optimizer builder can use it ───
+        # This avoids threading it through multiple function signatures.
+        model.backbone_lr = self.model_preparation_config.backbone_lr
+
+        logging.info(
+            f"  Learning rates       : backbone tail = {model.backbone_lr} | "
+            f"scratch components = {self.model_preparation_config.backbone_lr} "
+            f"(main LR set in model_training config)"
+        )
 
         return model
+
 
     # Prepare datasets, dataloaders and model.
     def prepare_model(self):

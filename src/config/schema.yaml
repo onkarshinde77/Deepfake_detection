@@ -84,6 +84,12 @@ model_preparation:
   number_of_workers: 2
   pin_memory: true
   shuffle_training_data: true
+  # Fine-tuning strategy ─────────────────────────────────────────────────────
+  # Freeze early EfficientNet-B4 layers; unfreeze the last 25% of backbone
+  # parameters for fine-tuning. The Transformer, Temporal Attention, and
+  # Classifier are always trained from scratch (higher main learning_rate).
+  finetune_last_percent: 25.0   # Unfreeze last 25% of backbone parameters
+  backbone_lr: 0.000005         # Small LR for fine-tuned backbone tail (5e-6)
 
 model_training:
   artifact_directory: artifacts/model_training

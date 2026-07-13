@@ -68,13 +68,44 @@ class ModelTraining:
     def create_loss_function(self):
         return nn.CrossEntropyLoss()
 
-    # Create optimizer.
+    # Create optimizer with DIFFERENTIAL learning rates.
+    #
+    # Two parameter groups:
+    #   1. backbone_finetune  → small LR (backbone_lr attached to model)
+    #      These are the unfrozen tail of EfficientNet-B4 (last ~25% of params).
+    #   2. scratch_components → main LR (model_training_config.learning_rate)
+    #      Linear projection (1792→512), Transformer, Temporal Attention,
+    #      and Classifier — all trained from scratch.
+    #
+    # If the model has no backbone_lr attribute (legacy checkpoint), fall back
+    # to a single parameter group with the main learning rate.
     def create_optimizer(self):
-        return AdamW(
-            params=self.model.parameters(),
-            lr=self.model_training_config.learning_rate,
-            weight_decay=self.model_training_config.weight_decay
-        )
+        if hasattr(self.model, "backbone_lr"):
+            param_groups = self.model.get_parameter_groups(
+                backbone_lr=self.model.backbone_lr,
+                main_lr=self.model_training_config.learning_rate,
+                weight_decay=self.model_training_config.weight_decay
+            )
+            logging.info(
+                f"Optimizer: AdamW with DIFFERENTIAL learning rates | "
+                f"backbone tail LR = {self.model.backbone_lr} | "
+                f"scratch components LR = {self.model_training_config.learning_rate}"
+            )
+        else:
+            # Fallback: single group (all trainable params, same LR).
+            param_groups = [
+                {
+                    "params": [p for p in self.model.parameters() if p.requires_grad],
+                    "lr": self.model_training_config.learning_rate,
+                    "weight_decay": self.model_training_config.weight_decay
+                }
+            ]
+            logging.info(
+                "Optimizer: AdamW with single learning rate "
+                f"{self.model_training_config.learning_rate} (no backbone_lr found)."
+            )
+
+        return AdamW(param_groups)
 
     # Create learning rate scheduler.
     def create_scheduler(self):

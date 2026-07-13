@@ -1,6 +1,5 @@
 import sys
 from pathlib import Path
-
 import cv2
 from retinaface import RetinaFace
 
