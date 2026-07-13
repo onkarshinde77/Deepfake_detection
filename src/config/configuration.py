@@ -113,6 +113,7 @@ class ConfigurationManager:
             original_face_directory=original_face_directory,
             detector_model=config["detector_model"],
             minimum_face_confidence=config["minimum_face_confidence"],
+            face_output_size=config["face_output_size"],
             save_frame_without_face=config["save_frame_without_face"],
             select_largest_face=config["select_largest_face"]
         )

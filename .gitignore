@@ -4,7 +4,9 @@ test_data/
 artifacts/
 Miniconda3-latest-Linux-x86_64.sh
 logs/
-artifacts2/
+logs_02/
+artifacts_02/
+artifacts_03/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

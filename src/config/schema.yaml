@@ -27,8 +27,9 @@ face_detection:
   artifact_directory: artifacts/face_detection
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
-  detector_model: mtcnn
+  detector_model: retinaface
   minimum_face_confidence: 0.95
+  face_output_size: 380
   save_failed_frames: true
   save_frame_without_face: false  # yaml recognize its False value (false->False)
   select_largest_face: true
@@ -65,7 +66,7 @@ model_preparation:
   deepfake_class_name: deepfake
   efficientnet_model_name: efficientnet_b4
   use_pretrained_weights: true
-  image_size: 224
+  image_size: 380
   image_channels: 3
   sequence_length: 32
   feature_dimension: 1792
