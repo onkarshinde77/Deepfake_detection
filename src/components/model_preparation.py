@@ -1,12 +1,14 @@
 import sys
 
+import torch
+import timm
 from torch.utils.data import DataLoader
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
 
 from src.entity.config_entity import ModelPreparationConfig
-from src.entity.artifact_entity import DatasetCreationArtifact
+from src.entity.artifact_entity import DatasetCreationArtifact, ModelPreparationArtifact
 
 from src.model.dataset import DeepfakeDataset
 from src.model.deepfake_model import DeepfakeModel
@@ -23,7 +25,7 @@ class ModelPreparation:
         self.dataset_creation_artifact = dataset_creation_artifact
 
     # Create PyTorch dataset.
-    def create_dataset(self,dataset_directory,training: bool):
+    def create_dataset(self, dataset_directory, training: bool):
         dataset = DeepfakeDataset(
             dataset_directory=dataset_directory,
             image_size=self.model_preparation_config.image_size,
@@ -34,7 +36,7 @@ class ModelPreparation:
         return dataset
 
     # Create PyTorch DataLoader.
-    def create_dataloader(self,dataset,shuffle: bool):
+    def create_dataloader(self, dataset, shuffle: bool):
         dataloader = DataLoader(
             dataset=dataset,
             batch_size=self.model_preparation_config.batch_size,
@@ -44,12 +46,45 @@ class ModelPreparation:
         )
         return dataloader
 
-    # Create complete DeepFake Detection model.
-    def create_model(self):
+    # Save or load EfficientNet backbone weights from artifact directory.
+    # - If weight file already exists  → load from it  (no download).
+    # - If weight file does not exist  → download via timm, save to artifact.
+    def prepare_backbone_weights(self) -> None:
+        weight_path = self.model_preparation_config.backbone_weight_file_path
+        artifact_directory = self.model_preparation_config.artifact_directory
+
+        # Ensure artifact directory exists.
+        artifact_directory.mkdir(parents=True, exist_ok=True)
+
+        if weight_path.exists():
+            logging.info(
+                f"EfficientNet-B4 backbone weights already exist at: {weight_path}. "
+                "Skipping download."
+            )
+        else:
+            logging.info(
+                "EfficientNet-B4 backbone weights not found in artifact directory. "
+                f"Downloading pretrained weights and saving to: {weight_path}"
+            )
+            # Create a temporary backbone with pretrained=True to download the weights.
+            temp_backbone = timm.create_model(
+                model_name=self.model_preparation_config.efficientnet_model_name,
+                pretrained=True,
+                num_classes=0
+            )
+            # Save ONLY the backbone state dict — nothing goes to cache.
+            torch.save(temp_backbone.state_dict(), weight_path)
+            del temp_backbone  # Release memory immediately.
+            logging.info(
+                f"EfficientNet-B4 pretrained weights saved to: {weight_path}"
+            )
+
+    # Create complete DeepFake Detection model and load backbone weights.
+    def create_model(self) -> DeepfakeModel:
+        logging.info("Building DeepfakeModel architecture.")
 
         model = DeepfakeModel(
             efficientnet_model_name=self.model_preparation_config.efficientnet_model_name,
-            use_pretrained_weights=self.model_preparation_config.use_pretrained_weights,
             feature_dimension=self.model_preparation_config.feature_dimension,
             transformer_embedding_dimension=self.model_preparation_config.transformer_embedding_dimension,
             transformer_max_seq_length=self.model_preparation_config.transformer_max_seq_length,
@@ -62,53 +97,84 @@ class ModelPreparation:
             number_of_classes=self.model_preparation_config.number_of_classes
         )
 
+        # Load backbone weights from artifact (never from cache / internet).
+        weight_path = self.model_preparation_config.backbone_weight_file_path
+        logging.info(f"Loading EfficientNet-B4 backbone weights from: {weight_path}")
+        model.load_backbone_weights(weight_path)
+        logging.info("EfficientNet-B4 backbone weights loaded successfully.")
+
         return model
 
     # Prepare datasets, dataloaders and model.
     def prepare_model(self):
         try:
-
+            logging.info("=" * 60)
             logging.info("Model Preparation started.")
+            logging.info("=" * 60)
 
+            # Step 1: Ensure backbone weights are available in artifact.
+            logging.info("Step 1: Checking backbone weights in artifact directory.")
+            self.prepare_backbone_weights()
+
+            # Step 2: Build datasets.
+            logging.info("Step 2: Creating train, validation and test datasets.")
             train_dataset = self.create_dataset(
                 dataset_directory=self.dataset_creation_artifact.train_directory,
                 training=True
             )
+            logging.info(f"  Train dataset size: {len(train_dataset)} samples.")
 
             validation_dataset = self.create_dataset(
                 dataset_directory=self.dataset_creation_artifact.validation_directory,
                 training=False
             )
+            logging.info(f"  Validation dataset size: {len(validation_dataset)} samples.")
 
             test_dataset = self.create_dataset(
                 dataset_directory=self.dataset_creation_artifact.test_directory,
                 training=False
             )
+            logging.info(f"  Test dataset size: {len(test_dataset)} samples.")
 
+            # Step 3: Build dataloaders.
+            logging.info("Step 3: Creating DataLoaders.")
             train_dataloader = self.create_dataloader(
                 dataset=train_dataset,
                 shuffle=self.model_preparation_config.shuffle_training_data
             )
-
             validation_dataloader = self.create_dataloader(
                 dataset=validation_dataset,
                 shuffle=False
             )
-
             test_dataloader = self.create_dataloader(
                 dataset=test_dataset,
                 shuffle=False
             )
+            logging.info(
+                f"  Train batches: {len(train_dataloader)} | "
+                f"Val batches: {len(validation_dataloader)} | "
+                f"Test batches: {len(test_dataloader)}"
+            )
 
+            # Step 4: Build model and load backbone weights from artifact.
+            logging.info("Step 4: Creating model and loading backbone weights.")
             model = self.create_model()
 
-            logging.info("Model Preparation completed.")
+            logging.info("=" * 60)
+            logging.info("Model Preparation completed successfully.")
+            logging.info("=" * 60)
+
+            model_preparation_artifact = ModelPreparationArtifact(
+                artifact_directory=self.model_preparation_config.artifact_directory,
+                backbone_weight_file_path=self.model_preparation_config.backbone_weight_file_path
+            )
 
             return (
                 train_dataloader,
                 validation_dataloader,
                 test_dataloader,
-                model
+                model,
+                model_preparation_artifact
             )
 
         except Exception as error:

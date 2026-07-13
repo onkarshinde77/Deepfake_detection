@@ -3,12 +3,13 @@ import torch.nn as nn
 import timm
 
 from src.transformer.transformer import DeepfakeTransformer
+
+
 class DeepfakeModel(nn.Module):
     # Initialize complete Deepfake Detection model.
     def __init__(
         self,
         efficientnet_model_name: str,
-        use_pretrained_weights: bool,
         feature_dimension: int,             # EfficientNet output dim (1792)
         transformer_embedding_dimension: int,
         transformer_max_seq_length: int,
@@ -22,10 +23,12 @@ class DeepfakeModel(nn.Module):
     ):
         super().__init__()
 
-        # Initialize EfficientNet backbone.
+        # Initialize EfficientNet backbone WITHOUT downloading weights.
+        # Weights are always loaded explicitly from the artifact path
+        # via load_backbone_weights() — never via timm's built-in download.
         self.backbone = timm.create_model(
             model_name=efficientnet_model_name,
-            pretrained=use_pretrained_weights,
+            pretrained=False,
             num_classes=0
         )
 
@@ -66,23 +69,27 @@ class DeepfakeModel(nn.Module):
             nn.Linear(classifier_hidden_dim_2 // 2, number_of_classes)
         )
 
-    # Extract EfficientNet features from every frame.
-    def extract_frame_features(self,x):
-        batch_size, sequence_length, channels, height, width = x.shape
-        x = x.view(batch_size * sequence_length,channels,height,width)
-        x = self.backbone(x)
-        x = x.view(batch_size,sequence_length,-1)
+    # Load backbone weights from a given file path.
+    def load_backbone_weights(self, weight_file_path):
+        state_dict = torch.load(weight_file_path, map_location="cpu")
+        self.backbone.load_state_dict(state_dict)
 
+    # Extract EfficientNet features from every frame.
+    def extract_frame_features(self, x):
+        batch_size, sequence_length, channels, height, width = x.shape
+        x = x.view(batch_size * sequence_length, channels, height, width)
+        x = self.backbone(x)
+        x = x.view(batch_size, sequence_length, -1)
         return x
-    
-        # Aggregate temporal features using attention.
-    def aggregate_temporal_features(self,transformer_features):
+
+    # Aggregate temporal features using attention.
+    def aggregate_temporal_features(self, transformer_features):
         temporal_weights = self.temporal_attention(transformer_features)
-        aggregated_features = torch.sum(transformer_features * temporal_weights,dim=1)
+        aggregated_features = torch.sum(transformer_features * temporal_weights, dim=1)
         return aggregated_features
 
     # Execute forward propagation.
-    def forward(self,x):
+    def forward(self, x):
         frame_features = self.extract_frame_features(x)
         # print("Frame Features:", frame_features.shape)
         transformer_features = self.transformer(frame_features)

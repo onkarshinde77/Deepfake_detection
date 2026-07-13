@@ -73,6 +73,8 @@ class DatasetCreationConfig:
     
 @dataclass(frozen=True)
 class ModelPreparationConfig:
+    artifact_directory: Path                # Root directory for Model Preparation artifacts.
+    backbone_weight_file_path: Path         # Path to save/load EfficientNet backbone weights.
     image_size: int                         # Input image size.
     image_channels: int                     # Number of image channels.
     sequence_length: int                    # Number of frames per video.
@@ -97,7 +99,13 @@ class ModelPreparationConfig:
     
     
 @dataclass(frozen=True)
-class ModelTrainingConfig:
+class ModelPreparationArtifact:
+    artifact_directory: Path                # Root directory for Model Preparation artifacts.
+    backbone_weight_file_path: Path         # Saved EfficientNet backbone weight file path.
+
+
+@dataclass(frozen=True)
+class ModelTrainingArtifact:
     artifact_directory: Path            # Root directory for Model Training artifacts.
     model_directory: Path               # Directory for storing trained models.
     checkpoint_directory: Path          # Directory for per-epoch checkpoints.

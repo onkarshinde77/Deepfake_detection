@@ -82,8 +82,8 @@ class TrainingPipeline:
                 model_preparation_config=model_preparation_config,
                 dataset_creation_artifact=dataset_creation_artifact
             )
-            ( train_dataloader,validation_dataloader,
-              test_dataloader,model
+            ( train_dataloader, validation_dataloader,
+              test_dataloader, model, model_preparation_artifact
             ) = model_preparation.prepare_model()
             logging.info("========== Model Preperation Execution Done ==========")
             

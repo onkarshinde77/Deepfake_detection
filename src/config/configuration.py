@@ -143,7 +143,12 @@ class ConfigurationManager:
 
         config = self.configuration["model_preparation"]
 
+        artifact_directory = Path(config["artifact_directory"])
+        backbone_weight_file_path = artifact_directory / config["backbone_weight_file_name"]
+
         return ModelPreparationConfig(
+            artifact_directory=artifact_directory,
+            backbone_weight_file_path=backbone_weight_file_path,
             image_size=config["image_size"],
             image_channels=config["image_channels"],
             sequence_length=config["sequence_length"],
