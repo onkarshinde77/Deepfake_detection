@@ -1,5 +1,5 @@
 data_ingestion:
-  dataset_directory: data
+  dataset_directory: test_data
   artifact_directory: artifacts/data_ingestion
   dataset_summary_file_name: dataset_summary.json
 
@@ -27,7 +27,7 @@ face_detection:
   artifact_directory: artifacts/face_detection
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
-  detector_model: retinaface
+  detector_model: insightface
   minimum_face_confidence: 0.95
   face_output_size: 380
   save_failed_frames: true

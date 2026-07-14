@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 import cv2
-from retinaface import RetinaFace
+from insightface.app import FaceAnalysis
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
@@ -21,8 +21,8 @@ class FaceDetection:
     ):
         self.face_detection_config = face_detection_config
         self.frame_extraction_artifact = frame_extraction_artifact
-        # RetinaFace does not require an object to be instantiated;
-        # detection is done via the RetinaFace.detect_faces() class method.
+        self.app = FaceAnalysis(name="buffalo_l")
+        self.app.prepare(ctx_id=0, det_size=(640, 640))
 
     # Create artifact directories.
     def create_artifact_directories(self):
@@ -70,34 +70,29 @@ class FaceDetection:
         video_face_directory.mkdir(parents=True, exist_ok=True)
         return video_face_directory
 
-    # Use RetinaFace to detect the best face bounding box from a BGR image.
-    # Returns (x1, y1, x2, y2) of the selected face, or None if not found.
     def detect_face(self, bgr_image):
-        # RetinaFace.detect_faces expects a BGR numpy array (same as cv2 format).
-        detections = RetinaFace.detect_faces(bgr_image)
+        detections = self.app.get(bgr_image)
 
-        # No face detected or detection failed.
-        if detections is None or not isinstance(detections, dict):
+        if not detections:
             return None
 
         valid_faces = []
-        for face_key, face_data in detections.items():
-            score = face_data["score"]
+        for face in detections:
+            score = face.det_score
             if score < self.face_detection_config.minimum_face_confidence:
                 continue
 
-            x1, y1, x2, y2 = face_data["facial_area"]
+            x1, y1, x2, y2 = face.bbox
             face_area = (x2 - x1) * (y2 - y1)
             valid_faces.append((face_area, (x1, y1, x2, y2)))
 
         if len(valid_faces) == 0:
             return None
 
-        # Select the largest face (main subject) or the first detected face.
         if self.face_detection_config.select_largest_face:
             valid_faces.sort(key=lambda f: f[0], reverse=True)
 
-        return valid_faces[0][1]   # returns (x1, y1, x2, y2)
+        return valid_faces[0][1]
 
     # Crop face from image using bounding box and resize to face_output_size x face_output_size.
     def crop_and_resize_face(self, bgr_image, bounding_box):
@@ -177,7 +172,7 @@ class FaceDetection:
     # Execute complete Face Detection pipeline.
     def initiate_face_detection(self) -> FaceDetectionArtifact:
         try:
-            logging.info("Face Detection started (RetinaFace detector).")
+            logging.info("Face Detection started (InsightFace detector).")
             logging.info(
                 f"  Output face size: "
                 f"{self.face_detection_config.face_output_size}x"
