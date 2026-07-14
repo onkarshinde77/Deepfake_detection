@@ -52,9 +52,11 @@ class ModelPreparation:
     def prepare_backbone_weights(self) -> None:
         weight_path = self.model_preparation_config.backbone_weight_file_path
         artifact_directory = self.model_preparation_config.artifact_directory
+        downloaded_models_directory = self.model_preparation_config.downloaded_models_directory
 
-        # Ensure artifact directory exists.
+        # Ensure directories exist.
         artifact_directory.mkdir(parents=True, exist_ok=True)
+        downloaded_models_directory.mkdir(parents=True, exist_ok=True)
 
         if weight_path.exists():
             logging.info(

@@ -25,6 +25,7 @@ frame_extraction:
 
 face_detection:
   artifact_directory: artifacts/face_detection
+  downloaded_models_directory: artifacts/models
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
   detector_model: insightface
@@ -62,6 +63,7 @@ dataset_creation:
 
 model_preparation:
   artifact_directory: artifacts/model_preparation
+  downloaded_models_directory: artifacts/models
   backbone_weight_file_name: efficientnetB4_weight.pth
   deepfake_class_name: deepfake
   efficientnet_model_name: efficientnet_b4

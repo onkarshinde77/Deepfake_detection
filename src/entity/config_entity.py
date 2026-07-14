@@ -48,6 +48,7 @@ class FrameExtractionConfig:
 @dataclass(frozen=True)
 class FaceDetectionConfig:
     artifact_directory: Path         # Root directory for Face Detection artifacts.
+    downloaded_models_directory: Path # Central directory for downloaded models.
     detected_face_directory: Path    # Root directory containing detected faces.
     deepfake_face_directory: Path    # Directory containing detected deepfake faces.
     original_face_directory: Path    # Directory containing detected original faces.
@@ -75,6 +76,7 @@ class DatasetCreationConfig:
 @dataclass(frozen=True)
 class ModelPreparationConfig:
     artifact_directory: Path                # Root directory for Model Preparation artifacts.
+    downloaded_models_directory: Path       # Central directory for downloaded models.
     backbone_weight_file_path: Path         # Path to save/load EfficientNet backbone weights.
     image_size: int                         # Input image size.
     image_channels: int                     # Number of image channels.
@@ -102,12 +104,6 @@ class ModelPreparationConfig:
     backbone_lr: float                      # Learning rate for the unfrozen backbone tail.
     
     
-@dataclass(frozen=True)
-class ModelPreparationArtifact:
-    artifact_directory: Path                # Root directory for Model Preparation artifacts.
-    backbone_weight_file_path: Path         # Saved EfficientNet backbone weight file path.
-
-
 @dataclass(frozen=True)
 class ModelTrainingConfig:
     artifact_directory: Path            # Root directory for Model Training artifacts.

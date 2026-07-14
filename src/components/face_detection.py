@@ -21,17 +21,19 @@ class FaceDetection:
     ):
         self.face_detection_config = face_detection_config
         self.frame_extraction_artifact = frame_extraction_artifact
-        self.app = FaceAnalysis(name="buffalo_l")
-        self.app.prepare(ctx_id=0, det_size=(640, 640))
+        self.face_detection_config.downloaded_models_directory.mkdir(parents=True, exist_ok=True)
+        self.app = FaceAnalysis(
+            name="buffalo_l",
+            root=str(self.face_detection_config.downloaded_models_directory)
+        )
+        self.app.prepare(ctx_id=-1, det_size=(640, 640))
 
-    # Create artifact directories.
     def create_artifact_directories(self):
         self.face_detection_config.artifact_directory.mkdir(parents=True, exist_ok=True)
         self.face_detection_config.detected_face_directory.mkdir(parents=True, exist_ok=True)
         self.face_detection_config.deepfake_face_directory.mkdir(parents=True, exist_ok=True)
         self.face_detection_config.original_face_directory.mkdir(parents=True, exist_ok=True)
 
-    # Check whether a directory contains at least one file.
     def is_directory_populated(self, directory: Path) -> bool:
         if not directory.exists():
             return False
@@ -40,7 +42,6 @@ class FaceDetection:
                 return True
         return False
 
-    # Check whether face detection artifact already exists.
     def is_artifact_present(self) -> bool:
         return (
             self.is_directory_populated(self.face_detection_config.detected_face_directory) and
@@ -48,23 +49,16 @@ class FaceDetection:
             self.is_directory_populated(self.face_detection_config.original_face_directory)
         )
 
-    # Return all video frame directories.
     def get_video_directories(self, frame_directory: Path) -> list:
-        video_directory_list = []
-        for video_directory in sorted(frame_directory.iterdir()):
-            if video_directory.is_dir():
-                video_directory_list.append(video_directory)
-        return video_directory_list
+        return [
+            d for d in sorted(frame_directory.iterdir()) if d.is_dir()
+        ]
 
-    # Return all extracted frame paths.
     def get_frame_paths(self, video_directory: Path) -> list:
-        frame_path_list = []
-        for frame_path in sorted(video_directory.iterdir()):
-            if frame_path.is_file():
-                frame_path_list.append(frame_path)
-        return frame_path_list
+        return [
+            f for f in sorted(video_directory.iterdir()) if f.is_file()
+        ]
 
-    # Create output directory for detected faces.
     def create_video_face_directory(self, parent_directory: Path, video_name: str) -> Path:
         video_face_directory = parent_directory / video_name
         video_face_directory.mkdir(parents=True, exist_ok=True)
@@ -72,81 +66,74 @@ class FaceDetection:
 
     def detect_face(self, bgr_image):
         detections = self.app.get(bgr_image)
-
         if not detections:
             return None
-
         valid_faces = []
         for face in detections:
-            score = face.det_score
-            if score < self.face_detection_config.minimum_face_confidence:
+            if face.det_score < self.face_detection_config.minimum_face_confidence:
                 continue
-
             x1, y1, x2, y2 = face.bbox
             face_area = (x2 - x1) * (y2 - y1)
             valid_faces.append((face_area, (x1, y1, x2, y2)))
-
-        if len(valid_faces) == 0:
+        if not valid_faces:
             return None
-
         if self.face_detection_config.select_largest_face:
             valid_faces.sort(key=lambda f: f[0], reverse=True)
-
         return valid_faces[0][1]
 
-    # Crop face from image using bounding box and resize to face_output_size x face_output_size.
     def crop_and_resize_face(self, bgr_image, bounding_box):
         x1, y1, x2, y2 = bounding_box
-
-        # Clamp coordinates to image boundaries.
         height, width = bgr_image.shape[:2]
         x1 = max(int(x1), 0)
         y1 = max(int(y1), 0)
         x2 = min(int(x2), width)
         y2 = min(int(y2), height)
-
         cropped_face = bgr_image[y1:y2, x1:x2]
-
-        # Resize to the target size required by EfficientNet-B4 (380 x 380).
         output_size = self.face_detection_config.face_output_size
-        resized_face = cv2.resize(
-            cropped_face,
-            (output_size, output_size),
-            interpolation=cv2.INTER_LANCZOS4  # High quality downscaling.
-        )
+        return cv2.resize(cropped_face, (output_size, output_size), interpolation=cv2.INTER_LANCZOS4)
 
-        return resized_face
+    def resize_frame(self, bgr_image):
+        output_size = self.face_detection_config.face_output_size
+        return cv2.resize(bgr_image, (output_size, output_size), interpolation=cv2.INTER_LANCZOS4)
 
-    # Detect, crop, and save faces from all frames of one video.
     def detect_faces_from_video(self, video_frame_directory: Path, output_directory: Path):
         frame_path_list = self.get_frame_paths(video_frame_directory)
         faces_saved = 0
         faces_missed = 0
+        missed_frames = []
 
         for frame_path in frame_path_list:
             bgr_image = cv2.imread(str(frame_path))
             if bgr_image is None:
-                logging.warning(f"  Could not read frame: {frame_path.name}. Skipping.")
+                logging.warning(f"Could not read frame: {frame_path.name}. Skipping.")
                 continue
 
             bounding_box = self.detect_face(bgr_image)
 
             if bounding_box is None:
                 faces_missed += 1
-                if self.face_detection_config.save_frame_without_face:
-                    # Save the original frame resized to face_output_size.
-                    output_size = self.face_detection_config.face_output_size
-                    resized = cv2.resize(bgr_image, (output_size, output_size))
-                    cv2.imwrite(str(output_directory / frame_path.name), resized)
+                missed_frames.append((frame_path, bgr_image))
                 continue
 
             face_image = self.crop_and_resize_face(bgr_image, bounding_box)
             cv2.imwrite(str(output_directory / frame_path.name), face_image)
             faces_saved += 1
 
+        if faces_saved == 0 and missed_frames:
+            logging.warning(
+                f"No faces detected in any frame of '{video_frame_directory.name}'. "
+                f"Saving {len(missed_frames)} resized original frames as fallback."
+            )
+            for frame_path, bgr_image in missed_frames:
+                resized = self.resize_frame(bgr_image)
+                cv2.imwrite(str(output_directory / frame_path.name), resized)
+        elif self.face_detection_config.save_frame_without_face and missed_frames:
+            for frame_path, bgr_image in missed_frames:
+                resized = self.resize_frame(bgr_image)
+                cv2.imwrite(str(output_directory / frame_path.name), resized)
+
         return faces_saved, faces_missed
 
-    # Detect faces from every video directory under a class directory.
     def detect_faces_from_directory(
         self,
         source_directory: Path,
@@ -156,9 +143,7 @@ class FaceDetection:
         total_videos = len(video_directory_list)
 
         for video_index, video_directory in enumerate(video_directory_list, 1):
-            logging.info(
-                f"  [{video_index}/{total_videos}] Processing video: {video_directory.name}"
-            )
+            logging.info(f"  [{video_index}/{total_videos}] Processing video: {video_directory.name}")
             output_directory = self.create_video_face_directory(
                 parent_directory=destination_directory,
                 video_name=video_directory.name
@@ -169,7 +154,6 @@ class FaceDetection:
             )
             logging.info(f"    Faces saved: {faces_saved} | Frames without face: {faces_missed}")
 
-    # Execute complete Face Detection pipeline.
     def initiate_face_detection(self) -> FaceDetectionArtifact:
         try:
             logging.info("Face Detection started (InsightFace detector).")
@@ -180,9 +164,7 @@ class FaceDetection:
             )
 
             if self.is_artifact_present():
-                logging.info(
-                    "Face Detection artifact already exists. Skipping face detection step."
-                )
+                logging.info("Face Detection artifact already exists. Skipping face detection step.")
                 return FaceDetectionArtifact(
                     artifact_directory=self.face_detection_config.artifact_directory,
                     detected_face_directory=self.face_detection_config.detected_face_directory,
