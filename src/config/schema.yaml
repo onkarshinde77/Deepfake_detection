@@ -25,7 +25,7 @@ frame_extraction:
 
 face_detection:
   artifact_directory: artifacts/face_detection
-  downloaded_models_directory: artifacts/models
+  downloaded_models_directory: models
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
   detector_model: insightface

@@ -105,10 +105,11 @@ class ConfigurationManager:
         detected_face_directory = (artifact_directory / config["detected_face_directory"])
         deepfake_face_directory = (detected_face_directory / "deepfake")
         original_face_directory = (detected_face_directory / "original")
+        downloaded_models_directory=Path(config["downloaded_models_directory"])
 
         return FaceDetectionConfig(
             artifact_directory=artifact_directory,
-            downloaded_models_directory=Path(config["downloaded_models_directory"]),
+            downloaded_models_directory=downloaded_models_directory,
             detected_face_directory=detected_face_directory,
             deepfake_face_directory=deepfake_face_directory,
             original_face_directory=original_face_directory,
