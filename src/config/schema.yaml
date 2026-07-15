@@ -82,32 +82,28 @@ model_preparation:
   classifier_hidden_dim_2: 128
   classifier_output_dim: 1
   number_of_classes: 2
-  batch_size: 2
+  batch_size: 8
   number_of_workers: 2
   pin_memory: true
   shuffle_training_data: true
-  # Fine-tuning strategy ─────────────────────────────────────────────────────
-  # Freeze early EfficientNet-B4 layers; unfreeze the last 25% of backbone
-  # parameters for fine-tuning. The Transformer, Temporal Attention, and
-  # Classifier are always trained from scratch (higher main learning_rate).
-  finetune_last_percent: 25.0   # Unfreeze last 25% of backbone parameters
-  backbone_lr: 0.000005         # Small LR for fine-tuned backbone tail (5e-6)
+  finetune_last_percent: 25.0   # Percentage of the EfficientNetB4 layers to UNFREEZE and train (e.g., 25.0 means the top 25% of layers will be updated, the bottom 75% are frozen).
+  backbone_lr: 0.000005         # The specific, very small Learning Rate applied ONLY to the unfrozen EfficientNetB4 layers (prevents destroying the pre-trained weights).
 
 model_training:
   artifact_directory: artifacts/model_training
-  batch_size: 2
-  learning_rate: 0.0001
+  batch_size: 8
+  learning_rate: 0.001
   weight_decay: 0.00001
-  number_of_epochs: 20
+  number_of_epochs: 30
   number_of_workers: 2
   shuffle_training_data: true
   pin_memory: true
   optimizer: adamw
-  scheduler: cosine_annealing_lr
+  scheduler: cosine_annealing_lr # if accurcy not improve then change it by ReduceLROnPlateau (track the validation)
   scheduler_t_max: 30
   scheduler_eta_min: 0.000001
   gradient_clipping_value: 1.0
-  early_stopping_patience: 7
+  early_stopping_patience: 30
   use_mixed_precision: true
   random_seed: 42
   save_best_model_only: true

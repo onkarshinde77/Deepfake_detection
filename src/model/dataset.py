@@ -5,6 +5,8 @@ import cv2
 import torch
 from torch.utils.data import Dataset
 from torchvision import transforms
+from PIL import Image
+import torchvision.transforms as T
 
 
 class DeepfakeDataset(Dataset):
@@ -22,6 +24,7 @@ class DeepfakeDataset(Dataset):
         self.sequence_length = sequence_length
         self.deepfake_class_name = deepfake_class_name
         self.training = training
+        self._sample_saved = False
         self.transform = self.create_transform()
         self.video_directory_list = self.load_video_directories()
 
@@ -70,17 +73,49 @@ class DeepfakeDataset(Dataset):
     def __len__(self):
         return len(self.video_directory_list)
 
+    # remove this after complete the project
+    def save_augmentation_sample(self, original_rgb, transformed_tensor):
+        if getattr(self, '_sample_saved', False):
+            return
+        self._sample_saved = True
+        
+        try:
+            save_dir = Path("artifacts/sample_data_argumentation")
+            save_dir.mkdir(parents=True, exist_ok=True)
+            
+            # Save original image (resized to target image size for comparison)
+            orig_img = Image.fromarray(original_rgb)
+            orig_img = orig_img.resize((self.image_size, self.image_size))
+            orig_img.save(save_dir / "1_original_sample.jpg")
+            
+            # Save augmented image (un-normalize it first)
+            mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
+            std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
+            unnormalized = transformed_tensor * std + mean
+            unnormalized = torch.clamp(unnormalized, 0, 1)
+            
+            aug_img = T.ToPILImage()(unnormalized)
+            aug_img.save(save_dir / "2_augmented_sample.jpg")
+            
+        except Exception as e:
+            print(f"Failed to save augmentation sample: {e}")
+
     def read_video_frames(self, video_directory: Path):
         frame_list = []
-        for frame_path in sorted(video_directory.iterdir()):
+        frame_path_list = sorted(video_directory.iterdir())
+        for frame_path in frame_path_list:
             if not frame_path.is_file():
                 continue
             frame = cv2.imread(str(frame_path))
             if frame is None:
                 continue
             frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-            frame = self.transform(frame)
-            frame_list.append(frame)
+            transformed_frame = self.transform(frame)
+            
+            if self.training and not getattr(self, '_sample_saved', False):
+                self.save_augmentation_sample(frame, transformed_frame)
+                
+            frame_list.append(transformed_frame)
         return frame_list
 
     def pad_or_sample_frames(self, frame_list):

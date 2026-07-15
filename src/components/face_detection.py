@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import cv2
+import torch
 from insightface.app import FaceAnalysis
 
 from src.logger.logger import logging
@@ -26,7 +27,10 @@ class FaceDetection:
             name="buffalo_l",
             root=str(self.face_detection_config.downloaded_models_directory)
         )
-        self.app.prepare(ctx_id=-1, det_size=(640, 640))
+        ctx_id = 0 if torch.cuda.is_available() else -1
+        device_name = torch.cuda.get_device_name(0) if ctx_id == 0 else "CPU"
+        logging.info(f"InsightFace detector running on: {device_name} (ctx_id={ctx_id})")
+        self.app.prepare(ctx_id=ctx_id, det_size=(640, 640))
 
     def create_artifact_directories(self):
         self.face_detection_config.artifact_directory.mkdir(parents=True, exist_ok=True)
