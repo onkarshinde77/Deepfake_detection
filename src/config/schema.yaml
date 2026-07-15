@@ -25,11 +25,11 @@ frame_extraction:
 
 face_detection:
   artifact_directory: artifacts/face_detection
-  downloaded_models_directory: models
+  downloaded_models_directory: artifacts
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
   detector_model: insightface
-  minimum_face_confidence: 0.95
+  minimum_face_confidence: 0.60
   face_output_size: 380
   save_failed_frames: true
   save_frame_without_face: false  # yaml recognize its False value (false->False)
