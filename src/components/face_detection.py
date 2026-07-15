@@ -67,19 +67,25 @@ class FaceDetection:
     def detect_face(self, bgr_image):
         detections = self.app.get(bgr_image)
         if not detections:
+            logging.debug("No faces detected in frame")
             return None
         valid_faces = []
         for face in detections:
             if face.det_score < self.face_detection_config.minimum_face_confidence:
+                logging.debug(f"Face confidence {face.det_score:.2f} below threshold {self.face_detection_config.minimum_face_confidence}")
                 continue
-            x1, y1, x2, y2 = face.bbox
+            x1, y1, x2, y2 = int(face.bbox[0]), int(face.bbox[1]), int(face.bbox[2]), int(face.bbox[3])
             face_area = (x2 - x1) * (y2 - y1)
-            valid_faces.append((face_area, (x1, y1, x2, y2)))
+            if face_area > 0:
+                valid_faces.append((face_area, (x1, y1, x2, y2)))
         if not valid_faces:
+            logging.debug("No valid faces after filtering")
             return None
         if self.face_detection_config.select_largest_face:
             valid_faces.sort(key=lambda f: f[0], reverse=True)
-        return valid_faces[0][1]
+        selected_face = valid_faces[0][1]
+        logging.debug(f"Selected face bbox: {selected_face}, area: {valid_faces[0][0]}")
+        return selected_face
 
     def crop_and_resize_face(self, bgr_image, bounding_box):
         x1, y1, x2, y2 = bounding_box
