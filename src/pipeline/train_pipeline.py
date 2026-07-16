@@ -14,7 +14,6 @@ from src.components.model_preparation import ModelPreparation
 from src.components.model_training import ModelTraining
 from src.components.model_evaluation import ModelEvaluation
 
-
 class TrainingPipeline:
     
     def __init__(self):

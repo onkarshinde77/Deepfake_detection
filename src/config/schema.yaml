@@ -1,5 +1,5 @@
 data_ingestion:
-  dataset_directory: test_data
+  dataset_directory: data
   artifact_directory: artifacts/data_ingestion
   dataset_summary_file_name: dataset_summary.json
 
