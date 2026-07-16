@@ -1,3 +1,4 @@
+from pandas.core.indexers import objects
 import json
 import shutil
 import sys
@@ -13,9 +14,7 @@ from src.entity.artifact_entity import (
     VideoValidationArtifact
 )
 
-
 class VideoValidation:
-
     def __init__(self,
         video_validation_config: VideoValidationConfig,
         data_ingestion_artifact: DataIngestionArtifact
@@ -23,36 +22,16 @@ class VideoValidation:
         self.video_validation_config = video_validation_config
         self.data_ingestion_artifact = data_ingestion_artifact
 
-    # Create required artifact directories.
-    def create_artifact_directories(self):
-
-        self.video_validation_config.artifact_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-        self.video_validation_config.validated_dataset_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-        self.video_validation_config.validated_deepfake_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-        self.video_validation_config.validated_original_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
     # Check whether validation artifact already exists.
     def is_artifact_present(self) -> bool:
         return self.video_validation_config.validation_report_file_path.exists()
 
     # Load validation report from existing artifact.
     def load_validation_report(self) -> dict:
-        with open(
-            self.video_validation_config.validation_report_file_path,
-            "r", encoding="utf-8"
-        ) as json_file:
+        # json.dump(obj, file)	Write Python object → JSON file
+        # json.load(file)	Read JSON file → Python object
+        file_name = self.video_validation_config.validation_report_file_path
+        with open(file_name,"r", encoding="utf-8") as json_file:
             return json.load(json_file)
 
     # Build artifact object from an existing validation report.
@@ -79,98 +58,24 @@ class VideoValidation:
             total_invalid_videos=invalid_deepfake_videos + invalid_original_videos
         )
 
-    # Return all supported videos from a directory.
-    def get_video_paths(self, video_directory: Path) -> list[Path]:
-        video_path_list = []
-        for video_path in sorted(video_directory.iterdir()):
-            if not video_path.is_file():
-                continue
-            if video_path.suffix.lower() not in SUPPORTED_VIDEO_EXTENSIONS:
-                continue
-            video_path_list.append(video_path)
-        return video_path_list
-
-
-    # Extract metadata from a video file.
-    def get_video_metadata(self, video_path: Path) -> dict:
-        file_size_bytes = video_path.stat().st_size
-        file_size_mb = round(file_size_bytes / (1024 * 1024), 3)
-        video_capture = cv2.VideoCapture(str(video_path))
-        if not video_capture.isOpened():
-            video_capture.release()
-            return {
-                "file_size_bytes": file_size_bytes,
-                "file_size_mb": file_size_mb,
-                "frame_count": 0,
-                "fps": 0.0,
-                "width": 0,
-                "height": 0,
-                "resolution": None,
-                "aspect_ratio": None,
-                "duration_seconds": 0.0,
-                "codec": None,
-                "format": video_path.suffix.lower().lstrip('.'),
-                "bitrate": 0,
-                "quality_score": 0,
-                "average_bytes_per_frame": 0
-            }
-
-        frame_count = int(video_capture.get(cv2.CAP_PROP_FRAME_COUNT))
-        fps = float(video_capture.get(cv2.CAP_PROP_FPS))
-        width = int(video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
-        height = int(video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        bitrate = 0
-        if hasattr(cv2, "CAP_PROP_BITRATE"):
-            bitrate = int(video_capture.get(cv2.CAP_PROP_BITRATE) or 0)
-        fourcc_int = int(video_capture.get(cv2.CAP_PROP_FOURCC) or 0)
-        fourcc = ".".join([chr((fourcc_int >> 8 * i) & 0xFF) for i in range(4)]) if fourcc_int else None
-        video_capture.release()
-
-        duration_seconds = round(frame_count / fps, 3) if fps else 0.0
-        resolution = f"{width}x{height}" if width and height else None
-        aspect_ratio = round(width / height, 3) if width and height else None
-        quality_score = round(width * height * fps, 3) if width and height and fps else 0
-        average_bytes_per_frame = round(file_size_bytes / frame_count, 3) if frame_count else 0
-
-        return {
-            "file_size_bytes": file_size_bytes,
-            "file_size_mb": file_size_mb,
-            "frame_count": frame_count,
-            "fps": fps,
-            "width": width,
-            "height": height,
-            "resolution": resolution,
-            "aspect_ratio": aspect_ratio,
-            "duration_seconds": duration_seconds,
-            "codec": fourcc,
-            "format": video_path.suffix.lower().lstrip('.'),
-            "bitrate": bitrate,
-            "quality_score": quality_score,
-            "average_bytes_per_frame": average_bytes_per_frame
-        }
-
-    # Validate a single video.
-    def is_video_valid(self, video_path: Path) -> tuple[bool, str, dict]:
-        metadata = self.get_video_metadata(video_path)
-        if metadata["frame_count"] < self.video_validation_config.minimum_frame_count:
-            return False, "Insufficient frame count.", metadata
-        if metadata["fps"] < self.video_validation_config.minimum_fps:
-            return False, "Invalid FPS.", metadata
-        if metadata["width"] <= 0 or metadata["height"] <= 0:
-            return False, "Invalid frame resolution.", metadata
-        if metadata["width"] < self.video_validation_config.minimum_width or metadata["height"] < self.video_validation_config.minimum_height:
-            return False, (
-                f"Invalid video size: {metadata['width']}x{metadata['height']} "
-                f"(minimum {self.video_validation_config.minimum_width}x{self.video_validation_config.minimum_height})."
-            ), metadata
-
-        return True, "Valid video.", metadata
-    
-    # Copy a validated video to the destination directory.
-    def copy_valid_video(self, source_video_path: Path, destination_directory: Path):
-        destination_video_path = destination_directory / source_video_path.name
-        shutil.copy2(source_video_path,destination_video_path)
-
+    # Create required artifact directories.
+    def create_artifact_directories(self):
+        self.video_validation_config.artifact_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+        self.video_validation_config.validated_dataset_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+        self.video_validation_config.validated_deepfake_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+        self.video_validation_config.validated_original_directory.mkdir(
+            parents=True,
+            exist_ok=True
+        )
 
     # Validate all videos inside a directory.
     def validate_video_directory(self,source_directory: Path,destination_directory: Path):
@@ -256,6 +161,96 @@ class VideoValidation:
             summary
         )
 
+    # Return all supported videos from a directory.
+    def get_video_paths(self, video_directory: Path) -> list[Path]:
+        video_path_list = []
+        for video_path in sorted(video_directory.iterdir()):
+            if not video_path.is_file():
+                continue
+            if video_path.suffix.lower() not in SUPPORTED_VIDEO_EXTENSIONS:
+                continue
+            video_path_list.append(video_path)
+        return video_path_list
+
+    # Extract metadata from a video file.
+    def get_video_metadata(self, video_path: Path) -> dict:
+        file_size_bytes = video_path.stat().st_size
+        file_size_mb = round(file_size_bytes / (1024 * 1024), 3)
+        video_capture = cv2.VideoCapture(str(video_path))
+        if not video_capture.isOpened():
+            video_capture.release()
+            return {
+                "file_size_bytes": file_size_bytes,
+                "file_size_mb": file_size_mb,
+                "frame_count": 0,
+                "fps": 0.0,
+                "width": 0,
+                "height": 0,
+                "resolution": None,
+                "aspect_ratio": None,
+                "duration_seconds": 0.0,
+                "codec": None,
+                "format": video_path.suffix.lower().lstrip('.'),
+                "bitrate": 0,
+                "quality_score": 0,
+                "average_bytes_per_frame": 0
+            }
+
+        frame_count = int(video_capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        fps = float(video_capture.get(cv2.CAP_PROP_FPS))
+        width = int(video_capture.get(cv2.CAP_PROP_FRAME_WIDTH))
+        height = int(video_capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        bitrate = 0
+        if hasattr(cv2, "CAP_PROP_BITRATE"):
+            bitrate = int(video_capture.get(cv2.CAP_PROP_BITRATE) or 0)
+        fourcc_int = int(video_capture.get(cv2.CAP_PROP_FOURCC) or 0)
+        fourcc = ".".join([chr((fourcc_int >> 8 * i) & 0xFF) for i in range(4)]) if fourcc_int else None
+        video_capture.release()
+
+        duration_seconds = round(frame_count / fps, 3) if fps else 0.0
+        resolution = f"{width}x{height}" if width and height else None
+        aspect_ratio = round(width / height, 3) if width and height else None
+        quality_score = round(width * height * fps, 3) if width and height and fps else 0
+        average_bytes_per_frame = round(file_size_bytes / frame_count, 3) if frame_count else 0
+
+        return {
+            "file_size_bytes": file_size_bytes,
+            "file_size_mb": file_size_mb,
+            "frame_count": frame_count,
+            "fps": fps,
+            "width": width,
+            "height": height,
+            "resolution": resolution,
+            "aspect_ratio": aspect_ratio,
+            "duration_seconds": duration_seconds,
+            "codec": fourcc,
+            "format": video_path.suffix.lower().lstrip('.'),
+            "bitrate": bitrate,
+            "quality_score": quality_score,
+            "average_bytes_per_frame": average_bytes_per_frame
+        }
+
+    # Validate a single video.
+    def is_video_valid(self, video_path: Path) -> tuple[bool, str, dict]:
+        metadata = self.get_video_metadata(video_path)
+        if metadata["frame_count"] < self.video_validation_config.minimum_frame_count:
+            return False, "Insufficient frame count.", metadata
+        if metadata["fps"] < self.video_validation_config.minimum_fps:
+            return False, "Invalid FPS.", metadata
+        if metadata["width"] <= 0 or metadata["height"] <= 0:
+            return False, "Invalid frame resolution.", metadata
+        if metadata["width"] < self.video_validation_config.minimum_width or metadata["height"] < self.video_validation_config.minimum_height:
+            return False, (
+                f"Invalid video size: {metadata['width']}x{metadata['height']} "
+                f"(minimum {self.video_validation_config.minimum_width}x{self.video_validation_config.minimum_height})."
+            ), metadata
+
+        return True, "Valid video.", metadata
+    
+    # Copy a validated video to the destination directory.
+    def copy_valid_video(self, source_video_path: Path, destination_directory: Path):
+        destination_video_path = destination_directory / source_video_path.name
+        shutil.copy2(source_video_path,destination_video_path)
 
     # Save validation report as JSON.
     def save_validation_report(self, validation_report: dict):
@@ -267,21 +262,21 @@ class VideoValidation:
         ) as json_file:
             json.dump(validation_report,json_file,indent=4)
 
-
     # Execute complete Video Validation pipeline.
     def initiate_video_validation(self) -> VideoValidationArtifact:
         try:
             logging.info("Video Validation started.")
 
             if self.is_artifact_present():
-                logging.info(
-                    "Video validation artifact already exists. Skipping validation step."
-                )
+                logging.info("Video validation artifact already exists. Skipping validation step.")
                 validation_report = self.load_validation_report()
-                return self.build_video_validation_artifact(validation_report)
+                logging.info(f"Validation report loaded: {str(validation_report)}")
+                artifact_obj = self.build_video_validation_artifact(validation_report)
+                return artifact_obj
 
             self.create_artifact_directories()
 
+            # for deepfake video
             (   valid_deepfake_videos,
                 invalid_deepfake_videos,
                 deepfake_validation_report,

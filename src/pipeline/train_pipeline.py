@@ -30,6 +30,10 @@ class TrainingPipeline:
             data_ingestion_config = config.get_data_ingestion_config()
             data_ingestion = DataIngestion(data_ingestion_config=data_ingestion_config)
             data_ingestion_artifact = data_ingestion.initiate_data_ingestion()
+            logging.info(f"Artifact Directory : {data_ingestion_artifact.artifact_directory }")
+            logging.info(f"Dataset Directory : {data_ingestion_artifact.dataset_directory}")
+            logging.info(f"Deepfake Directory : {data_ingestion_artifact.deepfake_directory}")
+            logging.info(f"Original Directory : {data_ingestion_artifact.original_directory}")
             logging.info("========== Data Ingestion Execution done ==========")
 
             # Video Validation

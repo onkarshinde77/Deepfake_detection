@@ -12,27 +12,17 @@ from src.entity.artifact_entity import (
 
 
 class FrameExtraction:
-
-    def __init__(
-        self,
+    def __init__(self,
         frame_extraction_config: FrameExtractionConfig,
         video_validation_artifact: VideoValidationArtifact
     ):
         self.frame_extraction_config = frame_extraction_config
         self.video_validation_artifact = video_validation_artifact
 
-    # Create artifact directories.
-    def create_artifact_directories(self):
-        self.frame_extraction_config.artifact_directory.mkdir(parents=True,exist_ok=True)
-        self.frame_extraction_config.extracted_frame_directory.mkdir(parents=True,exist_ok=True)
-        self.frame_extraction_config.deepfake_frame_directory.mkdir(parents=True,exist_ok=True)
-        self.frame_extraction_config.original_frame_directory.mkdir(parents=True,exist_ok=True)
-
     # Check whether frame extraction artifacts already exist.
     def is_directory_populated(self, directory: Path) -> bool:
         if not directory.exists():
             return False
-
         return any(item.is_file() for item in directory.rglob("*"))
 
     def is_artifact_present(self) -> bool:
@@ -40,6 +30,13 @@ class FrameExtraction:
             self.is_directory_populated(self.frame_extraction_config.deepfake_frame_directory) and
             self.is_directory_populated(self.frame_extraction_config.original_frame_directory)
         )
+
+    # Create artifact directories.
+    def create_artifact_directories(self):
+        self.frame_extraction_config.artifact_directory.mkdir(parents=True,exist_ok=True)
+        self.frame_extraction_config.extracted_frame_directory.mkdir(parents=True,exist_ok=True)
+        self.frame_extraction_config.deepfake_frame_directory.mkdir(parents=True,exist_ok=True)
+        self.frame_extraction_config.original_frame_directory.mkdir(parents=True,exist_ok=True)
 
     # Return all validated videos.
     def get_video_paths(self, video_directory: Path) -> list[Path]:
@@ -74,7 +71,7 @@ class FrameExtraction:
             )
         return frame_indices
     
-        # Extract uniformly sampled frames from a video.
+    # Extract uniformly sampled frames from a video.
     def extract_frames_from_video(self,video_path: Path,output_directory: Path) -> int:
         video_capture = cv2.VideoCapture(str(video_path))
         total_frames = int(
@@ -102,7 +99,6 @@ class FrameExtraction:
         video_capture.release()
         return extracted_frame_count
 
-
     # Extract frames from all videos inside a directory.
     def extract_frames_from_directory(self,source_directory: Path,destination_directory: Path) -> int:
 
@@ -125,25 +121,21 @@ class FrameExtraction:
 
         return total_extracted_frames
 
-
     # Execute complete Frame Extraction pipeline.
     def initiate_frame_extraction(self) -> FrameExtractionArtifact:
-
         try:
-
             logging.info("Frame Extraction started.")
-
             if self.is_artifact_present():
-                logging.info(
-                    "Frame extraction artifact already exists. Skipping frame extraction step."
-                )
-                return FrameExtractionArtifact(
+                logging.info("Frame extraction artifact already exists. Skipping frame extraction step.")
+                frame_extraction_artifact = FrameExtractionArtifact(
                     artifact_directory=self.frame_extraction_config.artifact_directory,
                     extracted_frame_directory=self.frame_extraction_config.extracted_frame_directory,
                     deepfake_frame_directory=self.frame_extraction_config.deepfake_frame_directory,
                     original_frame_directory=self.frame_extraction_config.original_frame_directory
                 )
-
+                logging.info("Frame Extraction completed.")
+                return frame_extraction_artifact
+                
             self.create_artifact_directories()
             
             deepfake_frame_count = self.extract_frames_from_directory(

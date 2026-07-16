@@ -1,10 +1,16 @@
-data_ingestion:
+data_info:
   dataset_directory: data
-  artifact_directory: artifacts/data_ingestion
+  artifact_directory: artifacts
+  class_name:
+    - deepfake
+    - original
+
+data_ingestion:
+  artifact_directory: data_ingestion
   dataset_summary_file_name: dataset_summary.json
 
 video_validation:
-  artifact_directory: artifacts/video_validation
+  artifact_directory: video_validation
   valid_video_directory: valid_videos
   invalid_video_directory: invalid_videos
   validation_report_file_name: validation_report.json
@@ -16,7 +22,7 @@ video_validation:
   remove_corrupted_video: false
 
 frame_extraction:
-  artifact_directory: artifacts/frame_extraction
+  artifact_directory: frame_extraction
   extracted_frame_directory: extracted_frames
   frames_per_video: 32
   image_extension: .jpg

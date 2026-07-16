@@ -1,9 +1,7 @@
 from pathlib import Path
 import yaml
 
-from src.constants import (
-    CONFIG_FILE_PATH
-)
+from src.constants import CONFIG_FILE_PATH
 from src.entity.config_entity import DataIngestionConfig
 from src.entity.config_entity import (
     DataIngestionConfig,
@@ -22,6 +20,7 @@ class ConfigurationManager:
     def __init__(self, config_file_path: Path = CONFIG_FILE_PATH):
         # Load project configuration.
         self.configuration = self.read_yaml_file(config_file_path)
+        self.data_dir_info = self.configuration['data_info']
 
     # Read YAML configuration file.
     def read_yaml_file(self, file_path: Path) -> dict:
@@ -37,10 +36,10 @@ class ConfigurationManager:
     # Return Data Ingestion configuration.
     def get_data_ingestion_config(self) -> DataIngestionConfig:
         config = self.configuration["data_ingestion"]
-        dataset_directory = Path(config["dataset_directory"])
-        deepfake_directory = dataset_directory / "deepfake"
-        original_directory = dataset_directory / "original"
-        artifact_directory = Path(config["artifact_directory"])
+        dataset_directory = Path(self.data_dir_info['dataset_directory'])
+        deepfake_directory = dataset_directory / self.data_dir_info['class_name'][0]
+        original_directory = dataset_directory / self.data_dir_info['class_name'][1]
+        artifact_directory = Path(self.data_dir_info["artifact_directory"] / config["artifact_directory"])
         dataset_summary_file_path = artifact_directory / config["dataset_summary_file_name"]
 
         return DataIngestionConfig(
@@ -51,16 +50,13 @@ class ConfigurationManager:
             dataset_summary_file_path=dataset_summary_file_path
         )
         
-        # Return Video Validation configuration.
+    # Return Video Validation configuration.
     def get_video_validation_config(self) -> VideoValidationConfig:
         config = self.configuration["video_validation"]
-        artifact_directory = Path(config["artifact_directory"])
-        validated_dataset_directory = (
-            artifact_directory /
-            config["validated_dataset_directory"]
-        )
-        validated_deepfake_directory = (validated_dataset_directory / "deepfake")
-        validated_original_directory = (validated_dataset_directory / "original")
+        artifact_directory = Path(self.data_dir_info['artifact_directory'] / config["artifact_directory"])
+        validated_dataset_directory = (artifact_directory / config["validated_dataset_directory"])
+        validated_deepfake_directory = (validated_dataset_directory / self.data_dir_info['class_name'][0])
+        validated_original_directory = (validated_dataset_directory / self.data_dir_info['class_name'][1])
         validation_report_file_path = (artifact_directory /config["validation_report_file_name"])
 
         return VideoValidationConfig(
@@ -75,17 +71,15 @@ class ConfigurationManager:
             minimum_height=config["minimum_height"],
             remove_corrupted_video=config["remove_corrupted_video"]
         )
-        # Return Frame Extraction configuration.
+    
+    # Return Frame Extraction configuration.
     def get_frame_extraction_config(self) -> FrameExtractionConfig:
 
         config = self.configuration["frame_extraction"]
-        artifact_directory = Path(config["artifact_directory"])
-        extracted_frame_directory = (
-            artifact_directory /
-            config["extracted_frame_directory"]
-        )
-        deepfake_frame_directory = (extracted_frame_directory / "deepfake")
-        original_frame_directory = (extracted_frame_directory / "original")
+        artifact_directory = Path(self.data_dir_info['artifact_directory'] / config["artifact_directory"])
+        extracted_frame_directory = (artifact_directory / config["extracted_frame_directory"])
+        deepfake_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][0])
+        original_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][1])
 
         return FrameExtractionConfig(
             artifact_directory=artifact_directory,
@@ -97,7 +91,8 @@ class ConfigurationManager:
             image_name_prefix=config["image_name_prefix"],
             frame_sampling_method=config["frame_sampling_method"]
         )
-        # Return Face Detection configuration.
+    
+    # Return Face Detection configuration.
     def get_face_detection_config(self) -> FaceDetectionConfig:
 
         config = self.configuration["face_detection"]
@@ -119,7 +114,8 @@ class ConfigurationManager:
             save_frame_without_face=config["save_frame_without_face"],
             select_largest_face=config["select_largest_face"]
         )
-        # Return Dataset Creation configuration.
+    
+    # Return Dataset Creation configuration.
     def get_dataset_creation_config(self) -> DatasetCreationConfig:
 
         config = self.configuration["dataset_creation"]
@@ -141,7 +137,8 @@ class ConfigurationManager:
             random_seed=config["random_seed"],
             shuffle_dataset=config["shuffle_dataset"]
         )
-        # Return Model Preparation configuration.
+    
+    # Return Model Preparation configuration.
     def get_model_preparation_config(self) -> ModelPreparationConfig:
 
         config = self.configuration["model_preparation"]
@@ -178,7 +175,8 @@ class ConfigurationManager:
             finetune_last_percent=config["finetune_last_percent"],
             backbone_lr=config["backbone_lr"]
         )
-        # Return Model Training configuration.
+        
+    # Return Model Training configuration.
     def get_model_training_config(self) -> ModelTrainingConfig:
 
         config = self.configuration["model_training"]
@@ -212,7 +210,8 @@ class ConfigurationManager:
             use_mixed_precision=config["use_mixed_precision"],
             random_seed=config["random_seed"]
         )
-        # Return Model Evaluation configuration.
+    
+    # Return Model Evaluation configuration.
     def get_model_evaluation_config(self) -> ModelEvaluationConfig:
 
         config = self.configuration["model_evaluation"]
