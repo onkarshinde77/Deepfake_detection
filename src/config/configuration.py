@@ -119,7 +119,7 @@ class ConfigurationManager:
     def get_dataset_creation_config(self) -> DatasetCreationConfig:
 
         config = self.configuration["dataset_creation"]
-        artifact_directory = Path(config["artifact_directory"])
+        artifact_directory = Path(self.data_dir_info["artifact_directory"]) / config["artifact_directory"]
         dataset_directory = (artifact_directory / config["dataset_directory"])
         train_directory = (dataset_directory / config["train_directory"])
         validation_directory = (dataset_directory / config["validation_directory"])
@@ -131,6 +131,8 @@ class ConfigurationManager:
             train_directory=train_directory,
             validation_directory=validation_directory,
             test_directory=test_directory,
+            deepfake_class_name=self.data_dir_info['class_name'][0],
+            original_class_name=self.data_dir_info['class_name'][1],
             train_split_ratio=config["train_split_ratio"],
             validation_split_ratio=config["validation_split_ratio"],
             test_split_ratio=config["test_split_ratio"],

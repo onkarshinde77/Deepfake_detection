@@ -67,6 +67,8 @@ class DatasetCreationConfig:
     train_split_ratio: float        # Training split ratio.
     validation_split_ratio: float   # Validation split ratio.
     test_split_ratio: float         # Random seed for dataset splitting.
+    deepfake_class_name: str        # Deepfake class name.
+    original_class_name: str        # Original class name.
     random_seed: int                # Testing split ratio.
     shuffle_dataset: bool           # Whether to shuffle videos before splitting.
     

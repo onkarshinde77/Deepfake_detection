@@ -69,7 +69,6 @@ class ModelPreparationArtifact:
     artifact_directory: Path                # Root directory for Model Preparation artifacts.
     backbone_weight_file_path: Path         # Saved EfficientNet backbone weight file path.
 
-
 @dataclass(frozen=True)
 class ModelTrainingArtifact:
     artifact_directory: Path            # Root directory containing Model Training artifacts.
