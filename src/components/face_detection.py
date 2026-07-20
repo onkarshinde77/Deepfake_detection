@@ -185,10 +185,13 @@ class FaceDetection:
             self.create_artifact_directories()
 
             logging.info("Processing DEEPFAKE videos ...")
-            self.detect_faces_from_directory(
-                source_directory=self.frame_extraction_artifact.deepfake_frame_directory,
-                destination_directory=self.face_detection_config.deepfake_face_directory
-            )
+            if not self.face_detection_config.deepfake_face_directory.exists() :
+                self.detect_faces_from_directory(
+                    source_directory=self.frame_extraction_artifact.deepfake_frame_directory,
+                    destination_directory=self.face_detection_config.deepfake_face_directory
+                )
+            else:
+                logging.info("Face Detection artifact already exists. Skipping face detection step for deepfake.")
 
             logging.info("Processing ORIGINAL videos ...")
             self.detect_faces_from_directory(

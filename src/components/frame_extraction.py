@@ -51,10 +51,7 @@ class FrameExtraction:
     # Create directory for a video's extracted frames.
     def create_video_frame_directory(self,parent_directory: Path,video_name: str) -> Path:
         video_frame_directory = parent_directory / video_name
-        video_frame_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        video_frame_directory.mkdir(parents=True,exist_ok=True)
         return video_frame_directory
 
     # Calculate uniformly sampled frame indices.

@@ -44,7 +44,6 @@ class FrameExtractionConfig:
     image_name_prefix: str              # Extracted frame file name prefix.
     frame_sampling_method: str          # Frame sampling strategy.
     
-    
 @dataclass(frozen=True)
 class FaceDetectionConfig:
     artifact_directory: Path         # Root directory for Face Detection artifacts.
@@ -58,7 +57,6 @@ class FaceDetectionConfig:
     save_frame_without_face: bool    # Whether to save frames without detected faces.
     select_largest_face: bool        # Whether to keep only the largest detected face.
     
-
 @dataclass(frozen=True)
 class DatasetCreationConfig:
     artifact_directory: Path        # Root directory for Dataset Creation artifacts.
@@ -71,7 +69,6 @@ class DatasetCreationConfig:
     test_split_ratio: float         # Random seed for dataset splitting.
     random_seed: int                # Testing split ratio.
     shuffle_dataset: bool           # Whether to shuffle videos before splitting.
-    
     
 @dataclass(frozen=True)
 class ModelPreparationConfig:
@@ -103,7 +100,6 @@ class ModelPreparationConfig:
     finetune_last_percent: float            # % of backbone params to unfreeze (e.g. 25.0).
     backbone_lr: float                      # Learning rate for the unfrozen backbone tail.
     
-    
 @dataclass(frozen=True)
 class ModelTrainingConfig:
     artifact_directory: Path            # Root directory for Model Training artifacts.
@@ -134,7 +130,6 @@ class ModelEvaluationConfig:
     confusion_matrix_image_path: Path       # Confusion matrix image path.
     roc_curve_image_path: Path              # ROC curve image path.
     prediction_result_file_path: Path       # Prediction result file path.
-
 
 @dataclass(frozen=True)
 class PredictionConfig:
