@@ -51,7 +51,7 @@ class FaceDetectionConfig:
     detected_face_directory: Path    # Root directory containing detected faces.
     deepfake_face_directory: Path    # Directory containing detected deepfake faces.
     original_face_directory: Path    # Directory containing detected original faces.
-    detector_model: str              # Face detector model name (e.g. retinaface).
+    detector_model: str              # Face detector model name (e.g. insightface).
     minimum_face_confidence: float   # Minimum confidence required for face detection.
     face_output_size: int            # Output size (H x W) of the cropped face image.
     save_frame_without_face: bool    # Whether to save frames without detected faces.

@@ -121,8 +121,8 @@ means
 "Create a dataclass, but make it immutable."
 - Immutable means that after an object is created, its fields cannot be changed.
 
-
-
+## Why do we use cv2.INTER_LANCZOS4 instead of cv2.INTER_NEAREST for face preprocessing?
+- Answer: INTER_NEAREST simply copies the nearest pixel, which can produce blocky and low-quality enlarged images. INTER_LANCZOS4 uses a more advanced interpolation algorithm to estimate new pixel values, preserving edges and fine details. This results in a higher-quality resized face image, which is beneficial for feature extraction models like EfficientNet-B4.
 
 
 
