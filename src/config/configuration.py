@@ -76,7 +76,7 @@ class ConfigurationManager:
     def get_frame_extraction_config(self) -> FrameExtractionConfig:
 
         config = self.configuration["frame_extraction"]
-        artifact_directory = Path(self.data_dir_info['artifact_directory'] / config["artifact_directory"])
+        artifact_directory = Path(self.data_dir_info['artifact_directory'] ) / config["artifact_directory"]
         extracted_frame_directory = (artifact_directory / config["extracted_frame_directory"])
         deepfake_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][0])
         original_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][1])
@@ -96,10 +96,10 @@ class ConfigurationManager:
     def get_face_detection_config(self) -> FaceDetectionConfig:
 
         config = self.configuration["face_detection"]
-        artifact_directory = Path(config["artifact_directory"])
+        artifact_directory = Path(self.data_dir_info["artifact_directory"]) / config['artifact_directory']
         detected_face_directory = (artifact_directory / config["detected_face_directory"])
-        deepfake_face_directory = (detected_face_directory / "deepfake")
-        original_face_directory = (detected_face_directory / "original")
+        deepfake_face_directory = (detected_face_directory / self.data_dir_info['class_name'][0])
+        original_face_directory = (detected_face_directory / self.data_dir_info['class_name'][1])
         downloaded_models_directory=Path(config["downloaded_models_directory"])
 
         return FaceDetectionConfig(

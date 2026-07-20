@@ -6,7 +6,6 @@ from insightface.app import FaceAnalysis
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
-
 from src.entity.config_entity import FaceDetectionConfig
 from src.entity.artifact_entity import (
     FrameExtractionArtifact,
@@ -15,7 +14,6 @@ from src.entity.artifact_entity import (
 
 
 class FaceDetection:
-
     def __init__(self,
         face_detection_config: FaceDetectionConfig,
         frame_extraction_artifact: FrameExtractionArtifact
@@ -104,6 +102,8 @@ class FaceDetection:
 
     def resize_frame(self, bgr_image):
         output_size = self.face_detection_config.face_output_size
+        # interpolation means: How should OpenCV create new pixels when changing the image size?
+        # a) INTER_NEAREST b) INTER_LINEAR c) INTER_CUBIC d) INTER_LANCZOS4
         return cv2.resize(bgr_image, (output_size, output_size), interpolation=cv2.INTER_LANCZOS4)
 
     def detect_faces_from_video(self, video_frame_directory: Path, output_directory: Path):
@@ -144,11 +144,7 @@ class FaceDetection:
 
         return faces_saved, faces_missed
 
-    def detect_faces_from_directory(
-        self,
-        source_directory: Path,
-        destination_directory: Path
-    ):
+    def detect_faces_from_directory(self,source_directory: Path,destination_directory: Path):
         video_directory_list = self.get_video_directories(source_directory)
         total_videos = len(video_directory_list)
 
@@ -162,7 +158,7 @@ class FaceDetection:
                 video_frame_directory=video_directory,
                 output_directory=output_directory
             )
-            logging.info(f"    Faces saved: {faces_saved} | Frames without face: {faces_missed}")
+            logging.info(f"Faces saved: {faces_saved} | Frames without face: {faces_missed}")
 
     def initiate_face_detection(self) -> FaceDetectionArtifact:
         try:

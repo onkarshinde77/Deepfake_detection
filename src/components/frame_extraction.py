@@ -115,7 +115,7 @@ class FrameExtraction:
             extracted_frame_count = self.extract_frames_from_video(
                 video_path=video_path,
                 output_directory=video_frame_directory
-            )
+            )    
             total_extracted_frames += extracted_frame_count
             logging.info(f"{extracted_frame_count} frames extracted from {video_path.name}")
 

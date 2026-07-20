@@ -30,7 +30,7 @@ frame_extraction:
   frame_sampling_method: uniform
 
 face_detection:
-  artifact_directory: artifacts/face_detection
+  artifact_directory: face_detection
   downloaded_models_directory: artifacts
   detected_face_directory: detected_faces
   confidence_threshold: 0.80
@@ -38,7 +38,7 @@ face_detection:
   minimum_face_confidence: 0.60
   face_output_size: 380
   save_failed_frames: true
-  save_frame_without_face: false  # yaml recognize its False value (false->False)
+  save_frame_without_face: false # yaml recognize its False value (false->False)
   select_largest_face: true
 
 face_preprocessing:
@@ -92,8 +92,8 @@ model_preparation:
   number_of_workers: 2
   pin_memory: true
   shuffle_training_data: true
-  finetune_last_percent: 25.0   # Percentage of the EfficientNetB4 layers to UNFREEZE and train (e.g., 25.0 means the top 25% of layers will be updated, the bottom 75% are frozen).
-  backbone_lr: 0.000005         # The specific, very small Learning Rate applied ONLY to the unfrozen EfficientNetB4 layers (prevents destroying the pre-trained weights).
+  finetune_last_percent: 25.0 # Percentage of the EfficientNetB4 layers to UNFREEZE and train (e.g., 25.0 means the top 25% of layers will be updated, the bottom 75% are frozen).
+  backbone_lr: 0.000005 # The specific, very small Learning Rate applied ONLY to the unfrozen EfficientNetB4 layers (prevents destroying the pre-trained weights).
 
 model_training:
   artifact_directory: artifacts/model_training
