@@ -62,13 +62,11 @@ class DatasetCreationArtifact:
     train_directory: Path           # Training dataset directory.
     validation_directory: Path      # Validation dataset directory.
     test_directory: Path            # Testing dataset directory.
-    
 
 @dataclass(frozen=True)
 class ModelPreparationArtifact:
     artifact_directory: Path                # Root directory for Model Preparation artifacts.
     backbone_weight_file_path: Path         # Saved EfficientNet backbone weight file path.
-
 
 @dataclass(frozen=True)
 class ModelTrainingArtifact:

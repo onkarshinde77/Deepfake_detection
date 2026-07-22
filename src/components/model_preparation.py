@@ -1,21 +1,18 @@
 import sys
-
 import torch
 import timm
-from torch.utils.data import DataLoader
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
 
+from torch.utils.data import DataLoader
 from src.entity.config_entity import ModelPreparationConfig
 from src.entity.artifact_entity import DatasetCreationArtifact, ModelPreparationArtifact
-
 from src.model.dataset import DeepfakeDataset
 from src.model.deepfake_model import DeepfakeModel
 
 
 class ModelPreparation:
-
     # Initialize Model Preparation.
     def __init__(self,
         model_preparation_config: ModelPreparationConfig,
