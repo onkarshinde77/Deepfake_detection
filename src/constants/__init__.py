@@ -14,11 +14,6 @@ CONFIG_FILE_PATH = CONFIG_DIR / "schema.yaml"
 # Root artifact directory name.
 ARTIFACTS_DIR_NAME = "artifacts"
 
-# DATASET CONSTANTS
-# Dataset class names.
-DEEPFAKE_CLASS_NAME = "deepfake"
-ORIGINAL_CLASS_NAME = "original"
-
 # Dataset split directory names.
 TRAIN_DIRECTORY_NAME = "train"
 VALIDATION_DIRECTORY_NAME = "validation"

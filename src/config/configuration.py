@@ -39,7 +39,7 @@ class ConfigurationManager:
         dataset_directory = Path(self.data_dir_info['dataset_directory'])
         deepfake_directory = dataset_directory / self.data_dir_info['class_name'][0]
         original_directory = dataset_directory / self.data_dir_info['class_name'][1]
-        artifact_directory = Path(self.data_dir_info["artifact_directory"] / config["artifact_directory"])
+        artifact_directory = Path(self.data_dir_info["artifact_directory"]) / config["artifact_directory"]
         dataset_summary_file_path = artifact_directory / config["dataset_summary_file_name"]
 
         return DataIngestionConfig(
@@ -53,7 +53,7 @@ class ConfigurationManager:
     # Return Video Validation configuration.
     def get_video_validation_config(self) -> VideoValidationConfig:
         config = self.configuration["video_validation"]
-        artifact_directory = Path(self.data_dir_info['artifact_directory'] / config["artifact_directory"])
+        artifact_directory = Path(self.data_dir_info['artifact_directory']) / config["artifact_directory"]
         validated_dataset_directory = (artifact_directory / config["validated_dataset_directory"])
         validated_deepfake_directory = (validated_dataset_directory / self.data_dir_info['class_name'][0])
         validated_original_directory = (validated_dataset_directory / self.data_dir_info['class_name'][1])
@@ -76,7 +76,7 @@ class ConfigurationManager:
     def get_frame_extraction_config(self) -> FrameExtractionConfig:
 
         config = self.configuration["frame_extraction"]
-        artifact_directory = Path(self.data_dir_info['artifact_directory'] ) / config["artifact_directory"]
+        artifact_directory = Path(self.data_dir_info['artifact_directory']) / config["artifact_directory"]
         extracted_frame_directory = (artifact_directory / config["extracted_frame_directory"])
         deepfake_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][0])
         original_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][1])
@@ -119,7 +119,7 @@ class ConfigurationManager:
     def get_dataset_creation_config(self) -> DatasetCreationConfig:
 
         config = self.configuration["dataset_creation"]
-        artifact_directory = Path(config["artifact_directory"])
+        artifact_directory = Path(self.data_dir_info["artifact_directory"]) / config["artifact_directory"]
         dataset_directory = (artifact_directory / config["dataset_directory"])
         train_directory = (dataset_directory / config["train_directory"])
         validation_directory = (dataset_directory / config["validation_directory"])
@@ -131,6 +131,8 @@ class ConfigurationManager:
             train_directory=train_directory,
             validation_directory=validation_directory,
             test_directory=test_directory,
+            deepfake_class_name=self.data_dir_info['class_name'][0],
+            original_class_name=self.data_dir_info['class_name'][1],
             train_split_ratio=config["train_split_ratio"],
             validation_split_ratio=config["validation_split_ratio"],
             test_split_ratio=config["test_split_ratio"],

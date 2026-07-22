@@ -41,22 +41,22 @@ face_detection:
   save_frame_without_face: false # yaml recognize its False value (false->False)
   select_largest_face: true
 
-face_preprocessing:
-  artifact_directory: artifacts/face_preprocessing
-  processed_face_directory: processed_faces
-  image_size: 380
-  # given - syntax indicate the defined the list in yaml file
-  normalize_mean:
-    - 0.485
-    - 0.456
-    - 0.406
-  normalize_std:
-    - 0.229
-    - 0.224
-    - 0.225
+# face_preprocessing:
+#   artifact_directory: artifacts/face_preprocessing
+#   processed_face_directory: processed_faces
+#   image_size: 380
+#   # given - syntax indicate the defined the list in yaml file
+#   normalize_mean:
+#     - 0.485
+#     - 0.456
+#     - 0.406
+#   normalize_std:
+#     - 0.229
+#     - 0.224
+#     - 0.225
 
 dataset_creation:
-  artifact_directory: artifacts/dataset_creation
+  artifact_directory: dataset_creation
   dataset_directory: dataset
   train_directory: train
   validation_directory: validation
