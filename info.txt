@@ -1,0 +1,76 @@
+
+[2026-07-20 12:51:11,693] 331 root - INFO - Validation batch completed: 75/75 | loss=0.6934
+[2026-07-20 12:51:11,709] 448 root - INFO - Train Loss : 0.7014 | Train Accuracy : 0.4936
+[2026-07-20 12:51:11,710] 453 root - INFO - Validation Loss : 0.6932 | Validation Accuracy : 0.5000
+[2026-07-20 12:51:12,307] 468 root - INFO - Best model updated.
+[2026-07-20 12:51:14,220] 181 root - INFO - Epoch 5 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_05.pth
+[2026-07-20 12:51:14,221] 493 root - INFO - Epoch 5 completed.
+[2026-07-20 12:51:14,221] 437 root - INFO - Epoch 6/30
+
+[2026-07-20 13:32:11,071] 448 root - INFO - Train Loss : 0.7018 | Train Accuracy : 0.4807
+[2026-07-20 13:32:11,072] 453 root - INFO - Validation Loss : 0.6932 | Validation Accuracy : 0.5100
+[2026-07-20 13:32:13,083] 181 root - INFO - Epoch 8 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_08.pth
+[2026-07-20 13:32:13,084] 493 root - INFO - Epoch 8 completed.
+[2026-07-20 13:32:13,084] 437 root - INFO - Epoch 9/30
+
+[2026-07-20 13:45:51,811] 448 root - INFO - Train Loss : 0.6986 | Train Accuracy : 0.4800
+[2026-07-20 13:45:51,811] 453 root - INFO - Validation Loss : 0.6934 | Validation Accuracy : 0.5000
+[2026-07-20 13:45:53,854] 181 root - INFO - Epoch 9 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_09.pth
+[2026-07-20 13:45:53,855] 493 root - INFO - Epoch 9 completed.
+[2026-07-20 13:45:53,855] 437 root - INFO - Epoch 10/30
+
+[2026-07-20 13:59:32,257] 448 root - INFO - Train Loss : 0.6974 | Train Accuracy : 0.5029
+[2026-07-20 13:59:32,258] 453 root - INFO - Validation Loss : 0.7168 | Validation Accuracy : 0.5000
+[2026-07-20 13:59:34,259] 181 root - INFO - Epoch 10 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_10.pth
+[2026-07-20 13:59:34,260] 493 root - INFO - Epoch 10 completed.
+[2026-07-20 13:59:34,260] 437 root - INFO - Epoch 11/30
+
+[2026-07-20 14:13:12,644] 448 root - INFO - Train Loss : 0.6971 | Train Accuracy : 0.5150
+[2026-07-20 14:13:12,645] 453 root - INFO - Validation Loss : 0.7083 | Validation Accuracy : 0.5000
+[2026-07-20 14:13:14,686] 181 root - INFO - Epoch 11 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_11.pth
+[2026-07-20 14:13:14,687] 493 root - INFO - Epoch 11 completed.
+[2026-07-20 14:13:14,687] 437 root - INFO - Epoch 12/30
+
+[2026-07-20 14:26:52,666] 448 root - INFO - Train Loss : 0.6995 | Train Accuracy : 0.5050
+[2026-07-20 14:26:52,667] 453 root - INFO - Validation Loss : 0.6939 | Validation Accuracy : 0.5000
+[2026-07-20 14:26:54,625] 181 root - INFO - Epoch 12 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_12.pth
+[2026-07-20 14:26:54,626] 493 root - INFO - Epoch 12 completed.
+[2026-07-20 14:26:54,626] 437 root - INFO - Epoch 13/30
+
+[2026-07-20 14:40:32,645] 448 root - INFO - Train Loss : 0.6978 | Train Accuracy : 0.4979
+[2026-07-20 14:40:32,646] 453 root - INFO - Validation Loss : 0.7004 | Validation Accuracy : 0.5000
+[2026-07-20 14:40:34,571] 181 root - INFO - Epoch 13 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_13.pth
+[2026-07-20 14:40:34,571] 493 root - INFO - Epoch 13 completed.
+[2026-07-20 14:40:34,572] 437 root - INFO - Epoch 14/30
+
+[2026-07-20 15:07:55,564] 448 root - INFO - Train Loss : 0.6960 | Train Accuracy : 0.5050
+[2026-07-20 15:07:55,565] 453 root - INFO - Validation Loss : 0.6959 | Validation Accuracy : 0.5000
+[2026-07-20 15:07:57,532] 181 root - INFO - Epoch 15 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_15.pth
+[2026-07-20 15:07:57,534] 493 root - INFO - Epoch 15 completed.
+[2026-07-20 15:07:57,537] 437 root - INFO - Epoch 16/30
+
+[2026-07-20 15:21:34,354] 448 root - INFO - Train Loss : 0.6981 | Train Accuracy : 0.5029
+[2026-07-20 15:21:34,354] 453 root - INFO - Validation Loss : 0.6985 | Validation Accuracy : 0.5000
+[2026-07-20 15:21:36,486] 181 root - INFO - Epoch 16 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_16.pth
+[2026-07-20 15:21:36,487] 493 root - INFO - Epoch 16 completed.
+[2026-07-20 15:21:36,487] 437 root - INFO - Epoch 17/30
+
+[2026-07-20 15:35:15,116] 448 root - INFO - Train Loss : 0.6982 | Train Accuracy : 0.4600
+[2026-07-20 15:35:15,117] 453 root - INFO - Validation Loss : 0.7021 | Validation Accuracy : 0.5000
+[2026-07-20 15:35:17,087] 181 root - INFO - Epoch 17 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_17.pth
+[2026-07-20 15:35:17,088] 493 root - INFO - Epoch 17 completed.
+[2026-07-20 15:35:17,088] 437 root - INFO - Epoch 18/30
+
+[2026-07-20 16:57:20,451] 448 root - INFO - Train Loss : 0.6936 | Train Accuracy : 0.5050
+[2026-07-20 16:57:20,452] 453 root - INFO - Validation Loss : 0.6946 | Validation Accuracy : 0.5000
+[2026-07-20 16:57:22,396] 181 root - INFO - Epoch 23 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_23.pth
+[2026-07-20 16:57:22,396] 493 root - INFO - Epoch 23 completed.
+[2026-07-20 16:57:22,397] 437 root - INFO - Epoch 24/30
+
+[2026-07-20 18:33:02,547] 448 root - INFO - Train Loss : 0.6941 | Train Accuracy : 0.4957
+[2026-07-20 18:33:02,547] 453 root - INFO - Validation Loss : 0.6949 | Validation Accuracy : 0.5000
+[2026-07-20 18:33:04,641] 181 root - INFO - Epoch 30 | Resume checkpoint → latest_checkpoint.pth | Weights snapshot → model_30.pth
+[2026-07-20 18:33:04,642] 493 root - INFO - Epoch 30 completed.
+
+
+

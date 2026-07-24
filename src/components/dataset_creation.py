@@ -2,6 +2,7 @@ import random
 import shutil
 import sys
 from pathlib import Path
+from tqdm import tqdm
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
@@ -40,12 +41,12 @@ class DatasetCreation:
 
     def is_artifact_present(self) -> bool:
         required_directories = [
-            self.dataset_creation_config.train_directory / DEEPFAKE_CLASS_NAME,
-            self.dataset_creation_config.validation_directory / DEEPFAKE_CLASS_NAME,
-            self.dataset_creation_config.test_directory / DEEPFAKE_CLASS_NAME,
-            self.dataset_creation_config.train_directory / ORIGINAL_CLASS_NAME,
-            self.dataset_creation_config.validation_directory / ORIGINAL_CLASS_NAME,
-            self.dataset_creation_config.test_directory / ORIGINAL_CLASS_NAME,
+            self.dataset_creation_config.train_directory / self.dataset_creation_config.deepfake_class_name,
+            self.dataset_creation_config.validation_directory / self.dataset_creation_config.deepfake_class_name,
+            self.dataset_creation_config.test_directory / self.dataset_creation_config.deepfake_class_name,
+            self.dataset_creation_config.train_directory / self.dataset_creation_config.original_class_name,
+            self.dataset_creation_config.validation_directory / self.dataset_creation_config.original_class_name,
+            self.dataset_creation_config.test_directory / self.dataset_creation_config.original_class_name,
         ]
 
         return all(self.is_directory_populated(directory) for directory in required_directories)
@@ -85,7 +86,7 @@ class DatasetCreation:
     def copy_video_directories(self,video_directory_list: list[Path],destination_class_directory: Path):
         logging.info(f"###### start copying video directories : {destination_class_directory.name} #######")
         destination_class_directory.mkdir(parents=True,exist_ok=True)
-        for video_directory in video_directory_list:
+        for video_directory in tqdm(video_directory_list):
             destination_video_directory = (
                 destination_class_directory /
                 video_directory.name

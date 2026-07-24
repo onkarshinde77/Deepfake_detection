@@ -226,6 +226,8 @@ class ConfigurationManager:
 
         return ModelEvaluationConfig(
             artifact_directory=artifact_directory,
+            deepfake_class_name=self.data_dir_info['class_name'][0],
+            original_class_name=self.data_dir_info['class_name'][1],
             evaluation_metrics_file_path=evaluation_metrics_file_path,
             classification_report_file_path=classification_report_file_path,
             confusion_matrix_image_path=confusion_matrix_image_path,

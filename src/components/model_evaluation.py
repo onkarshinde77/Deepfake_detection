@@ -24,8 +24,6 @@ from src.entity.artifact_entity import (
     ModelTrainingArtifact,
     ModelEvaluationArtifact
 )
-from src.constants import DEEPFAKE_CLASS_NAME,ORIGINAL_CLASS_NAME
-
 
 class ModelEvaluation:
 
@@ -239,8 +237,11 @@ class ModelEvaluation:
             annot=True,
             fmt="d",
             cmap="Blues",
-            xticklabels=[ORIGINAL_CLASS_NAME,DEEPFAKE_CLASS_NAME],
-            yticklabels=[ORIGINAL_CLASS_NAME,DEEPFAKE_CLASS_NAME]
+            xticklabels=[
+                self.model_evaluation_config.original_class_name,
+                self.model_evaluation_config.deepfake_class_name ],
+            yticklabels=[
+                self.model_evaluation_config.original_class_name,self.model_evaluation_config.deepfake_class_name]
         )
 
         plt.xlabel("Predicted Label")

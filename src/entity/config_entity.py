@@ -127,6 +127,8 @@ class ModelTrainingConfig:
 @dataclass(frozen=True)
 class ModelEvaluationConfig:
     artifact_directory: Path                # Root directory for Model Evaluation artifacts.
+    deepfake_class_name: str
+    original_class_name: str
     evaluation_metrics_file_path: Path      # Evaluation metrics file path.
     classification_report_file_path: Path   # Classification report file path.
     confusion_matrix_image_path: Path       # Confusion matrix image path.
