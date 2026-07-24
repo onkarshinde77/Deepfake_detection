@@ -21,6 +21,7 @@ class ConfigurationManager:
         # Load project configuration.
         self.configuration = self.read_yaml_file(config_file_path)
         self.data_dir_info = self.configuration['data_info']
+        self.artifact_dir_name = Path(self.data_dir_info['artifact_directory'])
 
     # Read YAML configuration file.
     def read_yaml_file(self, file_path: Path) -> dict:
@@ -53,7 +54,7 @@ class ConfigurationManager:
     # Return Video Validation configuration.
     def get_video_validation_config(self) -> VideoValidationConfig:
         config = self.configuration["video_validation"]
-        artifact_directory = Path(self.data_dir_info['artifact_directory']) / config["artifact_directory"]
+        artifact_directory = self.artifact_dir_name / config["artifact_directory"]
         validated_dataset_directory = (artifact_directory / config["validated_dataset_directory"])
         validated_deepfake_directory = (validated_dataset_directory / self.data_dir_info['class_name'][0])
         validated_original_directory = (validated_dataset_directory / self.data_dir_info['class_name'][1])
@@ -76,7 +77,7 @@ class ConfigurationManager:
     def get_frame_extraction_config(self) -> FrameExtractionConfig:
 
         config = self.configuration["frame_extraction"]
-        artifact_directory = Path(self.data_dir_info['artifact_directory']) / config["artifact_directory"]
+        artifact_directory = self.artifact_dir_name / config["artifact_directory"]
         extracted_frame_directory = (artifact_directory / config["extracted_frame_directory"])
         deepfake_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][0])
         original_frame_directory = (extracted_frame_directory / self.data_dir_info['class_name'][1])
@@ -96,7 +97,7 @@ class ConfigurationManager:
     def get_face_detection_config(self) -> FaceDetectionConfig:
 
         config = self.configuration["face_detection"]
-        artifact_directory = Path(self.data_dir_info["artifact_directory"]) / config['artifact_directory']
+        artifact_directory = self.artifact_dir_name / config['artifact_directory']
         detected_face_directory = (artifact_directory / config["detected_face_directory"])
         deepfake_face_directory = (detected_face_directory / self.data_dir_info['class_name'][0])
         original_face_directory = (detected_face_directory / self.data_dir_info['class_name'][1])
@@ -119,7 +120,7 @@ class ConfigurationManager:
     def get_dataset_creation_config(self) -> DatasetCreationConfig:
 
         config = self.configuration["dataset_creation"]
-        artifact_directory = Path(self.data_dir_info["artifact_directory"]) / config["artifact_directory"]
+        artifact_directory = self.artifact_dir_name / config["artifact_directory"]
         dataset_directory = (artifact_directory / config["dataset_directory"])
         train_directory = (dataset_directory / config["train_directory"])
         validation_directory = (dataset_directory / config["validation_directory"])
@@ -142,11 +143,9 @@ class ConfigurationManager:
     
     # Return Model Preparation configuration.
     def get_model_preparation_config(self) -> ModelPreparationConfig:
-
         config = self.configuration["model_preparation"]
-
-        artifact_directory = Path(config["artifact_directory"])
-        downloaded_models_directory = Path(config["downloaded_models_directory"])
+        artifact_directory = self.artifact_dir_name / config["artifact_directory"]
+        downloaded_models_directory = self.artifact_dir_name / config["downloaded_models_directory"]
         backbone_weight_file_path = downloaded_models_directory / config["backbone_weight_file_name"]
 
         return ModelPreparationConfig(
@@ -175,7 +174,7 @@ class ConfigurationManager:
             classifier_output_dim=config["classifier_output_dim"],
             deepfake_class_name=config["deepfake_class_name"],
             finetune_last_percent=config["finetune_last_percent"],
-            backbone_lr=config["backbone_lr"]
+            efficient_backbone_lr=config["efficient_backbone_lr"]
         )
         
     # Return Model Training configuration.
@@ -200,7 +199,7 @@ class ConfigurationManager:
             last_model_file_path=last_model_file_path,
             training_history_file_path=training_history_file_path,
             number_of_epochs=config["number_of_epochs"],
-            learning_rate=config["learning_rate"],
+            transformer_learning_rate=config["transformer_learning_rate"],
             weight_decay=config["weight_decay"],
             gradient_clipping_value=config["gradient_clipping_value"],
             optimizer=config["optimizer"],

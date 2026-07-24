@@ -44,23 +44,19 @@ class ModelTraining:
 
     # Return available training device.
     def get_device(self):
-
         if torch.cuda.is_available():
             logging.info("CUDA device detected.")
             return torch.device("cuda")
-
         logging.info("CPU device detected.")
         return torch.device("cpu")
 
     # Set random seed for reproducibility.
     def set_random_seed(self):
-
         random.seed(self.model_training_config.random_seed)
         np.random.seed(self.model_training_config.random_seed)
         torch.manual_seed(self.model_training_config.random_seed)
 
         if torch.cuda.is_available():
-
             torch.cuda.manual_seed(self.model_training_config.random_seed)
             torch.cuda.manual_seed_all(self.model_training_config.random_seed)
 
@@ -69,40 +65,38 @@ class ModelTraining:
         return nn.CrossEntropyLoss()
 
     # Create optimizer with DIFFERENTIAL learning rates.
-    #
     # Two parameter groups:
     #   1. backbone_finetune  → small LR (backbone_lr attached to model)
     #      These are the unfrozen tail of EfficientNet-B4 (last ~25% of params).
-    #   2. scratch_components → main LR (model_training_config.learning_rate)
+    #   2. scratch_components → main LR (model_training_config.transformer_learning_rate)
     #      Linear projection (1792→512), Transformer, Temporal Attention,
     #      and Classifier — all trained from scratch.
-    #
     # If the model has no backbone_lr attribute (legacy checkpoint), fall back
     # to a single parameter group with the main learning rate.
     def create_optimizer(self):
-        if hasattr(self.model, "backbone_lr"):
+        if hasattr(self.model, "efficient_backbone_lr"):
             param_groups = self.model.get_parameter_groups(
-                backbone_lr=self.model.backbone_lr,
-                main_lr=self.model_training_config.learning_rate,
+                backbone_lr=self.model.efficient_backbone_lr,
+                main_lr=self.model_training_config.transformer_learning_rate,
                 weight_decay=self.model_training_config.weight_decay
             )
             logging.info(
                 f"Optimizer: AdamW with DIFFERENTIAL learning rates | "
                 f"backbone tail LR = {self.model.backbone_lr} | "
-                f"scratch components LR = {self.model_training_config.learning_rate}"
+                f"scratch components LR = {self.model_training_config.transformer_learning_rate}"
             )
         else:
             # Fallback: single group (all trainable params, same LR).
             param_groups = [
                 {
                     "params": [p for p in self.model.parameters() if p.requires_grad],
-                    "lr": self.model_training_config.learning_rate,
+                    "lr": self.model_training_config.transformer_learning_rate,
                     "weight_decay": self.model_training_config.weight_decay
                 }
             ]
             logging.info(
                 "Optimizer: AdamW with single learning rate "
-                f"{self.model_training_config.learning_rate} (no backbone_lr found)."
+                f"{self.model_training_config.transformer_learning_rate} (no backbone_lr found)."
             )
 
         return AdamW(param_groups)
@@ -121,9 +115,7 @@ class ModelTraining:
         self.model_training_config.model_directory.mkdir(parents=True, exist_ok=True)
         self.model_training_config.checkpoint_directory.mkdir(parents=True, exist_ok=True)
 
-    # ──────────────────────────────────────────────────────────────────────────
     # CHECKPOINT: Save full training state after every epoch.
-    #
     # What is saved:
     #   epoch          – the epoch number just completed (0-indexed)
     #   model          – model weights (state_dict)
@@ -134,7 +126,7 @@ class ModelTraining:
     #   best_val_acc   – best validation accuracy seen so far
     #   patience_ctr   – current early-stopping patience counter
     #   history        – full training history up to this point
-    #
+    
     # Why all of these?
     #   If we only save model weights we cannot resume training correctly.
     #   The optimizer state contains the running averages (Adam's m/v),
@@ -142,7 +134,6 @@ class ModelTraining:
     #   The scheduler must know how many steps it has already done to
     #   continue the cosine annealing curve from the right position.
     #   The scaler must keep its dynamic loss-scale to avoid NaN gradients.
-    # ──────────────────────────────────────────────────────────────────────────
     def save_checkpoint(
         self,
         epoch: int,
@@ -184,13 +175,10 @@ class ModelTraining:
             f"Weights snapshot → {epoch_model_name}"
         )
 
-    # ──────────────────────────────────────────────────────────────────────────
     # CHECKPOINT: Load a previous checkpoint and restore full training state.
-    #
     # Returns the epoch to start from, best_val_loss, best_val_acc, and
     # patience_counter so the training loop can continue seamlessly.
     # If no checkpoint exists, returns the initial values (start from epoch 0).
-    # ──────────────────────────────────────────────────────────────────────────
     def load_checkpoint(self):
         checkpoint_path = self.model_training_config.checkpoint_file_path
 
@@ -227,20 +215,13 @@ class ModelTraining:
 
     # Train model for one epoch.
     def train_one_epoch(self):
-
         self.model.train()
         total_loss = 0.0
         total_correct_predictions = 0
         total_samples = 0
-
-        progress_bar = tqdm(
-            self.train_dataloader,
-            desc="Training",
-            leave=False
-        )
-
+        progress_bar = tqdm(self.train_dataloader,desc="Training",leave=False)
+        
         for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
-
             video_batch = video_batch.to(self.device)
             label_batch = label_batch.to(self.device)
             self.optimizer.zero_grad()
@@ -269,133 +250,64 @@ class ModelTraining:
 
             total_samples += label_batch.size(0)
             progress_bar.set_postfix(loss=f"{loss.item():.4f}")
-            logging.info(
-                f"Training batch completed: {batch_idx}/{len(self.train_dataloader)} | loss={loss.item():.4f}"
-            )
+            logging.info(f"Training batch completed: {batch_idx}/{len(self.train_dataloader)} | loss={loss.item():.4f}")
 
-        average_loss = (
-            total_loss /
-            len(self.train_dataloader)
-        )
-        average_accuracy = (
-            total_correct_predictions /
-            total_samples
-        )
+        average_loss = (total_loss / len(self.train_dataloader))
+        average_accuracy = (total_correct_predictions / total_samples)
 
         return (average_loss, average_accuracy)
 
     # Validate model for one epoch.
     def validate_one_epoch(self):
-
         self.model.eval()
         total_loss = 0.0
         total_correct_predictions = 0
         total_samples = 0
-
-        progress_bar = tqdm(
-            self.validation_dataloader,
-            desc="Validation",
-            leave=False
-        )
+        progress_bar = tqdm(self.validation_dataloader,desc="Validation",leave=False)
 
         with torch.no_grad():
-
             for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
 
                 video_batch = video_batch.to(self.device)
                 label_batch = label_batch.to(self.device)
 
-                with autocast(
-                    enabled=self.model_training_config.use_mixed_precision
-                ):
-
+                with autocast(enabled=self.model_training_config.use_mixed_precision):
                     prediction = self.model(video_batch)
                     loss = self.criterion(prediction, label_batch)
 
                 total_loss += loss.item()
-
-                predicted_class = torch.argmax(
-                    prediction,
-                    dim=1
-                )
-
-                total_correct_predictions += (
-                    predicted_class == label_batch
-                ).sum().item()
-
+                predicted_class = torch.argmax(prediction,dim=1)
+                total_correct_predictions += ( predicted_class == label_batch ).sum().item()
                 total_samples += label_batch.size(0)
+                progress_bar.set_postfix(loss=f"{loss.item():.4f}")
+                logging.info(f"Validation batch completed: {batch_idx}/{len(self.validation_dataloader)} | loss={loss.item():.4f}")
 
-                progress_bar.set_postfix(
-                    loss=f"{loss.item():.4f}"
-                )
-                logging.info(
-                    f"Validation batch completed: {batch_idx}/{len(self.validation_dataloader)} | loss={loss.item():.4f}"
-                )
+        average_loss = (total_loss / len(self.validation_dataloader))
+        average_accuracy = (total_correct_predictions / total_samples)
 
-        average_loss = (
-            total_loss /
-            len(self.validation_dataloader)
-        )
-
-        average_accuracy = (
-            total_correct_predictions /
-            total_samples
-        )
-
-        return (
-            average_loss,
-            average_accuracy
-        )
+        return (average_loss,average_accuracy)
 
     # Save model weights only (used for best_model.pth and last_model.pth).
     def save_model(self, model_file_path):
-
-        torch.save(
-            self.model.state_dict(),
-            model_file_path
-        )
+        torch.save(self.model.state_dict(),model_file_path)
 
     # Save training history.
     def save_training_history(self):
-        with open(
-            self.model_training_config.training_history_file_path,
-            "w", encoding="utf-8") as json_file:
-
-            json.dump(
-                self.training_history,
-                json_file,
-                indent=4
-            )
+        history_file_path = self.model_training_config.training_history_file_path
+        with open(history_file_path,"w", encoding="utf-8") as json_file:
+            json.dump(self.training_history, json_file, indent=4)
 
     # Check whether training should stop early.
-    def check_early_stopping(
-        self,
-        validation_loss,
-        best_validation_loss,
-        patience_counter
-    ):
-
+    def check_early_stopping(self,validation_loss,best_validation_loss,patience_counter):
         if validation_loss < best_validation_loss:
             return (validation_loss, 0, False)
 
         patience_counter += 1
-
         if patience_counter >= self.model_training_config.early_stopping_patience:
-            return (
-                best_validation_loss,
-                patience_counter,
-                True
-            )
+            return (best_validation_loss, patience_counter, True)
+        return (best_validation_loss, patience_counter, False)
 
-        return (
-            best_validation_loss,
-            patience_counter,
-            False
-        )
-
-    # ──────────────────────────────────────────────────────────────────────────
     # Execute complete model training pipeline.
-    #
     # Resume behaviour:
     #   1. load_checkpoint() is called first.
     #      - If latest_checkpoint.pth exists  → full state is restored.
@@ -405,15 +317,12 @@ class ModelTraining:
     #      latest_checkpoint.pth with the new full state.
     #   3. Separately, the best weights-only model is still saved whenever
     #      validation loss improves (best_model.pth).
-    # ──────────────────────────────────────────────────────────────────────────
     def initiate_model_training(self) -> ModelTrainingArtifact:
-
         try:
             logging.info("Model Training started.")
-
             self.create_artifact_directories()
 
-            # ── 1. Try to resume from a previous checkpoint ────────────────
+            # 1. Try to resume from a previous checkpoint 
             (
                 start_epoch,
                 best_validation_loss,
@@ -422,7 +331,6 @@ class ModelTraining:
             ) = self.load_checkpoint()
 
             completed_epochs = start_epoch   # count epochs completed in ALL runs
-
             total_epochs = self.model_training_config.number_of_epochs
 
             if start_epoch >= total_epochs:
@@ -431,9 +339,8 @@ class ModelTraining:
                     "Nothing to do. Delete the checkpoint to retrain from scratch."
                 )
             else:
-                # ── 2. Training loop ────────────────────────────────────────
+                # 2. Training loop 
                 for epoch in range(start_epoch, total_epochs):
-
                     logging.info(f"Epoch {epoch + 1}/{total_epochs}")
 
                     train_loss, train_accuracy = self.train_one_epoch()
@@ -449,27 +356,22 @@ class ModelTraining:
                         f"Train Loss : {train_loss:.4f} | "
                         f"Train Accuracy : {train_accuracy:.4f}"
                     )
-
                     logging.info(
                         f"Validation Loss : {validation_loss:.4f} | "
                         f"Validation Accuracy : {validation_accuracy:.4f}"
                     )
 
-                    # ── 3. Update best model weights if improved ───────────
+                    # 3. Update best model weights if improved 
                     if validation_loss < best_validation_loss:
 
                         best_validation_loss = validation_loss
                         best_validation_accuracy = validation_accuracy
-
-                        self.save_model(
-                            self.model_training_config.best_model_file_path
-                        )
-
+                        self.save_model(self.model_training_config.best_model_file_path)
                         logging.info("Best model updated.")
 
                     completed_epochs = epoch + 1
 
-                    # ── 4. Early-stopping check ────────────────────────────
+                    # 4. Early-stopping check 
                     (
                         best_validation_loss,
                         patience_counter,
@@ -480,7 +382,7 @@ class ModelTraining:
                         patience_counter=patience_counter
                     )
 
-                    # ── 5. Save full checkpoint EVERY epoch ────────────────
+                    # 5. Save full checkpoint EVERY epoch 
                     #   This must happen AFTER early-stopping so that the
                     #   patience_counter is already updated in the checkpoint.
                     self.save_checkpoint(
@@ -491,12 +393,11 @@ class ModelTraining:
                     )
 
                     logging.info(f"Epoch {epoch + 1} completed.")
-
                     if stop_training:
                         logging.info("Early stopping triggered.")
                         break
 
-            # ── 6. Save last model weights and history ─────────────────────
+            # 6. Save last model weights and history 
             if not self.model_training_config.save_best_model_only:
                 self.save_model(self.model_training_config.last_model_file_path)
 

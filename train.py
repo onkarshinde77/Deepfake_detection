@@ -7,3 +7,6 @@ if __name__ == "__main__":
     pipeline = TrainingPipeline()
     pipeline.init_training_pipeline()
     logging.info("=*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*==*=")
+    
+    
+    

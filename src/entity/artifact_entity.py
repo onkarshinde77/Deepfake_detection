@@ -62,7 +62,6 @@ class DatasetCreationArtifact:
     train_directory: Path           # Training dataset directory.
     validation_directory: Path      # Validation dataset directory.
     test_directory: Path            # Testing dataset directory.
-    
 
 @dataclass(frozen=True)
 class ModelPreparationArtifact:

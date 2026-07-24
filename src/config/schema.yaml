@@ -68,8 +68,8 @@ dataset_creation:
   random_seed: 42
 
 model_preparation:
-  artifact_directory: artifacts/model_preparation
-  downloaded_models_directory: artifacts/models
+  artifact_directory: model_preparation
+  downloaded_models_directory: models
   backbone_weight_file_name: efficientnetB4_weight.pth
   deepfake_class_name: deepfake
   efficientnet_model_name: efficientnet_b4
@@ -82,7 +82,7 @@ model_preparation:
   transformer_max_seq_length: 5000
   transformer_number_of_heads: 8
   transformer_number_of_layers: 6
-  transformer_expansion_factor: 4
+  transformer_expansion_factor: 4 # The expansion factor determines the size of this hidden layer.
   transformer_dropout: 0.1
   classifier_hidden_dim_1: 512
   classifier_hidden_dim_2: 128
@@ -93,12 +93,12 @@ model_preparation:
   pin_memory: true
   shuffle_training_data: true
   finetune_last_percent: 25.0 # Percentage of the EfficientNetB4 layers to UNFREEZE and train (e.g., 25.0 means the top 25% of layers will be updated, the bottom 75% are frozen).
-  backbone_lr: 0.000005 # The specific, very small Learning Rate applied ONLY to the unfrozen EfficientNetB4 layers (prevents destroying the pre-trained weights).
+  efficient_backbone_lr: 0.000005 # The specific, very small Learning Rate applied ONLY to the unfrozen EfficientNetB4 layers (prevents destroying the pre-trained weights).
 
 model_training:
   artifact_directory: artifacts/model_training
   batch_size: 8
-  learning_rate: 0.001
+  transformer_learning_rate: 0.0001
   weight_decay: 0.00001
   number_of_epochs: 30
   number_of_workers: 2
