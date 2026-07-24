@@ -89,7 +89,7 @@ initiate_dataset_creation()
 
 ↓
 
-ModelPreparation
+ModelPreparation( deepfake=1, original=0 labels)
 initiate_model_preparation()
 
 ↓

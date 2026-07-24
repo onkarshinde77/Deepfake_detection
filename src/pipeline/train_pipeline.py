@@ -78,7 +78,6 @@ class TrainingPipeline:
             
             # Model Preperation 
             # This file is now a factory, not a pipeline component.
-            # It won't create artifacts—it simply prepares everything needed for training.
             logging.info("========== Model Preperation Initialization Done ==========")
             model_preparation_config = config.get_model_preparation_config()
             model_preparation = ModelPreparation(

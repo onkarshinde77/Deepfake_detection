@@ -7,6 +7,11 @@
 4. Dense Classifier                      # Classifier to classify the face as real or fake
 
 
+## Which should you choose?
+- If your objective is face recognition, verification, clustering, or similarity search, use ArcFace embeddings (512-D).
+- If your objective is deepfake detection, your current EfficientNet-B4 → Transformer architecture is generally a better choice because it learns features relevant to detecting manipulations rather than identity.
+
+- If you're interested in research, you can also combine both: use EfficientNet features (1792-D) together with ArcFace embeddings (512-D) and fuse them before the Transformer or classifier. This allows the model to leverage both identity-related information and manipulation-related visual features.
 
 ## Actual Pipeline
 

@@ -18,9 +18,7 @@ class DatasetCreation:
         dataset_creation_config: DatasetCreationConfig,
         face_detection_artifact: FaceDetectionArtifact
     ):
-        # Store Dataset Creation configuration.
         self.dataset_creation_config = dataset_creation_config
-        # Store Face Detection artifact.
         self.face_detection_artifact = face_detection_artifact
 
     # Create artifact directories.

@@ -24,7 +24,7 @@ class ModelPreparation:
     # Create PyTorch dataset.
     def create_dataset(self, dataset_directory, training: bool):
         dataset = DeepfakeDataset(
-            dataset_directory=dataset_directory,
+            dataset_directory=dataset_directory, # (train,test,valid dir one by one in dataset_creation/dataset)
             image_size=self.model_preparation_config.image_size,
             sequence_length=self.model_preparation_config.sequence_length,
             deepfake_class_name=self.model_preparation_config.deepfake_class_name,
@@ -39,7 +39,7 @@ class ModelPreparation:
             batch_size=self.model_preparation_config.batch_size,
             shuffle=shuffle,
             num_workers=self.model_preparation_config.number_of_workers,
-            pin_memory=self.model_preparation_config.pin_memory
+            pin_memory=self.model_preparation_config.pin_memory # PyTorch allocates page-locked (pinned) memory, allowing faster transfer from CPU RAM to GPU VRAM.
         )
         return dataloader
 
@@ -56,15 +56,9 @@ class ModelPreparation:
         downloaded_models_directory.mkdir(parents=True, exist_ok=True)
 
         if weight_path.exists():
-            logging.info(
-                f"EfficientNet-B4 backbone weights already exist at: {weight_path}. "
-                "Skipping download."
-            )
+            logging.info(f"EfficientNet-B4 backbone weights already exist at: {weight_path}. ""Skipping download.")
         else:
-            logging.info(
-                "EfficientNet-B4 backbone weights not found in artifact directory. "
-                f"Downloading pretrained weights and saving to: {weight_path}"
-            )
+            logging.info("EfficientNet-B4 backbone weights not found in artifact directory. "f"Downloading pretrained weights and saving to: {weight_path}")
             # Create a temporary backbone with pretrained=True to download the weights.
             temp_backbone = timm.create_model(
                 model_name=self.model_preparation_config.efficientnet_model_name,
@@ -74,9 +68,7 @@ class ModelPreparation:
             # Save ONLY the backbone state dict — nothing goes to cache.
             torch.save(temp_backbone.state_dict(), weight_path)
             del temp_backbone  # Release memory immediately.
-            logging.info(
-                f"EfficientNet-B4 pretrained weights saved to: {weight_path}"
-            )
+            logging.info(f"EfficientNet-B4 pretrained weights saved to: {weight_path}")
 
     # Create complete DeepFake Detection model, load backbone weights,
     # and apply the EfficientNet-B4 fine-tuning strategy.
@@ -97,13 +89,13 @@ class ModelPreparation:
             number_of_classes=self.model_preparation_config.number_of_classes
         )
 
-        # ── Step A: Load pretrained EfficientNet-B4 weights ──────────────────
+        # Step A: Load pretrained EfficientNet-B4 weights
         weight_path = self.model_preparation_config.backbone_weight_file_path
         logging.info(f"Loading EfficientNet-B4 pretrained weights from: {weight_path}")
         model.load_backbone_weights(weight_path)
         logging.info("EfficientNet-B4 pretrained weights loaded successfully.")
 
-        # ── Step B: Apply fine-tuning strategy ───────────────────────────────
+        # Step B: Apply fine-tuning strategy 
         # 1. Freeze ALL backbone layers.
         # 2. Unfreeze the last `finetune_last_percent`% of backbone parameters.
         # 3. Transformer, Temporal Attention, and Classifier remain fully
@@ -123,40 +115,35 @@ class ModelPreparation:
         )
 
         # Count scratch-trained parameters (Transformer + Attention + Classifier).
+        # numel() means: Number of elements inside a tensor.
         scratch_params = (
             sum(p.numel() for p in model.transformer.parameters()) +
             sum(p.numel() for p in model.temporal_attention.parameters()) +
             sum(p.numel() for p in model.classifier.parameters())
         )
         logging.info(
-            f"  Scratch components   : {scratch_params:,} parameters "
+            f"  Scratch components : {scratch_params} parameters "
             f"(Linear proj 1792→512, Transformer, Temporal Attention, Classifier)"
         )
 
-        # ── Step C: Attach backbone_lr so the optimizer builder can use it ───
+        # Step C: Attach efficient_backbone_lr so the optimizer builder can use it 
         # This avoids threading it through multiple function signatures.
-        model.backbone_lr = self.model_preparation_config.backbone_lr
-
+        model.efficient_backbone_lr = self.model_preparation_config.efficient_backbone_lr
         logging.info(
-            f"  Learning rates       : backbone tail = {model.backbone_lr} | "
-            f"scratch components = {self.model_preparation_config.backbone_lr} "
+            f"Learning rates : backbone tail = {model.efficient_backbone_lr} | "
+            f"scratch components = {self.model_preparation_config.efficient_backbone_lr} "
             f"(main LR set in model_training config)"
         )
-
         return model
-
 
     # Prepare datasets, dataloaders and model.
     def prepare_model(self):
         try:
-            logging.info("=" * 60)
-            logging.info("Model Preparation started.")
-            logging.info("=" * 60)
-
+            logging.info("======================== Model Preparation started =========================")
             # Step 1: Ensure backbone weights are available in artifact.
             logging.info("Step 1: Checking backbone weights in artifact directory.")
             self.prepare_backbone_weights()
-
+            
             # Step 2: Build datasets.
             logging.info("Step 2: Creating train, validation and test datasets.")
             train_dataset = self.create_dataset(
@@ -164,13 +151,11 @@ class ModelPreparation:
                 training=True
             )
             logging.info(f"  Train dataset size: {len(train_dataset)} samples.")
-
             validation_dataset = self.create_dataset(
                 dataset_directory=self.dataset_creation_artifact.validation_directory,
                 training=False
             )
             logging.info(f"  Validation dataset size: {len(validation_dataset)} samples.")
-
             test_dataset = self.create_dataset(
                 dataset_directory=self.dataset_creation_artifact.test_directory,
                 training=False
@@ -201,9 +186,7 @@ class ModelPreparation:
             logging.info("Step 4: Creating model and loading backbone weights.")
             model = self.create_model()
 
-            logging.info("=" * 60)
-            logging.info("Model Preparation completed successfully.")
-            logging.info("=" * 60)
+            logging.info("========================= Model Preparation completed successfully ========================")
 
             model_preparation_artifact = ModelPreparationArtifact(
                 artifact_directory=self.model_preparation_config.artifact_directory,
