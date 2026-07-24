@@ -62,19 +62,11 @@ class ModelTraining:
 
     # Create loss function.
     def create_loss_function(self):
-        return nn.CrossEntropyLoss()
+        return nn.BCEWithLogitsLoss()
 
-    # Create optimizer with DIFFERENTIAL learning rates.
-    # Two parameter groups:
-    #   1. backbone_finetune  → small LR (backbone_lr attached to model)
-    #      These are the unfrozen tail of EfficientNet-B4 (last ~25% of params).
-    #   2. scratch_components → main LR (model_training_config.transformer_learning_rate)
-    #      Linear projection (1792→512), Transformer, Temporal Attention,
-    #      and Classifier — all trained from scratch.
-    # If the model has no backbone_lr attribute (legacy checkpoint), fall back
-    # to a single parameter group with the main learning rate.
+    # seerate optimizer for (EfficientNetB4) or (Transformer + Temporal Attention + Classifier)
     def create_optimizer(self):
-        if hasattr(self.model, "efficient_backbone_lr"):
+        if hasattr(self.model, "efficient_backbone_lr"):  # its check atribute like try-except methods
             param_groups = self.model.get_parameter_groups(
                 backbone_lr=self.model.efficient_backbone_lr,
                 main_lr=self.model_training_config.transformer_learning_rate,
@@ -105,8 +97,8 @@ class ModelTraining:
     def create_scheduler(self):
         return CosineAnnealingLR(
             optimizer=self.optimizer,
-            T_max=self.model_training_config.scheduler_t_max,
-            eta_min=self.model_training_config.scheduler_eta_min
+            T_max=self.model_training_config.scheduler_t_max, # its equal to number of epochs
+            eta_min=self.model_training_config.scheduler_eta_min # min learning rate 
         )
 
     # Create artifact directories.
@@ -242,7 +234,7 @@ class ModelTraining:
             self.scaler.step(self.optimizer)
             self.scaler.update()
             total_loss += loss.item()
-            predicted_class = torch.argmax(prediction, dim=1)
+            predicted_class = (torch.sigmoid(prediction.squeeze(1)) >= 0.5).long()
 
             total_correct_predictions += (
                 predicted_class == label_batch
@@ -276,7 +268,7 @@ class ModelTraining:
                     loss = self.criterion(prediction, label_batch)
 
                 total_loss += loss.item()
-                predicted_class = torch.argmax(prediction,dim=1)
+                predicted_class = (torch.sigmoid(prediction.squeeze(1)) >= 0.5).long()
                 total_correct_predictions += ( predicted_class == label_batch ).sum().item()
                 total_samples += label_batch.size(0)
                 progress_bar.set_postfix(loss=f"{loss.item():.4f}")
