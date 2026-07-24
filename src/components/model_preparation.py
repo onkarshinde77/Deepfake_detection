@@ -75,6 +75,7 @@ class ModelPreparation:
     def create_model(self) -> DeepfakeModel:
         logging.info("Building DeepfakeModel architecture.")
 
+        # in this model object contains 4 step ->EfficientNetB4 + Transformer + Temporal Attention + Classifier
         model = DeepfakeModel(
             efficientnet_model_name=self.model_preparation_config.efficientnet_model_name,
             feature_dimension=self.model_preparation_config.feature_dimension,
@@ -128,7 +129,7 @@ class ModelPreparation:
 
         # Step C: Attach efficient_backbone_lr so the optimizer builder can use it 
         # This avoids threading it through multiple function signatures.
-        model.efficient_backbone_lr = self.model_preparation_config.efficient_backbone_lr
+        model.efficient_backbone_lr = self.model_preparation_config.efficient_backbone_lr # it can add itself this attribute
         logging.info(
             f"Learning rates : backbone tail = {model.efficient_backbone_lr} | "
             f"scratch components = {self.model_preparation_config.efficient_backbone_lr} "
