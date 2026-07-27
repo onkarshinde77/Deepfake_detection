@@ -1,7 +1,6 @@
 import json
 import random
 import sys
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -24,7 +23,7 @@ class ModelTraining:
         self.train_dataloader = train_dataloader
         self.validation_dataloader = validation_dataloader
         self.model = model
-        self.device = self.get_device()
+        self.device = self.get_device() # cpu/gpu
         self.model.to(self.device)
         self.set_random_seed()
         self.criterion = self.create_loss_function()
@@ -42,7 +41,7 @@ class ModelTraining:
             "validation_accuracy": []
         }
 
-    # Return available training device.
+    # Return available training device.(gpu/cpu)
     def get_device(self):
         if torch.cuda.is_available():
             logging.info("CUDA device detected.")
@@ -52,17 +51,17 @@ class ModelTraining:
 
     # Set random seed for reproducibility.
     def set_random_seed(self):
-        random.seed(self.model_training_config.random_seed)
-        np.random.seed(self.model_training_config.random_seed)
-        torch.manual_seed(self.model_training_config.random_seed)
+        random.seed(self.model_training_config.random_seed) # Fixes randomness in Python's random module.
+        np.random.seed(self.model_training_config.random_seed) # Fixes randomness in NumPy.
+        torch.manual_seed(self.model_training_config.random_seed) # Fixes randomness in PyTorch on the CPU.
 
         if torch.cuda.is_available():
-            torch.cuda.manual_seed(self.model_training_config.random_seed)
-            torch.cuda.manual_seed_all(self.model_training_config.random_seed)
+            torch.cuda.manual_seed(self.model_training_config.random_seed) # Fixes randomness for the current GPU
+            torch.cuda.manual_seed_all(self.model_training_config.random_seed) # Fixes randomness for all GPUs if multiple GPUs are used.
 
     # Create loss function.
     def create_loss_function(self):
-        return nn.CrossEntropyLoss()
+        return nn.CrossEntropyLoss() # change this to BCEWithLogitsLoss
 
     # Create optimizer with DIFFERENTIAL learning rates.
     # Two parameter groups:

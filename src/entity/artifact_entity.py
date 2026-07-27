@@ -54,7 +54,6 @@ class FaceDetectionArtifact:
     deepfake_face_directory: Path    # Directory containing detected deepfake faces.
     original_face_directory: Path    # Directory containing detected original faces.
     
-
 @dataclass(frozen=True)
 class DatasetCreationArtifact:
     artifact_directory: Path        # Root directory containing Dataset Creation artifacts.

@@ -186,7 +186,6 @@ class ModelPreparation:
             # Step 4: Build model and load backbone weights from artifact.
             logging.info("Step 4: Creating model and loading backbone weights.")
             model = self.create_model()
-
             logging.info("========================= Model Preparation completed successfully ========================")
 
             model_preparation_artifact = ModelPreparationArtifact(
