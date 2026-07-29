@@ -1,6 +1,5 @@
 import json
 import sys
-
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
@@ -26,15 +25,11 @@ from src.entity.artifact_entity import (
 )
 
 class ModelEvaluation:
-
     # Initialize Model Evaluation.
-    def __init__(
-        self,
+    def __init__(self,
         model_evaluation_config: ModelEvaluationConfig,
         model_training_artifact: ModelTrainingArtifact,
-        test_dataloader,
-        model,
-        device
+        test_dataloader,model,device
     ):
         self.model_evaluation_config = model_evaluation_config
         self.model_training_artifact = model_training_artifact
@@ -44,75 +39,44 @@ class ModelEvaluation:
 
     # Create artifact directories.
     def create_artifact_directories(self):
-
-        self.model_evaluation_config.artifact_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.model_evaluation_config.artifact_directory.mkdir(parents=True,exist_ok=True)
 
     # Load best trained model.
     def load_trained_model(self):
-
         self.model.load_state_dict(
             torch.load(
                 self.model_training_artifact.best_model_file_path,
                 map_location=self.device
             )
         )
-
         self.model.to(self.device)
         self.model.eval()
-        logging.info("Best trained model loaded successfully.")
+        logging.info("Best trained model loaded successfully & set to evaluation mode.")
     
-        # Evaluate model on the test dataset.
+    # Evaluate model on the test dataset.
     def evaluate_model(self):
-
         true_labels = []
         predicted_labels = []
         prediction_probabilities = []
         prediction_results = []
 
-        progress_bar = tqdm(
-            self.test_dataloader,
-            desc="Evaluation",
-            leave=False
-        )
+        progress_bar = tqdm(self.test_dataloader,desc="Evaluation",leave=True,colour="red")
 
         with torch.no_grad():
-
             for batch_index, (video_batch, label_batch) in enumerate(progress_bar):
-
                 video_batch = video_batch.to(self.device)
-                label_batch = label_batch.to(self.device)
+                label_batch = label_batch.to(self.device).float().view(-1, 1)
 
-                prediction = self.model(video_batch)
+                logits = self.model(video_batch).view(-1, 1)
+                probability = torch.sigmoid(logits)
+                deepfake_probability = probability.view(-1)
+                predicted_class = (deepfake_probability >= 0.5).long()
 
-                probability = torch.softmax(
-                    prediction,
-                    dim=1
-                )
-
-                predicted_class = torch.argmax(
-                    probability,
-                    dim=1
-                )
-
-                deepfake_probability = probability[:, 1]
-
-                true_labels.extend(
-                    label_batch.cpu().numpy().tolist()
-                )
-
-                predicted_labels.extend(
-                    predicted_class.cpu().numpy().tolist()
-                )
-
-                prediction_probabilities.extend(
-                    deepfake_probability.cpu().numpy().tolist()
-                )
-
+                true_labels.extend(label_batch.cpu().view(-1).tolist())
+                predicted_labels.extend(predicted_class.cpu().tolist())
+                prediction_probabilities.extend(deepfake_probability.cpu().tolist())
+S
                 for sample_index in range(label_batch.size(0)):
-
                     prediction_results.append({
                         "video_index": len(prediction_results),
                         "true_label": int(label_batch[sample_index].item()),
@@ -128,13 +92,8 @@ class ModelEvaluation:
         )
     
         # Calculate evaluation metrics.
-    def calculate_evaluation_metrics(
-        self,
-        true_labels,
-        predicted_labels,
-        prediction_probabilities
-    ):
-
+    
+    def calculate_evaluation_metrics(self,true_labels,predicted_labels,prediction_probabilities):
         evaluation_metrics = {
             "accuracy": accuracy_score(
                 true_labels,
@@ -187,50 +146,28 @@ class ModelEvaluation:
         )
     
         # Save evaluation metrics.
+    
     def save_evaluation_metrics(self,evaluation_metrics):
-
-        with open(
-            self.model_evaluation_config.evaluation_metrics_file_path,
-            "w",
-            encoding="utf-8"
-        ) as json_file:
-
-            json.dump(
-                evaluation_metrics,
-                json_file,
-                indent=4
-            )
+        metrics_directory = self.model_evaluation_config.evaluation_metrics_file_path
+        metrics_directory.mkdir(parents=True,exist_ok=True)
+        with open(metrics_directory, "w", encoding="utf-8") as json_file:
+            json.dump(evaluation_metrics,json_file,indent=4)
 
     # Save classification report.
-    def save_classification_report(
-        self,
-        classification_report_result
-    ):
-
-        with open(
-            self.model_evaluation_config.classification_report_file_path,
-            "w",
-            encoding="utf-8"
-        ) as text_file:
-
-            text_file.write(
-                classification_report_result
-            )
+    def save_classification_report(self,classification_report_result):
+        report_file_path =self.model_evaluation_config.classification_report_file_path
+        with open(report_file_path,"w",encoding="utf-8") as text_file:
+            text_file.write(classification_report_result)
 
     # Save prediction results.
     def save_prediction_results(self,prediction_results):
-
-        prediction_dataframe = pd.DataFrame(
-            prediction_results
-        )
-        prediction_dataframe.to_csv(
-            self.model_evaluation_config.prediction_result_file_path,
-            index=False
-        )
+        prediction_dataframe = pd.DataFrame(prediction_results)
+        prediction_file_path = self.model_evaluation_config.prediction_result_file_path
+        prediction_file_path.parent.mkdir(parents=True,exist_ok=True)
+        prediction_dataframe.to_csv(prediction_file_path, index=False)
 
     # Save confusion matrix image.
     def save_confusion_matrix(self,confusion_matrix_result):
-
         plt.figure(figsize=(6,6))
         sns.heatmap(
             confusion_matrix_result,
@@ -248,16 +185,11 @@ class ModelEvaluation:
         plt.ylabel("True Label")
         plt.title("Confusion Matrix")
         plt.tight_layout()
-
-        plt.savefig(
-            self.model_evaluation_config.confusion_matrix_image_path
-        )
-
+        plt.savefig(self.model_evaluation_config.confusion_matrix_image_path)
         plt.close()
 
     # Save ROC curve image.
     def save_roc_curve(self,false_positive_rate,true_positive_rate,roc_auc):
-
         plt.figure(figsize=(6,6))
         plt.plot(
             false_positive_rate,
@@ -276,6 +208,7 @@ class ModelEvaluation:
         plt.close()    
         
         # Execute complete model evaluation pipeline.
+    
     def initiate_model_evaluation(self) -> ModelEvaluationArtifact:
 
         try:

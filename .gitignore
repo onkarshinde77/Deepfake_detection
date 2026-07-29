@@ -5,6 +5,7 @@ artifacts/
 Miniconda3-latest-Linux-x86_64.sh
 logs/
 logs_02/
+logs_03/
 artifacts_02/
 artifacts_03/
 model_training_past/

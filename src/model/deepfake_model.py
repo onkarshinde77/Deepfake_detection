@@ -19,7 +19,8 @@ class DeepfakeModel(nn.Module):
         transformer_dropout: float,
         classifier_hidden_dim_1: int,
         classifier_hidden_dim_2: int,
-        number_of_classes: int
+        number_of_classes: int,
+        classifier_output_dim:int
     ):
         super().__init__()
 
@@ -52,6 +53,21 @@ class DeepfakeModel(nn.Module):
 
         # Classifier 
         # Operates on transformer OUTPUT dim. Trained FROM SCRATCH.
+        # self.classifier = nn.Sequential(
+        #     nn.Linear(transformer_embedding_dimension, 512),
+        #     nn.BatchNorm1d(512),
+        #     nn.ReLU(),
+        #     nn.Dropout(transformer_dropout),
+        #     nn.Linear(512, 128),
+        #     nn.BatchNorm1d(128),
+        #     nn.ReLU(),
+        #     nn.Dropout(transformer_dropout),
+        #     nn.Linear(128, 64),
+        #     nn.BatchNorm1d(64),
+        #     nn.ReLU(),
+        #     nn.Dropout(transformer_dropout * 0.5),
+        #     nn.Linear(128 // 2, 1)
+        # )
         self.classifier = nn.Sequential(
             nn.Linear(transformer_embedding_dimension, classifier_hidden_dim_1),
             nn.BatchNorm1d(classifier_hidden_dim_1),
@@ -65,7 +81,7 @@ class DeepfakeModel(nn.Module):
             nn.BatchNorm1d(classifier_hidden_dim_2 // 2),
             nn.ReLU(),
             nn.Dropout(transformer_dropout * 0.5),
-            nn.Linear(classifier_hidden_dim_2 // 2, number_of_classes)
+            nn.Linear(classifier_hidden_dim_2 // 2, classifier_output_dim)
         )
 
     # Load backbone weights from a given file path.

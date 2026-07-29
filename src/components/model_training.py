@@ -8,6 +8,8 @@ from typing import Tuple
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
 from tqdm import tqdm
+from torch.cuda.amp import autocast
+from torch.cuda.amp import GradScaler
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
@@ -36,7 +38,7 @@ class ModelTraining:
         #    loss = 0.0000001 -> Backward() -> FP16 cannot represent it accurately -> Gradient becomes 0 -> No learning occurs.
         # with GradScaler,
         #    loss = 0.0000001 -> Scale ×1024 -> Backward() ->  Gradient = 0.0002048 -> Gradient stays valid
-        self.scaler = torch.amp.GradScaler(enabled=self.model_training_config.use_mixed_precision)
+        self.scaler = GradScaler(enabled=self.model_training_config.use_mixed_precision)
         self.training_history = {
             "train_loss": [],
             "train_accuracy": [],
@@ -74,9 +76,10 @@ class ModelTraining:
                 main_lr=self.model_training_config.transformer_learning_rate,
                 weight_decay=self.model_training_config.weight_decay
             )
-            logging.info(f"Optimizer: AdamW with DIFFERENTIAL learning rates | 
-                         "f"backbone tail LR = {self.model.backbone_lr} | 
-                         "f"scratch components LR = {self.model_training_config.transformer_learning_rate}"
+            logging.info(
+                f"Optimizer: AdamW with DIFFERENTIAL learning rates | "
+                f"Backbone Tail LR = {self.model.efficient_backbone_lr} | "
+                f"Scratch Components LR = {self.model_training_config.transformer_learning_rate}"
             )
         else:
             # Fallback: single group (all trainable params, same LR).
@@ -88,10 +91,9 @@ class ModelTraining:
                 }
             ]
             logging.info(
-                "Optimizer: AdamW with single learning rate "
+                f"Optimizer: AdamW with single learning rate" |
                 f"{self.model_training_config.transformer_learning_rate} (no backbone_lr found)."
             )
-
         return AdamW(param_groups)
 
     # Create learning rate scheduler.
@@ -148,11 +150,11 @@ class ModelTraining:
         self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
         self.scaler.load_state_dict(checkpoint["scaler_state_dict"])
 
-        logging.info(f"Checkpoint restored:\n |
-                      model state : {checkpoint['model_state_dict'].keys()},
-                      optimizer state : {checkpoint['optimizer_state_dict'].keys()},
-                      scheduler state : {checkpoint['scheduler_state_dict'].keys()},
-                      scaler state : {checkpoint['scaler_state_dict'].keys()}"
+        logging.info(f"Checkpoint restored:\n" |
+                      f"Model state : {checkpoint['model_state_dict'].keys()},\n"
+                      f"Optimizer state : {checkpoint['optimizer_state_dict'].keys()},\n"
+                      f"Scheduler state : {checkpoint['scheduler_state_dict'].keys()},\n"
+                      f"Scaler state : {checkpoint['scaler_state_dict'].keys()}"
         )
         # Restore training history so the JSON file stays continuous.
         self.training_history = checkpoint["training_history"]
@@ -181,12 +183,12 @@ class ModelTraining:
 
         for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
             video_batch = video_batch.to(self.device)
-            label_batch = label_batch.to(self.device)
+            label_batch = label_batch.to(self.device).float().view(-1, 1)
             self.optimizer.zero_grad()
 
             # used at forward pass
-            with torch.amp.autocast(enabled=self.model_training_config.use_mixed_precision):
-                prediction = self.model(video_batch)
+            with autocast(enabled=self.model_training_config.use_mixed_precision):
+                prediction = self.model(video_batch).view(-1, 1)
                 loss = self.criterion(prediction, label_batch)   # loss function
 
             # used at backward pass (GrayScaler)
@@ -201,7 +203,7 @@ class ModelTraining:
             self.scaler.step(self.optimizer)
             self.scaler.update()
             total_loss += loss.item()
-            predicted_class = (torch.sigmoid(prediction.squeeze(1)) >= 0.5).long()
+            predicted_class = (torch.sigmoid(prediction) >= 0.5).float()
 
             total_correct_predictions += (
                 predicted_class == label_batch
@@ -226,14 +228,14 @@ class ModelTraining:
         with torch.no_grad():
             for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
                 video_batch = video_batch.to(self.device)
-                label_batch = label_batch.to(self.device)
+                label_batch = label_batch.to(self.device).float().view(-1, 1)
 
-                with torch.amp.autocast(enabled=self.model_training_config.use_mixed_precision):
-                    prediction = self.model(video_batch)
+                with autocast(enabled=self.model_training_config.use_mixed_precision):
+                    prediction = self.model(video_batch).view(-1, 1)
                     loss = self.criterion(prediction, label_batch)   # loss function
 
                 total_loss += loss.item()
-                predicted_class = (torch.sigmoid(prediction.squeeze(1)) >= 0.5).long()
+                predicted_class = (torch.sigmoid(prediction) >= 0.5).float()
                 total_correct_predictions += ( predicted_class == label_batch ).sum().item()
                 total_samples += label_batch.size(0)
                 progress_bar.set_postfix(loss=f"{loss.item():.4f}")

@@ -87,7 +87,8 @@ class ModelPreparation:
             transformer_dropout=self.model_preparation_config.transformer_dropout,
             classifier_hidden_dim_1=self.model_preparation_config.classifier_hidden_dim_1,
             classifier_hidden_dim_2=self.model_preparation_config.classifier_hidden_dim_2,
-            number_of_classes=self.model_preparation_config.number_of_classes
+            number_of_classes=self.model_preparation_config.number_of_classes,
+            classifier_output_dim = self.model_preparation_config.classifier_output_dim
         )
 
         # Step A: Load pretrained EfficientNet-B4 weights

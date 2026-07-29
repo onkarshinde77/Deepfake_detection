@@ -62,7 +62,7 @@ class DeepfakeDataset(Dataset):
                 if not self.has_valid_frames(video_directory):
                     skipped += 1
                     continue
-                logging.info(f"load video for create dataset in video_directory_list : {self.dataset_directory/class_directory/video_directory} :  lable : {label}")
+                logging.info(f"load video for create dataset in video_directory_list : {video_directory} : lable : {label}") # remove this after
                 video_directory_list.append((video_directory, label))
         if skipped > 0:
             logging.info(f"[DeepfakeDataset] WARNING: Skipped {skipped} empty video directories.")
@@ -141,6 +141,6 @@ class DeepfakeDataset(Dataset):
         frame_list = self.read_video_frames(video_directory)
         frame_list = self.pad_or_sample_frames(frame_list)
         video_tensor = torch.stack(frame_list, dim=0)
-        label_tensor = torch.tensor(label, dtype=torch.long)
+        label_tensor = torch.tensor(label, dtype=torch.float32)
         return video_tensor, label_tensor
 
