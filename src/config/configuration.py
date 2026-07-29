@@ -181,8 +181,7 @@ class ConfigurationManager:
     def get_model_training_config(self) -> ModelTrainingConfig:
 
         config = self.configuration["model_training"]
-        artifact_directory = Path(config["artifact_directory"])
-
+        artifact_directory = Path(self.artifact_dir_name) / config["artifact_directory"]
         model_directory = (artifact_directory / config["model_directory"] )
         checkpoint_directory = (artifact_directory / config["checkpoint_directory"])
         checkpoint_file_path = (checkpoint_directory / config["checkpoint_file_name"])
@@ -216,7 +215,7 @@ class ConfigurationManager:
     def get_model_evaluation_config(self) -> ModelEvaluationConfig:
 
         config = self.configuration["model_evaluation"]
-        artifact_directory = Path(config["artifact_directory"])
+        artifact_directory = Path(self.artifact_dir_name) / config["artifact_directory"]
         evaluation_metrics_file_path = (artifact_directory / config["evaluation_metrics_file"])
         classification_report_file_path = (artifact_directory / config["classification_report_file"])
         confusion_matrix_image_path = (artifact_directory / config["confusion_matrix_image"])
@@ -238,7 +237,7 @@ class ConfigurationManager:
     def get_prediction_config(self) -> PredictionConfig:
 
         config = self.configuration["prediction"]
-        artifact_directory = Path(config["artifact_directory"])
+        artifact_directory = Path(self.artifact_dir_name) / config["artifact_directory"]
         extracted_frames_directory = (artifact_directory / config["extracted_frames_directory"])
         detected_faces_directory = ( artifact_directory / config["detected_faces_directory"])
         prediction_result_file_path = (artifact_directory / config["prediction_result_file"])

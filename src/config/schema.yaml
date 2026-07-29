@@ -96,8 +96,8 @@ model_preparation:
   efficient_backbone_lr: 0.000005 # The specific, very small Learning Rate applied ONLY to the unfrozen EfficientNetB4 layers (prevents destroying the pre-trained weights).
 
 model_training:
-  artifact_directory: artifacts/model_training
-  batch_size: 8
+  artifact_directory: model_training
+  batch_size: 4
   transformer_learning_rate: 0.0001
   weight_decay: 0.00001
   number_of_epochs: 30
@@ -108,10 +108,10 @@ model_training:
   scheduler: cosine_annealing_lr # if accurcy not improve then change it by ReduceLROnPlateau (track the validation)
   scheduler_t_max: 30
   scheduler_eta_min: 0.000001
-  gradient_clipping_value: 1.0
+  random_seed: 42
   early_stopping_patience: 30
   use_mixed_precision: true
-  random_seed: 42
+  gradient_clipping_value: 1.0
   save_best_model_only: true
   model_directory: trained_model
   best_model_name: best_model.pth
@@ -121,7 +121,7 @@ model_training:
   checkpoint_file_name: latest_checkpoint.pth
 
 model_evaluation:
-  artifact_directory: artifacts/model_evaluation
+  artifact_directory: model_evaluation
   metrics_file_name: metrics.json
   classification_report_file: classification_report.txt
   evaluation_metrics_file: evaluation_metrics.json
@@ -130,7 +130,7 @@ model_evaluation:
   prediction_result_file: prediction_result.csv
 
 prediction:
-  artifact_directory: artifacts/prediction
+  artifact_directory: prediction
   extracted_frames_directory: extracted_frames
   detected_faces_directory: detected_faces
   prediction_result_file_name: prediction_result.json

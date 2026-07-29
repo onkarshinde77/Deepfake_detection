@@ -94,6 +94,7 @@ class DeepfakeModel(nn.Module):
                 unfrozen += 1
 
         return frozen, unfrozen
+
     # done debuge
     def apply_finetuning_strategy(self, finetune_last_percent: float = 25.0):
         # Step 1: freeze the entire backbone.

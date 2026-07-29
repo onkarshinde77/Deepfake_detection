@@ -100,7 +100,7 @@ class TrainingPipeline:
             )
             model_training_artifact = model_training.initiate_model_training()
             logging.info("========== Model Training Execution Done ==========")
-            
+
             # Model Evaluation
             logging.info("========== Model Evaluation Initialization Done ==========")
             model_evaluation_config = config.get_model_evaluation_config()

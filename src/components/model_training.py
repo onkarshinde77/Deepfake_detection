@@ -4,16 +4,16 @@ import sys
 import numpy as np
 import torch
 import torch.nn as nn
-from torch.cuda.amp import GradScaler
+from typing import Tuple
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
-from torch.cuda.amp import autocast
 from tqdm import tqdm
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import ModelTrainingConfig
 from src.entity.artifact_entity import ModelTrainingArtifact
+from src.model.deepfake_model import DeepfakeModel
 
 
 class ModelTraining:
@@ -22,7 +22,7 @@ class ModelTraining:
         self.model_training_config = model_training_config
         self.train_dataloader = train_dataloader
         self.validation_dataloader = validation_dataloader
-        self.model = model
+        self.model:DeepfakeModel = model
         self.device = self.get_device() # cpu/gpu
         self.model.to(self.device)
         self.set_random_seed()
@@ -30,10 +30,13 @@ class ModelTraining:
         self.optimizer = self.create_optimizer()
         self.scheduler = self.create_scheduler()
 
-        self.scaler = GradScaler(
-            enabled=self.model_training_config.use_mixed_precision
-        )
-
+        # it is used to scale the loss for mixed precision training. It helps prevent underflow in gradients when using lower precision.
+        # if loss is very small, it can become zero in float16 representation, leading to no gradient updates. GradScaler scales the loss up before backpropagation and then scales the gradients down after the backward pass.
+        # without GradScaler,
+        #    loss = 0.0000001 -> Backward() -> FP16 cannot represent it accurately -> Gradient becomes 0 -> No learning occurs.
+        # with GradScaler,
+        #    loss = 0.0000001 -> Scale ×1024 -> Backward() ->  Gradient = 0.0002048 -> Gradient stays valid
+        self.scaler = torch.amp.GradScaler(enabled=self.model_training_config.use_mixed_precision)
         self.training_history = {
             "train_loss": [],
             "train_accuracy": [],
@@ -63,7 +66,7 @@ class ModelTraining:
     def create_loss_function(self):
         return nn.BCEWithLogitsLoss()
 
-    # seerate optimizer for (EfficientNetB4) or (Transformer + Temporal Attention + Classifier)
+    # Create optimizer for (EfficientNetB4) or (Transformer + Temporal Attention + Classifier)
     def create_optimizer(self):
         if hasattr(self.model, "efficient_backbone_lr"):  # its check atribute like try-except methods
             param_groups = self.model.get_parameter_groups(
@@ -71,10 +74,9 @@ class ModelTraining:
                 main_lr=self.model_training_config.transformer_learning_rate,
                 weight_decay=self.model_training_config.weight_decay
             )
-            logging.info(
-                f"Optimizer: AdamW with DIFFERENTIAL learning rates | "
-                f"backbone tail LR = {self.model.backbone_lr} | "
-                f"scratch components LR = {self.model_training_config.transformer_learning_rate}"
+            logging.info(f"Optimizer: AdamW with DIFFERENTIAL learning rates | 
+                         "f"backbone tail LR = {self.model.backbone_lr} | 
+                         "f"scratch components LR = {self.model_training_config.transformer_learning_rate}"
             )
         else:
             # Fallback: single group (all trainable params, same LR).
@@ -107,31 +109,8 @@ class ModelTraining:
         self.model_training_config.checkpoint_directory.mkdir(parents=True, exist_ok=True)
 
     # CHECKPOINT: Save full training state after every epoch.
-    # What is saved:
-    #   epoch          – the epoch number just completed (0-indexed)
-    #   model          – model weights (state_dict)
-    #   optimizer      – optimizer state (momentum buffers, adaptive LR, etc.)
-    #   scheduler      – scheduler state (last_epoch, base_lrs, …)
-    #   scaler         – AMP GradScaler state (loss scale, growth interval, …)
-    #   best_val_loss  – best validation loss seen so far (for early stopping)
-    #   best_val_acc   – best validation accuracy seen so far
-    #   patience_ctr   – current early-stopping patience counter
-    #   history        – full training history up to this point
-    
-    # Why all of these?
-    #   If we only save model weights we cannot resume training correctly.
-    #   The optimizer state contains the running averages (Adam's m/v),
-    #   so without it the first resumed epoch would behave like epoch-0.
-    #   The scheduler must know how many steps it has already done to
-    #   continue the cosine annealing curve from the right position.
-    #   The scaler must keep its dynamic loss-scale to avoid NaN gradients.
-    def save_checkpoint(
-        self,
-        epoch: int,
-        best_validation_loss: float,
-        best_validation_accuracy: float,
-        patience_counter: int
-    ):
+    # What is saved:  epoch, model, optimizer, scheduler, scaler, best_val_loss, best_val_acc, patience_ctr, history   
+    def save_checkpoint(self,epoch: int,best_validation_loss: float,best_validation_accuracy: float,patience_counter: int):
         checkpoint = {
             "epoch": epoch,
             "model_state_dict": self.model.state_dict(),
@@ -143,40 +122,21 @@ class ModelTraining:
             "patience_counter": patience_counter,
             "training_history": self.training_history,
         }
-
-        # ── (A) Overwrite the single "latest" checkpoint used for resuming. ──
-        # This file is always up-to-date with the very last completed epoch.
-        # When you re-open the project next day, load_checkpoint() reads this
-        # file to know which epoch was last completed and restores full state.
         torch.save(checkpoint, self.model_training_config.checkpoint_file_path)
-
-        # ── (B) Save a separate per-epoch weights-only file. ─────────────────
-        # Naming convention: model_01.pth, model_02.pth, …, model_30.pth
-        # These are plain weight files (state_dict only), not full checkpoints.
-        # They let you load any epoch's weights later for analysis or rollback.
         epoch_model_name = f"model_{(epoch + 1):02d}.pth"
-        epoch_model_path = (
-            self.model_training_config.checkpoint_directory / epoch_model_name
-        )
+        epoch_model_path = (self.model_training_config.checkpoint_directory / epoch_model_name)
         torch.save(self.model.state_dict(), epoch_model_path)
-
         logging.info(
             f"Epoch {epoch + 1} | "
             f"Resume checkpoint → {self.model_training_config.checkpoint_file_path.name} | "
             f"Weights snapshot → {epoch_model_name}"
         )
 
-    # CHECKPOINT: Load a previous checkpoint and restore full training state.
-    # Returns the epoch to start from, best_val_loss, best_val_acc, and
-    # patience_counter so the training loop can continue seamlessly.
-    # If no checkpoint exists, returns the initial values (start from epoch 0).
-    def load_checkpoint(self):
+    def load_checkpoint(self)-> tuple[int, float, float, int]:
         checkpoint_path = self.model_training_config.checkpoint_file_path
 
         if not checkpoint_path.exists():
-            logging.info(
-                "No checkpoint found. Starting training from scratch (epoch 1)."
-            )
+            logging.info("No checkpoint found. Starting training from scratch (epoch 1).")
             return 0, float("inf"), 0.0, 0   # start_epoch, best_loss, best_acc, patience
 
         logging.info(f"Checkpoint found at: {checkpoint_path}")
@@ -188,6 +148,12 @@ class ModelTraining:
         self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
         self.scaler.load_state_dict(checkpoint["scaler_state_dict"])
 
+        logging.info(f"Checkpoint restored:\n |
+                      model state : {checkpoint['model_state_dict'].keys()},
+                      optimizer state : {checkpoint['optimizer_state_dict'].keys()},
+                      scheduler state : {checkpoint['scheduler_state_dict'].keys()},
+                      scaler state : {checkpoint['scaler_state_dict'].keys()}"
+        )
         # Restore training history so the JSON file stays continuous.
         self.training_history = checkpoint["training_history"]
 
@@ -201,31 +167,33 @@ class ModelTraining:
             f"Best val loss so far: {best_validation_loss:.4f} | "
             f"Patience counter: {patience_counter}"
         )
-
         return start_epoch, best_validation_loss, best_validation_acc, patience_counter
 
     # Train model for one epoch.
+    # this function train all x batches, where x = total_data/batch_size.
+    # ex: total_Image = 1400 , batch_size = 4 , x = 350
     def train_one_epoch(self):
-        self.model.train()
+        self.model.train() # chang the model into training mode, so that dropout and batchnorm layers behave correctly
         total_loss = 0.0
         total_correct_predictions = 0
         total_samples = 0
-        progress_bar = tqdm(self.train_dataloader,desc="Training",leave=False)
-        
+        progress_bar = tqdm(self.train_dataloader,desc="Training",leave=True,colour='green') # leave=False : Removes the progress bar after completion.
+
         for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
             video_batch = video_batch.to(self.device)
             label_batch = label_batch.to(self.device)
             self.optimizer.zero_grad()
 
-            with autocast(enabled=self.model_training_config.use_mixed_precision):
-
+            # used at forward pass
+            with torch.amp.autocast(enabled=self.model_training_config.use_mixed_precision):
                 prediction = self.model(video_batch)
-                loss = self.criterion(prediction, label_batch)
+                loss = self.criterion(prediction, label_batch)   # loss function
 
+            # used at backward pass (GrayScaler)
             self.scaler.scale(loss).backward()
-            self.scaler.unscale_(self.optimizer)
+            self.scaler.unscale_(self.optimizer) # if i dont do this then update weight x time which scaled using Grayscaler
 
-            torch.nn.utils.clip_grad_norm_(
+            torch.nn.utils.clip_grad_norm_(     # its make all value less than gradient_clipping_value, if any value is greater than gradient_clipping_value then it will be scaled down to gradient_clipping_value
                 self.model.parameters(),
                 self.model_training_config.gradient_clipping_value
             )
@@ -250,21 +218,19 @@ class ModelTraining:
 
     # Validate model for one epoch.
     def validate_one_epoch(self):
-        self.model.eval()
+        self.model.eval() # chang the model into evaluation mode, so that dropout and batchnorm layers behave correctly
         total_loss = 0.0
         total_correct_predictions = 0
         total_samples = 0
-        progress_bar = tqdm(self.validation_dataloader,desc="Validation",leave=False)
-
+        progress_bar = tqdm(self.validation_dataloader,desc="Validation",leave=True,colour='blue') 
         with torch.no_grad():
             for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
-
                 video_batch = video_batch.to(self.device)
                 label_batch = label_batch.to(self.device)
 
-                with autocast(enabled=self.model_training_config.use_mixed_precision):
+                with torch.amp.autocast(enabled=self.model_training_config.use_mixed_precision):
                     prediction = self.model(video_batch)
-                    loss = self.criterion(prediction, label_batch)
+                    loss = self.criterion(prediction, label_batch)   # loss function
 
                 total_loss += loss.item()
                 predicted_class = (torch.sigmoid(prediction.squeeze(1)) >= 0.5).long()
@@ -336,29 +302,22 @@ class ModelTraining:
 
                     train_loss, train_accuracy = self.train_one_epoch()
                     validation_loss, validation_accuracy = self.validate_one_epoch()
-                    self.scheduler.step()
+                    self.scheduler.step()   # Update learning rate according to the scheduler (CosineAnnealingLR).
 
                     self.training_history["train_loss"].append(train_loss)
                     self.training_history["train_accuracy"].append(train_accuracy)
                     self.training_history["validation_loss"].append(validation_loss)
                     self.training_history["validation_accuracy"].append(validation_accuracy)
 
-                    logging.info(
-                        f"Train Loss : {train_loss:.4f} | "
-                        f"Train Accuracy : {train_accuracy:.4f}"
-                    )
-                    logging.info(
-                        f"Validation Loss : {validation_loss:.4f} | "
-                        f"Validation Accuracy : {validation_accuracy:.4f}"
-                    )
+                    logging.info(f"Train Loss : {train_loss:.4f} | "f"Train Accuracy : {train_accuracy:.4f}")
+                    logging.info(f"Validation Loss : {validation_loss:.4f} | "f"Validation Accuracy : {validation_accuracy:.4f}")
 
                     # 3. Update best model weights if improved 
                     if validation_loss < best_validation_loss:
-
                         best_validation_loss = validation_loss
                         best_validation_accuracy = validation_accuracy
                         self.save_model(self.model_training_config.best_model_file_path)
-                        logging.info("Best model updated.")
+                        logging.info("Best model updated.") 
 
                     completed_epochs = epoch + 1
 
@@ -408,3 +367,10 @@ class ModelTraining:
 
         except Exception as error:
             raise CustomException(error, sys)
+
+
+'''
+autocast: Automatically uses mixed precision (FP16/FP32) during the forward pass to improve speed and reduce memory.
+GradScaler: Scales the loss before backpropagation to prevent FP16 gradients from underflowing (becoming zero), ensuring stable training.
+
+'''

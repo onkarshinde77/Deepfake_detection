@@ -7,6 +7,8 @@ logs/
 logs_02/
 artifacts_02/
 artifacts_03/
+model_training_past/
+.vscode/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
