@@ -75,7 +75,7 @@ class ModelEvaluation:
                 true_labels.extend(label_batch.cpu().view(-1).tolist())
                 predicted_labels.extend(predicted_class.cpu().tolist())
                 prediction_probabilities.extend(deepfake_probability.cpu().tolist())
-S
+
                 for sample_index in range(label_batch.size(0)):
                     prediction_results.append({
                         "video_index": len(prediction_results),
@@ -91,7 +91,7 @@ S
             prediction_results
         )
     
-        # Calculate evaluation metrics.
+    # Calculate evaluation metrics.
     
     def calculate_evaluation_metrics(self,true_labels,predicted_labels,prediction_probabilities):
         evaluation_metrics = {

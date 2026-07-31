@@ -149,13 +149,14 @@ class ModelTraining:
         self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
         self.scaler.load_state_dict(checkpoint["scaler_state_dict"])
-
-        logging.info(f"Checkpoint restored:\n" |
-                      f"Model state : {checkpoint['model_state_dict'].keys()},\n"
-                      f"Optimizer state : {checkpoint['optimizer_state_dict'].keys()},\n"
-                      f"Scheduler state : {checkpoint['scheduler_state_dict'].keys()},\n"
-                      f"Scaler state : {checkpoint['scaler_state_dict'].keys()}"
+        logging.info(
+            f"Checkpoint restored:\n"
+            f"Model State Keys     : {list(checkpoint['model_state_dict'].keys())}\n"
+            f"Optimizer State Keys : {list(checkpoint['optimizer_state_dict'].keys())}\n"
+            f"Scheduler State Keys : {list(checkpoint['scheduler_state_dict'].keys())}\n"
+            f"Scaler State Keys    : {list(checkpoint['scaler_state_dict'].keys())}"
         )
+
         # Restore training history so the JSON file stays continuous.
         self.training_history = checkpoint["training_history"]
 
@@ -293,10 +294,7 @@ class ModelTraining:
             total_epochs = self.model_training_config.number_of_epochs
 
             if start_epoch >= total_epochs:
-                logging.info(
-                    f"Training already completed ({start_epoch}/{total_epochs} epochs). "
-                    "Nothing to do. Delete the checkpoint to retrain from scratch."
-                )
+                logging.info(f"Training already completed ({start_epoch}/{total_epochs} epochs).Nothing to do. Delete the checkpoint to retrain from scratch.")
             else:
                 # 2. Training loop 
                 for epoch in range(start_epoch, total_epochs):

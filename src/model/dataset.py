@@ -62,7 +62,7 @@ class DeepfakeDataset(Dataset):
                 if not self.has_valid_frames(video_directory):
                     skipped += 1
                     continue
-                logging.info(f"load video for create dataset in video_directory_list : {video_directory} : lable : {label}") # remove this after
+                # logging.info(f"load video for create dataset in video_directory_list : {video_directory} : lable : {label}") # remove this after
                 video_directory_list.append((video_directory, label))
         if skipped > 0:
             logging.info(f"[DeepfakeDataset] WARNING: Skipped {skipped} empty video directories.")
