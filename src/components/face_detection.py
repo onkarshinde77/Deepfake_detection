@@ -127,6 +127,10 @@ class FaceDetection:
 
             face_image = self.crop_and_resize_face(bgr_image, bounding_box)
             cv2.imwrite(str(output_directory / frame_path.name), face_image)
+
+            del face_image
+            del bgr_image
+
             faces_saved += 1
 
         if faces_saved == 0 and missed_frames:
@@ -142,6 +146,7 @@ class FaceDetection:
                 resized = self.resize_frame(bgr_image)
                 cv2.imwrite(str(output_directory / frame_path.name), resized)
 
+        del missed_frames
         return faces_saved, faces_missed
 
     def detect_faces_from_directory(self,source_directory: Path,destination_directory: Path):
@@ -205,3 +210,7 @@ class FaceDetection:
 
         except Exception as error:
             raise CustomException(error, sys)
+
+
+
+

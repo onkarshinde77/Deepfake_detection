@@ -119,6 +119,7 @@ class DeepfakeDataset(Dataset):
             # if self.training and not getattr(self, '_sample_saved', False):
             #     self.save_augmentation_sample(frame, transformed_frame)
                 
+            del frame
             frame_list.append(transformed_frame)
         return frame_list
 

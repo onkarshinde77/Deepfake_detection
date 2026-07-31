@@ -149,6 +149,7 @@ class ModelTraining:
         self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         self.scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
         self.scaler.load_state_dict(checkpoint["scaler_state_dict"])
+
         logging.info(
             f"Checkpoint restored:\n"
             f"Model State Keys     : {list(checkpoint['model_state_dict'].keys())}\n"
@@ -156,10 +157,8 @@ class ModelTraining:
             f"Scheduler State Keys : {list(checkpoint['scheduler_state_dict'].keys())}\n"
             f"Scaler State Keys    : {list(checkpoint['scaler_state_dict'].keys())}"
         )
-
         # Restore training history so the JSON file stays continuous.
         self.training_history = checkpoint["training_history"]
-
         start_epoch           = checkpoint["epoch"] + 1   # resume from NEXT epoch
         best_validation_loss  = checkpoint["best_validation_loss"]
         best_validation_acc   = checkpoint["best_validation_accuracy"]
@@ -170,6 +169,8 @@ class ModelTraining:
             f"Best val loss so far: {best_validation_loss:.4f} | "
             f"Patience counter: {patience_counter}"
         )
+
+        del checkpoint
         return start_epoch, best_validation_loss, best_validation_acc, patience_counter
 
     # Train model for one epoch.
@@ -191,7 +192,6 @@ class ModelTraining:
             with autocast(enabled=self.model_training_config.use_mixed_precision):
                 prediction = self.model(video_batch).view(-1, 1)
                 loss = self.criterion(prediction, label_batch)   # loss function
-
             # used at backward pass (GrayScaler)
             self.scaler.scale(loss).backward()
             self.scaler.unscale_(self.optimizer) # if i dont do this then update weight x time which scaled using Grayscaler
@@ -200,16 +200,16 @@ class ModelTraining:
                 self.model.parameters(),
                 self.model_training_config.gradient_clipping_value
             )
-
             self.scaler.step(self.optimizer)
             self.scaler.update()
+
             total_loss += loss.item()
             predicted_class = (torch.sigmoid(prediction) >= 0.5).float()
 
             total_correct_predictions += (
                 predicted_class == label_batch
             ).sum().item()
-
+            
             total_samples += label_batch.size(0)
             progress_bar.set_postfix(loss=f"{loss.item():.4f}")
             logging.info(f"Training batch completed: {batch_idx}/{len(self.train_dataloader)} | loss={loss.item():.4f}")

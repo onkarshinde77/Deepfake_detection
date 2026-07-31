@@ -132,6 +132,11 @@ class DatasetCreation:
             f"Test : {len(test_videos)}"
         )
 
+        del train_videos
+        del validation_videos
+        del test_videos
+        del video_directory_list
+
     # Execute complete Dataset Creation pipeline.
     def initiate_dataset_creation(self) -> DatasetCreationArtifact:
         try:

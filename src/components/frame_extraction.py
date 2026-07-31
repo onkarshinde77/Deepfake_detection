@@ -10,7 +10,6 @@ from src.entity.artifact_entity import (
     FrameExtractionArtifact
 )
 
-
 class FrameExtraction:
     def __init__(self,
         frame_extraction_config: FrameExtractionConfig,
@@ -92,6 +91,7 @@ class FrameExtraction:
             frame_path = output_directory / frame_name
             cv2.imwrite(str(frame_path),frame)
             extracted_frame_count += 1
+            del frame
 
         video_capture.release()
         return extracted_frame_count
@@ -157,3 +157,6 @@ class FrameExtraction:
 
         except Exception as error:
             raise CustomException(error, sys)
+
+
+            
