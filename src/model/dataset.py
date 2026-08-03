@@ -2,6 +2,7 @@ import random
 from pathlib import Path
 from typing import List
 import cv2
+import time
 import torch
 from PIL import Image
 import torchvision.transforms as T
@@ -105,6 +106,7 @@ class DeepfakeDataset(Dataset):
             print(f"Failed to save augmentation sample: {e}")
 
     def read_video_frames(self, video_directory: Path):
+        read_start = time.perf_counter() # temporaty code remove it after
         frame_list = []
         frame_path_list = sorted(video_directory.iterdir())
         for frame_path in frame_path_list:
@@ -121,6 +123,11 @@ class DeepfakeDataset(Dataset):
                 
             del frame
             frame_list.append(transformed_frame)
+        logging.info(
+            f"Read {len(frame_list)} frames from "
+            f"{video_directory.name} in "
+            f"{time.perf_counter()-read_start:.3f} sec"
+        ) # temporaty code remove it after
         return frame_list
 
     def pad_or_sample_frames(self, frame_list)->List:
@@ -138,10 +145,15 @@ class DeepfakeDataset(Dataset):
         return len(self.video_directory_list)
 
     def __getitem__(self, index):
+        sample_start = time.perf_counter() # temporaty code remove it after
         video_directory, label = self.video_directory_list[index]
         frame_list = self.read_video_frames(video_directory)
         frame_list = self.pad_or_sample_frames(frame_list)
         video_tensor = torch.stack(frame_list, dim=0)
         label_tensor = torch.tensor(label, dtype=torch.float32)
+        logging.info(
+            f"Dataset item {index} loaded in "
+            f"{time.perf_counter()-sample_start:.3f} sec"
+        ) # temporaty code remove it after
         return video_tensor, label_tensor
 

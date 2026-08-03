@@ -21,14 +21,10 @@ class FaceDetection:
         self.face_detection_config = face_detection_config
         self.frame_extraction_artifact = frame_extraction_artifact
         self.face_detection_config.downloaded_models_directory.mkdir(parents=True, exist_ok=True)
-        self.app = FaceAnalysis(
-            name="buffalo_l",
-            root=str(self.face_detection_config.downloaded_models_directory)
-        )
+        self.app = None
         ctx_id = 0 if torch.cuda.is_available() else -1
         device_name = torch.cuda.get_device_name(0) if ctx_id == 0 else "CPU"
         logging.info(f"InsightFace detector running on: {device_name} (ctx_id={ctx_id})")
-        self.app.prepare(ctx_id=ctx_id, det_size=(640, 640))
 
     def create_artifact_directories(self):
         self.face_detection_config.artifact_directory.mkdir(parents=True, exist_ok=True)
@@ -182,7 +178,13 @@ class FaceDetection:
                     deepfake_face_directory=self.face_detection_config.deepfake_face_directory,
                     original_face_directory=self.face_detection_config.original_face_directory
                 )
-
+            # load face crop model 
+            self.app = FaceAnalysis(
+                name="buffalo_l",
+                root=str(self.face_detection_config.downloaded_models_directory)
+            )
+            ctx_id = 0 if torch.cuda.is_available() else -1
+            self.app.prepare(ctx_id=ctx_id, det_size=(640, 640))
             self.create_artifact_directories()
 
             logging.info("Processing DEEPFAKE videos ...")
