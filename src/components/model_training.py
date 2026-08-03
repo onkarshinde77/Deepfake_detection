@@ -187,14 +187,9 @@ class ModelTraining:
         data_wait_start = time.perf_counter() # temporaty code remove it after
         for batch_idx, (video_batch, label_batch) in enumerate(progress_bar, 1):
             batch_start = time.perf_counter()  
-            data_wait_time = time.perf_counter() - data_wait_start  # temporaty code remove it after
-            logging.info(f"[Batch {batch_idx}] DataLoader wait : {data_wait_time:.3f} sec")# temporaty code remove it after
             
-            copy_start = time.perf_counter() # temporaty code remove it after
             video_batch = video_batch.to(self.device)
             label_batch = label_batch.to(self.device).float().view(-1, 1)
-            copy_time = time.perf_counter() - copy_start # temporaty code remove it after
-            logging.info(f"[Batch {batch_idx}] CPU→GPU : {copy_time:.3f} sec") # temporaty code remove it after
             self.optimizer.zero_grad()
 
             forward_start = time.perf_counter()
@@ -203,28 +198,16 @@ class ModelTraining:
                 prediction = self.model(video_batch).view(-1, 1)
                 loss = self.criterion(prediction, label_batch)   # loss function
             
-            torch.cuda.synchronize() # temporaty code remove it after
-            forward_time = time.perf_counter() - forward_start  # temporaty code remove it after
-            logging.info(f"[Batch {batch_idx}] Forward : {forward_time:.3f} sec") # temporaty code remove it after
             # used at backward pass (GrayScaler)
-            backward_start = time.perf_counter()  # temporaty code remove it after
             self.scaler.scale(loss).backward()
-            torch.cuda.synchronize() # temporaty code remove it after
-            backward_time = time.perf_counter() - backward_start # temporaty code remove it after
-            logging.info(f"[Batch {batch_idx}] Backward : {backward_time:.3f} sec") # temporaty code remove it after
             self.scaler.unscale_(self.optimizer) # if i dont do this then update weight x time which scaled using Grayscaler
 
             torch.nn.utils.clip_grad_norm_(     # its make all value less than gradient_clipping_value, if any value is greater than gradient_clipping_value then it will be scaled down to gradient_clipping_value
                 self.model.parameters(),
                 self.model_training_config.gradient_clipping_value
-            )
-
-            optimizer_start = time.perf_counter() # temporaty code remove it after
+            ) 
             self.scaler.step(self.optimizer)
             self.scaler.update()
-            torch.cuda.synchronize() # temporaty code remove it after
-            optimizer_time = time.perf_counter() - optimizer_start  # temporaty code remove it after
-            logging.info(f"[Batch {batch_idx}] Optimizer : {optimizer_time:.3f} sec")   # temporaty code remove it after
 
             total_loss += loss.item()
             predicted_class = (torch.sigmoid(prediction) >= 0.5).float()
@@ -238,13 +221,9 @@ class ModelTraining:
                 f"GPU Allocated : {torch.cuda.memory_allocated()/1024**2:.1f} MB | "
                 f"Reserved : {torch.cuda.memory_reserved()/1024**2:.1f} MB"
             )
-            progress_bar.set_postfix(loss=f"{loss.item():.4f}")
-            logging.info(f"Training batch completed: {batch_idx}/{len(self.train_dataloader)} | loss={loss.item():.4f}")
-
             torch.cuda.synchronize()  # temporaty code remove it after
-            batch_time = time.perf_counter() - batch_start  # temporaty code remove it after
+            batch_time = time.perf_counter() - data_wait_start  # temporaty code remove it after
             logging.info(f"[Batch {batch_idx}] TOTAL : {batch_time:.3f} sec")  # temporaty code remove it after
-            data_wait_start = time.perf_counter() # temporaty code remove it after
         
         average_loss = (total_loss / len(self.train_dataloader))
         average_accuracy = (total_correct_predictions / total_samples)
@@ -332,11 +311,8 @@ class ModelTraining:
                 for epoch in range(start_epoch, total_epochs):
                     logging.info(f"Epoch {epoch + 1}/{total_epochs}")
 
-                    epoch_start = time.perf_counter()
                     train_loss, train_accuracy = self.train_one_epoch()
                     validation_loss, validation_accuracy = self.validate_one_epoch()
-                    epoch_time = time.perf_counter() - epoch_start # temporaty code remove it after
-                    logging.info(f"Epoch {epoch+1} completed in {epoch_time:.2f} sec")  # temporaty code remove it after
 
                     self.scheduler.step()   # Update learning rate according to the scheduler (CosineAnnealingLR).
 

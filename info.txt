@@ -1,4 +1,0 @@
-Train Loss : 0.5369 | Train Accuracy : 0.7329
-[2026-07-30 06:11:26,221] 315 root - INFO - Validation Loss : 1.6553 | Validation Accuracy : 0.5000
-[2026-07-30 06:11:26,813] 322 root - INFO - Best model updated.
-
