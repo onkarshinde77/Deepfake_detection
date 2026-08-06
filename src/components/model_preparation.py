@@ -16,7 +16,7 @@ class ModelPreparation:
     # Initialize Model Preparation.
     def __init__(self,
         model_preparation_config: ModelPreparationConfig,
-        dataset_creation_artifact: DatasetCreationArtifact
+        dataset_creation_artifact: DatasetCreationArtifact = None
     ):
         self.model_preparation_config = model_preparation_config
         self.dataset_creation_artifact = dataset_creation_artifact

@@ -242,9 +242,31 @@ class ConfigurationManager:
         detected_faces_directory = ( artifact_directory / config["detected_faces_directory"])
         prediction_result_file_path = (artifact_directory / config["prediction_result_file"])
 
+        # Resolve best_model_file_path from model_training config.
+        model_training_config = self.configuration["model_training"]
+        model_training_artifact_dir = Path(self.artifact_dir_name) / model_training_config["artifact_directory"]
+        best_model_file_path = (
+            model_training_artifact_dir /
+            model_training_config["model_directory"] /
+            model_training_config["best_model_name"]
+        )
+
+        # Resolve sequence_length and image_size from model_preparation config.
+        model_prep_config = self.configuration["model_preparation"]
+        sequence_length = model_prep_config["sequence_length"]
+        image_size = model_prep_config["image_size"]
+
+        # Resolve face_output_size from face_detection config.
+        face_detection_config = self.configuration["face_detection"]
+        face_output_size = face_detection_config["face_output_size"]
+
         return PredictionConfig(
             artifact_directory=artifact_directory,
             extracted_frames_directory=extracted_frames_directory,
             detected_faces_directory=detected_faces_directory,
-            prediction_result_file_path=prediction_result_file_path
+            prediction_result_file_path=prediction_result_file_path,
+            best_model_file_path=best_model_file_path,
+            sequence_length=sequence_length,
+            image_size=image_size,
+            face_output_size=face_output_size
         )

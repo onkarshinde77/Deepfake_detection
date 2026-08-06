@@ -1,44 +1,53 @@
 import json
 import sys
 from pathlib import Path
-
 import cv2
 import torch
-from facenet_pytorch import MTCNN
+import torchvision.transforms as transforms
+from insightface.app import FaceAnalysis
 from PIL import Image
 
 from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import PredictionConfig
-from src.entity.artifact_entity import (
-    ModelTrainingArtifact,
-    PredictionArtifact
-)
-from src.model.dataset import DeepfakeDataset
-
+from src.entity.artifact_entity import PredictionArtifact
 
 class Prediction:
-
-    # Initialize Prediction.
-    def __init__(self,
-        prediction_config: PredictionConfig,
-        model_training_artifact: ModelTrainingArtifact,
-        model
-    ):
+    def __init__(self,prediction_config: PredictionConfig,model):
         self.prediction_config = prediction_config
-        self.model_training_artifact = model_training_artifact
         self.model = model
-
         self.device = torch.device(
             "cuda" if torch.cuda.is_available() else "cpu"
         )
 
-        self.face_detector = MTCNN(
-            keep_all=True,
-            device=self.device
+        # Use InsightFace (buffalo_l) — matches the training face detection pipeline exactly.
+        # During training, faces were cropped and resized to face_output_size using InsightFace.
+        self.face_app = FaceAnalysis(
+            name="buffalo_l",
+            root=str(self.prediction_config.artifact_directory / "insightface_models")
         )
+        ctx_id = 0 if torch.cuda.is_available() else -1
+        self.face_app.prepare(ctx_id=ctx_id, det_size=(640, 640))
+        logging.info(f"InsightFace detector initialised (ctx_id={ctx_id}).")
 
-        self.transform = DeepfakeDataset.create_transform()
+        # Build the same transform used at training/validation time (dataset.py create_transform).
+        # Training pipeline: ToPILImage → Resize(image_size) → ToTensor → Normalize
+        # At prediction time frames are already RGB PIL images, so ToPILImage() is not needed.
+        self.transform = transforms.Compose([
+            transforms.Resize((
+                self.prediction_config.image_size,
+                self.prediction_config.image_size
+            )),
+            transforms.ToTensor(),
+            transforms.Normalize(
+                mean=[0.485, 0.456, 0.406],
+                std=[0.229, 0.224, 0.225]
+            )
+        ])
+        logging.info(
+            f"Prediction transform: Resize({self.prediction_config.image_size}) "
+            f"→ ToTensor → Normalize(ImageNet stats)."
+        )
 
     # Create artifact directories.
     def create_artifact_directories(self):
@@ -58,21 +67,30 @@ class Prediction:
             exist_ok=True
         )
 
-    # Load trained model.
+    # Load trained model weights.
     def load_trained_model(self):
+
+        best_model_path = self.prediction_config.best_model_file_path
+
+        if not best_model_path.exists():
+            raise FileNotFoundError(
+                f"Best model file not found at: {best_model_path}. "
+                "Please train the model first."
+            )
 
         self.model.load_state_dict(
             torch.load(
-                self.model_training_artifact.best_model_file_path,
-                map_location=self.device
+                best_model_path,
+                map_location=self.device,
+                weights_only=True
             )
         )
 
         self.model.to(self.device)
         self.model.eval()
-        logging.info("Best trained model loaded successfully.")
-        
-        # Calculate uniformly sampled frame indices.
+        logging.info(f"Best trained model loaded from: {best_model_path}")
+
+    # Calculate uniformly sampled frame indices.
     def calculate_frame_indices(
         self,
         total_frames,
@@ -83,19 +101,16 @@ class Prediction:
             return list(range(total_frames))
 
         interval = total_frames / required_frames
-
         frame_indices = []
 
         for frame_number in range(required_frames):
-
-            frame_indices.append(
-                int(frame_number * interval)
+            frame_indices.append(int(frame_number * interval)
             )
 
         return frame_indices
 
     # Extract frames from input video.
-    def extract_frames(self,video_path: Path,required_frames: int):
+    def extract_frames(self, video_path: Path, required_frames: int):
 
         video_capture = cv2.VideoCapture(str(video_path))
 
@@ -130,168 +145,170 @@ class Prediction:
                 frame_name
             )
 
-            cv2.imwrite(str(frame_path),frame)
+            cv2.imwrite(str(frame_path), frame)
 
             extracted_frame_paths.append(frame_path)
 
         video_capture.release()
         logging.info(f"{len(extracted_frame_paths)} frames extracted.")
-        
+
         return extracted_frame_paths
-    
-        # Detect the largest face from an image.
-    def detect_face(self,image):
-        bounding_boxes, probabilities = self.face_detector.detect(image)
-        if bounding_boxes is None:
+
+    # Detect and crop the largest face from a BGR image using InsightFace.
+    # Matches training pipeline: insightface buffalo_l → select_largest_face → crop+resize to face_output_size.
+    def detect_and_crop_face(self, bgr_image):
+
+        detections = self.face_app.get(bgr_image)
+
+        if not detections:
             return None
 
+        # Filter by minimum confidence and select largest face (matches face_detection.py).
         valid_faces = []
-        for bounding_box, probability in zip(bounding_boxes,probabilities):
-
-            if probability < 0.95:
+        for face in detections:
+            if face.det_score < 0.60:   # minimum_face_confidence from schema.yaml
                 continue
+            x1, y1, x2, y2 = (
+                int(face.bbox[0]), int(face.bbox[1]),
+                int(face.bbox[2]), int(face.bbox[3])
+            )
+            face_area = (x2 - x1) * (y2 - y1)
+            if face_area > 0:
+                valid_faces.append((face_area, (x1, y1, x2, y2)))
 
-            x1, y1, x2, y2 = bounding_box
-            face_area = ((x2 - x1) *(y2 - y1))
-            valid_faces.append((face_area,bounding_box))
-
-        if len(valid_faces) == 0:
+        if not valid_faces:
             return None
 
-        valid_faces.sort(
-            key=lambda face: face[0],
-            reverse=True
+        # Select the largest face (matches select_largest_face: true in schema.yaml).
+        valid_faces.sort(key=lambda f: f[0], reverse=True)
+        x1, y1, x2, y2 = valid_faces[0][1]
+
+        # Clamp to image boundaries.
+        height, width = bgr_image.shape[:2]
+        x1 = max(x1, 0)
+        y1 = max(y1, 0)
+        x2 = min(x2, width)
+        y2 = min(y2, height)
+
+        cropped_face = bgr_image[y1:y2, x1:x2]
+
+        # Resize to face_output_size × face_output_size — matches crop_and_resize_face() in face_detection.py.
+        output_size = self.prediction_config.face_output_size
+        resized_face = cv2.resize(
+            cropped_face,
+            (output_size, output_size),
+            interpolation=cv2.INTER_LANCZOS4
         )
 
-        return valid_faces[0][1]
+        return resized_face
 
-    # Crop detected face.
-    def crop_face(
-        self,
-        image,
-        bounding_box
-    ):
-
-        x1, y1, x2, y2 = bounding_box
-
-        x1 = max(int(x1), 0)
-        y1 = max(int(y1), 0)
-        x2 = max(int(x2), 0)
-        y2 = max(int(y2), 0)
-
-        return image[y1:y2,x1:x2]
-
-    # Detect faces from extracted frames.
-    def detect_faces(self,frame_path_list):
-
+    # Detect faces from extracted frames and save them.
+    def detect_faces(self, frame_path_list):
         detected_face_paths = []
+
         for frame_path in frame_path_list:
-
-            image = cv2.imread(str(frame_path))
-            if image is None:
+            bgr_image = cv2.imread(str(frame_path))
+            if bgr_image is None:
                 continue
 
-            rgb_image = cv2.cvtColor(
-                image,
-                cv2.COLOR_BGR2RGB
-            )
-            pil_image = Image.fromarray(rgb_image)
-            bounding_box = self.detect_face(pil_image)
-            if bounding_box is None:
-                continue
+            face_bgr = self.detect_and_crop_face(bgr_image)
 
-            cropped_face = self.crop_face(
-                image=image,
-                bounding_box=bounding_box
-            )
+            if face_bgr is None:
+                logging.debug(f"No face detected in frame: {frame_path.name}. Skipping.")
+                continue
 
             face_path = (
                 self.prediction_config.detected_faces_directory /
                 frame_path.name
             )
 
-            cv2.imwrite(str(face_path),cropped_face)
+            cv2.imwrite(str(face_path), face_bgr)
             detected_face_paths.append(face_path)
 
         logging.info(f"{len(detected_face_paths)} faces detected.")
 
         return detected_face_paths
 
-        # Create model input tensor.
-    def create_input_tensor(self,face_path_list):
+    # Create model input tensor from detected face images.
+    # Matches dataset.py read_video_frames → pad_or_sample_frames → stack.
+    def create_input_tensor(self, face_path_list, sequence_length: int):
         transformed_faces = []
-        for face_path in sorted(face_path_list):
 
-            image = Image.open(face_path).convert("RGB")
-            image = self.transform(image)
-            transformed_faces.append(image)
+        for face_path in sorted(face_path_list):
+            # Load as BGR (cv2), convert to RGB, then to PIL — matches dataset.py read_video_frames.
+            bgr_image = cv2.imread(str(face_path))
+            if bgr_image is None:
+                continue
+            rgb_image = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2RGB)
+            pil_image = Image.fromarray(rgb_image)
+            transformed = self.transform(pil_image)
+            transformed_faces.append(transformed)
 
         if len(transformed_faces) == 0:
             raise ValueError("No face detected from input video.")
 
-        # sequence_length = 32
-        sequence_length = self.model.sequence_length
+        # Pad by repeating the last frame if fewer than sequence_length frames — matches pad_or_sample_frames().
         while len(transformed_faces) < sequence_length:
             transformed_faces.append(transformed_faces[-1].clone())
 
         transformed_faces = transformed_faces[:sequence_length]
-        input_tensor = torch.stack(transformed_faces)
-        input_tensor = input_tensor.unsqueeze(0)
+        input_tensor = torch.stack(transformed_faces)   # [sequence_length, C, H, W]
+        input_tensor = input_tensor.unsqueeze(0)        # [1, sequence_length, C, H, W]
 
         return input_tensor.to(self.device)
 
     # Predict video class.
-    def predict(self,input_tensor):
+    # The model was trained with BCEWithLogitsLoss (output dim = 1, label: 1=deepfake, 0=original).
+    def predict(self, input_tensor):
 
         with torch.no_grad():
-            prediction = self.model(input_tensor)
-            probability = torch.softmax(prediction,dim=1)
-            predicted_class = torch.argmax(probability,dim=1).item()
-            prediction_probability = probability[0,predicted_class].item()
+            logit = self.model(input_tensor)            # shape: [1, 1]
+            probability = torch.sigmoid(logit).item()  # probability of deepfake (class 1)
 
-        if predicted_class == 1:
+        if probability >= 0.5:
             predicted_label = "Deepfake"
+            prediction_probability = probability
         else:
             predicted_label = "Original"
+            prediction_probability = 1.0 - probability
 
         logging.info(f"Prediction : {predicted_label}")
-        logging.info(f"Probability : {prediction_probability:.4f}")
+        logging.info(f"Confidence : {prediction_probability:.4f}")
 
         return (
             predicted_label,
             prediction_probability
         )
 
-    # Save prediction result.
-    def save_prediction(self,predicted_label,prediction_probability):
+    # Save prediction result as JSON.
+    def save_prediction(self, predicted_label, prediction_probability):
 
         prediction_result = {
             "prediction": predicted_label,
-            "probability": round(prediction_probability,4)
+            "probability": round(prediction_probability, 4)
         }
+        pred_file_path = self.prediction_config.prediction_result_file_path
+        with open(pred_file_path,"w", encoding="utf-8") as json_file:
+            json.dump(prediction_result,json_file,indent=4)
 
-        with open(
-            self.prediction_config.prediction_result_file_path,
-            "w",encoding="utf-8") as json_file:
-
-            json.dump(
-                prediction_result,
-                json_file,
-                indent=4
-            )
-            
     # Execute complete prediction pipeline.
-    def initiate_prediction(self,video_path: Path,sequence_length: int) -> PredictionArtifact:
+    def initiate_prediction(self, video_path: Path) -> PredictionArtifact:
         try:
             logging.info("Prediction started.")
             self.create_artifact_directories()
             self.load_trained_model()
+
+            sequence_length = self.prediction_config.sequence_length
+
             frame_path_list = self.extract_frames(
                 video_path=video_path,
                 required_frames=sequence_length
             )
             face_path_list = self.detect_faces(frame_path_list)
-            input_tensor = self.create_input_tensor(face_path_list)
+            input_tensor = self.create_input_tensor(
+                face_path_list=face_path_list,
+                sequence_length=sequence_length
+            )
             (
                 predicted_label,
                 prediction_probability
@@ -309,7 +326,7 @@ class Prediction:
                 extracted_frames_directory=self.prediction_config.extracted_frames_directory,
                 detected_faces_directory=self.prediction_config.detected_faces_directory,
                 prediction_result_file_path=self.prediction_config.prediction_result_file_path,
-                best_model_file_path=self.model_training_artifact.best_model_file_path,
+                best_model_file_path=self.prediction_config.best_model_file_path,
                 input_video_path=video_path,
                 predicted_class=predicted_label,
                 prediction_probability=prediction_probability

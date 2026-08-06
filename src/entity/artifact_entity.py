@@ -108,5 +108,6 @@ class PredictionArtifact:
     detected_faces_directory: Path          # Directory containing detected faces.
     prediction_result_file_path: Path       # Prediction result file.
     best_model_file_path: Path              # Best trained model.
+    input_video_path: Path                  # Input video path.
     predicted_class: str                    # Predicted class.
     prediction_probability: float           # Prediction probability.

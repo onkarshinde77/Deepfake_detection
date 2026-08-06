@@ -141,3 +141,7 @@ class PredictionConfig:
     extracted_frames_directory: Path    # Directory containing extracted frames.
     detected_faces_directory: Path      # Directory containing detected faces.
     prediction_result_file_path: Path   # Prediction result file path.
+    best_model_file_path: Path          # Best trained model file path (from model_training config).
+    sequence_length: int                # Number of frames per video (from model_preparation config).
+    image_size: int                     # Input image size for the model (from model_preparation config).
+    face_output_size: int               # Face crop output size (from face_detection config).
