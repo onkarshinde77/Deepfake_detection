@@ -72,6 +72,8 @@ class ModelPreparation:
 
     # Create complete DeepFake Detection model, load backbone weights,
     # and apply the EfficientNet-B4 fine-tuning strategy.
+    # NOTE: Use this only during TRAINING — it loads ImageNet backbone weights
+    # and applies the freeze/unfreeze strategy.
     def create_model(self) -> DeepfakeModel:
         logging.info("Building DeepfakeModel architecture.")
 
@@ -136,6 +138,29 @@ class ModelPreparation:
             f"scratch components = {self.model_preparation_config.efficient_backbone_lr} "
             f"(main LR set in model_training config)"
         )
+        return model
+
+    # Build ONLY the model architecture for inference — NO weight loading, NO freeze strategy.
+    # At inference time, Prediction.load_trained_model() loads best_model.pth which contains
+    # the complete trained state dict (backbone + transformer + classifier). Loading ImageNet
+    # weights here would be immediately overwritten and is therefore pure wasted work.
+    def build_model_for_inference(self) -> DeepfakeModel:
+        logging.info("Building DeepfakeModel architecture for inference (no pretrained weights loaded).")
+        model = DeepfakeModel(
+            efficientnet_model_name=self.model_preparation_config.efficientnet_model_name,
+            feature_dimension=self.model_preparation_config.feature_dimension,
+            transformer_embedding_dimension=self.model_preparation_config.transformer_embedding_dimension,
+            transformer_max_seq_length=self.model_preparation_config.transformer_max_seq_length,
+            transformer_number_of_heads=self.model_preparation_config.transformer_number_of_heads,
+            transformer_number_of_layers=self.model_preparation_config.transformer_number_of_layers,
+            transformer_expansion_factor=self.model_preparation_config.transformer_expansion_factor,
+            transformer_dropout=self.model_preparation_config.transformer_dropout,
+            classifier_hidden_dim_1=self.model_preparation_config.classifier_hidden_dim_1,
+            classifier_hidden_dim_2=self.model_preparation_config.classifier_hidden_dim_2,
+            number_of_classes=self.model_preparation_config.number_of_classes,
+            classifier_output_dim=self.model_preparation_config.classifier_output_dim
+        )
+        logging.info("Model architecture ready. Trained weights will be loaded by Prediction component.")
         return model
 
     # Prepare datasets, dataloaders and model.

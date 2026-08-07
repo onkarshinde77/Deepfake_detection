@@ -18,14 +18,18 @@ class PredictionPipeline:
 
             config = ConfigurationManager()
             # Model Preparation
+            # At inference time we only need the model architecture.
+            # build_model_for_inference() creates the architecture with random (empty) weights.
+            # Prediction.load_trained_model() then fills all weights from best_model.pth.
+            # We do NOT call prepare_backbone_weights() or create_model() here because those
+            # load ImageNet pretrained weights that would be immediately overwritten — pure waste.
             logging.info("======== Model Preparation Initialization Done ========")
             model_preparation_config = config.get_model_preparation_config()
             model_preparation = ModelPreparation(
                 model_preparation_config=model_preparation_config,
                 dataset_creation_artifact=None   # not needed for inference
             )     
-            model_preparation.prepare_backbone_weights()
-            model = model_preparation.create_model()
+            model = model_preparation.build_model_for_inference()
             logging.info("======== Model Preparation Execution Done ========")
             # Prediction
             logging.info("======== Prediction Initialization Done ========")
