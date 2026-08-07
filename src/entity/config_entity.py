@@ -144,4 +144,5 @@ class PredictionConfig:
     best_model_file_path: Path          # Best trained model file path (from model_training config).
     sequence_length: int                # Number of frames per video (from model_preparation config).
     image_size: int                     # Input image size for the model (from model_preparation config).
+    face_model_artifact_dir: Path
     face_output_size: int               # Face crop output size (from face_detection config).

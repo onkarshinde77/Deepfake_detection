@@ -1,0 +1,22 @@
+[2026-08-07 07:53:26,981] 21 root - INFO - ======== Model Preparation Initialization Done ========
+[2026-08-07 07:53:26,984] 59 root - INFO - EfficientNet-B4 backbone weights already exist at: artifacts/models/efficientnetB4_weight.pth. Skipping download.
+[2026-08-07 07:53:26,984] 76 root - INFO - Building DeepfakeModel architecture.
+[2026-08-07 07:53:27,247] 96 root - INFO - Loading EfficientNet-B4 pretrained weights from: artifacts/models/efficientnetB4_weight.pth
+[2026-08-07 07:53:27,665] 98 root - INFO - EfficientNet-B4 pretrained weights loaded successfully.
+[2026-08-07 07:53:27,666] 106 root - INFO - Applying fine-tuning strategy: freeze early backbone layers, unfreeze last 25.0% of params.
+[2026-08-07 07:53:27,668] 114 root - INFO -   Backbone parameters  : 416 total | 312 frozen | 104 fine-tuned
+[2026-08-07 07:53:27,669] 126 root - INFO -   Scratch components : 20204290 parameters (Linear proj 1792→512, Transformer, Temporal Attention, Classifier)
+[2026-08-07 07:53:27,670] 134 root - INFO - Learning rates : backbone tail = 5e-06 | scratch components = 5e-06 (main LR set in model_training config)
+[2026-08-07 07:53:27,670] 29 root - INFO - ======== Model Preparation Execution Done ========
+[2026-08-07 07:53:27,671] 31 root - INFO - ======== Prediction Initialization Done ========
+[2026-08-07 07:53:31,032] 29 root - INFO - face_model_artifact_dir for prediction : artifacts
+[2026-08-07 07:53:31,032] 32 root - INFO - InsightFace detector initialised (ctx_id=0).
+[2026-08-07 07:53:31,033] 48 root - INFO - Prediction transform: Resize(380) → ToTensor → Normalize(ImageNet stats).
+[2026-08-07 07:53:31,033] 259 root - INFO - Prediction started.
+[2026-08-07 07:53:32,026] 78 root - INFO - Best trained model loaded from: artifacts/model_training/trained_model/best_model.pth
+[2026-08-07 07:53:32,941] 119 root - INFO - 32 frames extracted.
+[2026-08-07 07:53:51,308] 191 root - INFO - 32 faces detected.
+[2026-08-07 07:53:53,626] 237 root - INFO - Prediction : Original
+[2026-08-07 07:53:53,626] 238 root - INFO - Confidence : 0.9847
+[2026-08-07 07:53:53,628] 280 root - INFO - Prediction completed.
+[2026-08-07 07:53:53,629] 38 root - INFO - ======== Prediction Execution Done ========

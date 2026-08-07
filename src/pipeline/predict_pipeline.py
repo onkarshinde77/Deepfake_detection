@@ -10,7 +10,6 @@ from src.components.prediction import Prediction
 
 
 class PredictionPipeline:
-
     def __init__(self):
         pass
 
@@ -45,6 +44,14 @@ class PredictionPipeline:
 
 if __name__ == "__main__":
     pipeline = PredictionPipeline()
-    path = Path("../../data/deepfake/032_944.mp4")
-    prediction_artifact = pipeline.init_prediction_pipeline(video_path=path)
-    print(prediction_artifact)
+    while True:
+        try:
+            path = input("Enter the path to the video: ").strip()
+            path = Path(rf"./{path}")
+            if path.exists():
+                prediction_artifact = pipeline.init_prediction_pipeline(video_path=str(path))
+                print(prediction_artifact)
+            else:
+                print("Path does not exist")
+        except Exception as error:
+            raise CustomException(error, sys)

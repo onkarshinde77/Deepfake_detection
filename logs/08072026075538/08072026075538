@@ -1,0 +1,66 @@
+[2026-08-07 07:57:31,534] 21 root - INFO - ======== Model Preparation Initialization Done ========
+[2026-08-07 07:57:31,538] 59 root - INFO - EfficientNet-B4 backbone weights already exist at: artifacts/models/efficientnetB4_weight.pth. Skipping download.
+[2026-08-07 07:57:31,539] 76 root - INFO - Building DeepfakeModel architecture.
+[2026-08-07 07:57:31,720] 96 root - INFO - Loading EfficientNet-B4 pretrained weights from: artifacts/models/efficientnetB4_weight.pth
+[2026-08-07 07:57:31,980] 98 root - INFO - EfficientNet-B4 pretrained weights loaded successfully.
+[2026-08-07 07:57:31,981] 106 root - INFO - Applying fine-tuning strategy: freeze early backbone layers, unfreeze last 25.0% of params.
+[2026-08-07 07:57:31,983] 114 root - INFO -   Backbone parameters  : 416 total | 312 frozen | 104 fine-tuned
+[2026-08-07 07:57:31,985] 126 root - INFO -   Scratch components : 20204290 parameters (Linear proj 1792→512, Transformer, Temporal Attention, Classifier)
+[2026-08-07 07:57:31,985] 134 root - INFO - Learning rates : backbone tail = 5e-06 | scratch components = 5e-06 (main LR set in model_training config)
+[2026-08-07 07:57:31,986] 29 root - INFO - ======== Model Preparation Execution Done ========
+[2026-08-07 07:57:31,987] 31 root - INFO - ======== Prediction Initialization Done ========
+[2026-08-07 07:57:34,929] 29 root - INFO - face_model_artifact_dir for prediction : artifacts
+[2026-08-07 07:57:34,930] 32 root - INFO - InsightFace detector initialised (ctx_id=0).
+[2026-08-07 07:57:34,930] 48 root - INFO - Prediction transform: Resize(380) → ToTensor → Normalize(ImageNet stats).
+[2026-08-07 07:57:34,930] 259 root - INFO - Prediction started.
+[2026-08-07 07:57:35,645] 78 root - INFO - Best trained model loaded from: artifacts/model_training/trained_model/best_model.pth
+[2026-08-07 07:57:36,793] 119 root - INFO - 32 frames extracted.
+[2026-08-07 07:57:55,124] 191 root - INFO - 32 faces detected.
+[2026-08-07 07:57:57,073] 237 root - INFO - Prediction : Deepfake
+[2026-08-07 07:57:57,073] 238 root - INFO - Confidence : 0.9703
+[2026-08-07 07:57:57,075] 280 root - INFO - Prediction completed.
+[2026-08-07 07:57:57,075] 38 root - INFO - ======== Prediction Execution Done ========
+[2026-08-07 07:58:39,199] 21 root - INFO - ======== Model Preparation Initialization Done ========
+[2026-08-07 07:58:39,203] 59 root - INFO - EfficientNet-B4 backbone weights already exist at: artifacts/models/efficientnetB4_weight.pth. Skipping download.
+[2026-08-07 07:58:39,204] 76 root - INFO - Building DeepfakeModel architecture.
+[2026-08-07 07:58:39,338] 96 root - INFO - Loading EfficientNet-B4 pretrained weights from: artifacts/models/efficientnetB4_weight.pth
+[2026-08-07 07:58:39,584] 98 root - INFO - EfficientNet-B4 pretrained weights loaded successfully.
+[2026-08-07 07:58:39,589] 106 root - INFO - Applying fine-tuning strategy: freeze early backbone layers, unfreeze last 25.0% of params.
+[2026-08-07 07:58:39,592] 114 root - INFO -   Backbone parameters  : 416 total | 312 frozen | 104 fine-tuned
+[2026-08-07 07:58:39,593] 126 root - INFO -   Scratch components : 20204290 parameters (Linear proj 1792→512, Transformer, Temporal Attention, Classifier)
+[2026-08-07 07:58:39,594] 134 root - INFO - Learning rates : backbone tail = 5e-06 | scratch components = 5e-06 (main LR set in model_training config)
+[2026-08-07 07:58:39,595] 29 root - INFO - ======== Model Preparation Execution Done ========
+[2026-08-07 07:58:39,595] 31 root - INFO - ======== Prediction Initialization Done ========
+[2026-08-07 07:58:42,373] 29 root - INFO - face_model_artifact_dir for prediction : artifacts
+[2026-08-07 07:58:42,374] 32 root - INFO - InsightFace detector initialised (ctx_id=0).
+[2026-08-07 07:58:42,374] 48 root - INFO - Prediction transform: Resize(380) → ToTensor → Normalize(ImageNet stats).
+[2026-08-07 07:58:42,374] 259 root - INFO - Prediction started.
+[2026-08-07 07:58:43,506] 78 root - INFO - Best trained model loaded from: artifacts/model_training/trained_model/best_model.pth
+[2026-08-07 07:58:47,590] 119 root - INFO - 32 frames extracted.
+[2026-08-07 07:59:05,843] 191 root - INFO - 32 faces detected.
+[2026-08-07 07:59:07,759] 237 root - INFO - Prediction : Deepfake
+[2026-08-07 07:59:07,760] 238 root - INFO - Confidence : 0.9707
+[2026-08-07 07:59:07,762] 280 root - INFO - Prediction completed.
+[2026-08-07 07:59:07,763] 38 root - INFO - ======== Prediction Execution Done ========
+[2026-08-07 08:00:26,800] 21 root - INFO - ======== Model Preparation Initialization Done ========
+[2026-08-07 08:00:26,803] 59 root - INFO - EfficientNet-B4 backbone weights already exist at: artifacts/models/efficientnetB4_weight.pth. Skipping download.
+[2026-08-07 08:00:26,804] 76 root - INFO - Building DeepfakeModel architecture.
+[2026-08-07 08:00:26,991] 96 root - INFO - Loading EfficientNet-B4 pretrained weights from: artifacts/models/efficientnetB4_weight.pth
+[2026-08-07 08:00:27,223] 98 root - INFO - EfficientNet-B4 pretrained weights loaded successfully.
+[2026-08-07 08:00:27,224] 106 root - INFO - Applying fine-tuning strategy: freeze early backbone layers, unfreeze last 25.0% of params.
+[2026-08-07 08:00:27,227] 114 root - INFO -   Backbone parameters  : 416 total | 312 frozen | 104 fine-tuned
+[2026-08-07 08:00:27,228] 126 root - INFO -   Scratch components : 20204290 parameters (Linear proj 1792→512, Transformer, Temporal Attention, Classifier)
+[2026-08-07 08:00:27,229] 134 root - INFO - Learning rates : backbone tail = 5e-06 | scratch components = 5e-06 (main LR set in model_training config)
+[2026-08-07 08:00:27,229] 29 root - INFO - ======== Model Preparation Execution Done ========
+[2026-08-07 08:00:27,230] 31 root - INFO - ======== Prediction Initialization Done ========
+[2026-08-07 08:00:30,152] 29 root - INFO - face_model_artifact_dir for prediction : artifacts
+[2026-08-07 08:00:30,153] 32 root - INFO - InsightFace detector initialised (ctx_id=0).
+[2026-08-07 08:00:30,153] 48 root - INFO - Prediction transform: Resize(380) → ToTensor → Normalize(ImageNet stats).
+[2026-08-07 08:00:30,154] 259 root - INFO - Prediction started.
+[2026-08-07 08:00:31,148] 78 root - INFO - Best trained model loaded from: artifacts/model_training/trained_model/best_model.pth
+[2026-08-07 08:00:32,201] 119 root - INFO - 32 frames extracted.
+[2026-08-07 08:00:51,004] 191 root - INFO - 32 faces detected.
+[2026-08-07 08:00:52,736] 237 root - INFO - Prediction : Original
+[2026-08-07 08:00:52,737] 238 root - INFO - Confidence : 0.9878
+[2026-08-07 08:00:52,739] 280 root - INFO - Prediction completed.
+[2026-08-07 08:00:52,739] 38 root - INFO - ======== Prediction Execution Done ========

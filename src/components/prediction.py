@@ -24,8 +24,9 @@ class Prediction:
         # During training, faces were cropped and resized to face_output_size using InsightFace.
         self.face_app = FaceAnalysis(
             name="buffalo_l",
-            root=str(self.prediction_config.artifact_directory / "insightface_models")
+            root=self.prediction_config.face_model_artifact_dir
         )
+        logging.info(f"face_model_artifact_dir for prediction : {self.prediction_config.face_model_artifact_dir}")
         ctx_id = 0 if torch.cuda.is_available() else -1
         self.face_app.prepare(ctx_id=ctx_id, det_size=(640, 640))
         logging.info(f"InsightFace detector initialised (ctx_id={ctx_id}).")
@@ -51,31 +52,17 @@ class Prediction:
 
     # Create artifact directories.
     def create_artifact_directories(self):
-
-        self.prediction_config.artifact_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        self.prediction_config.extracted_frames_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        self.prediction_config.detected_faces_directory.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.prediction_config.artifact_directory.mkdir(parents=True,exist_ok=True)
+        self.prediction_config.extracted_frames_directory.mkdir(parents=True,exist_ok=True)
+        self.prediction_config.detected_faces_directory.mkdir(parents=True,exist_ok=True)
 
     # Load trained model weights.
     def load_trained_model(self):
-
         best_model_path = self.prediction_config.best_model_file_path
 
         if not best_model_path.exists():
             raise FileNotFoundError(
-                f"Best model file not found at: {best_model_path}. "
-                "Please train the model first."
+                f"Best model file not found at: {best_model_path}. Please check the train model Path."
             )
 
         self.model.load_state_dict(
@@ -91,12 +78,8 @@ class Prediction:
         logging.info(f"Best trained model loaded from: {best_model_path}")
 
     # Calculate uniformly sampled frame indices.
-    def calculate_frame_indices(
-        self,
-        total_frames,
-        required_frames
-    ):
-
+    def calculate_frame_indices(self,total_frames,required_frames):
+        # required frame is 32
         if total_frames <= required_frames:
             return list(range(total_frames))
 
@@ -104,21 +87,14 @@ class Prediction:
         frame_indices = []
 
         for frame_number in range(required_frames):
-            frame_indices.append(int(frame_number * interval)
-            )
+            frame_indices.append(int(frame_number * interval))
 
         return frame_indices
 
     # Extract frames from input video.
     def extract_frames(self, video_path: Path, required_frames: int):
-
         video_capture = cv2.VideoCapture(str(video_path))
-
-        total_frames = int(
-            video_capture.get(
-                cv2.CAP_PROP_FRAME_COUNT
-            )
-        )
+        total_frames = int(video_capture.get(cv2.CAP_PROP_FRAME_COUNT))
 
         frame_indices = self.calculate_frame_indices(
             total_frames=total_frames,
@@ -126,27 +102,17 @@ class Prediction:
         )
 
         extracted_frame_paths = []
-
         for frame_number, frame_index in enumerate(frame_indices):
 
-            video_capture.set(
-                cv2.CAP_PROP_POS_FRAMES,
-                frame_index
-            )
-
+            video_capture.set(cv2.CAP_PROP_POS_FRAMES,frame_index)
             success, frame = video_capture.read()
             if not success:
                 continue
 
             frame_name = (f"frame_{frame_number + 1:04d}.jpg")
-
-            frame_path = (
-                self.prediction_config.extracted_frames_directory /
-                frame_name
-            )
+            frame_path = (self.prediction_config.extracted_frames_directory / frame_name)
 
             cv2.imwrite(str(frame_path), frame)
-
             extracted_frame_paths.append(frame_path)
 
         video_capture.release()
@@ -157,9 +123,7 @@ class Prediction:
     # Detect and crop the largest face from a BGR image using InsightFace.
     # Matches training pipeline: insightface buffalo_l → select_largest_face → crop+resize to face_output_size.
     def detect_and_crop_face(self, bgr_image):
-
         detections = self.face_app.get(bgr_image)
-
         if not detections:
             return None
 
@@ -212,7 +176,6 @@ class Prediction:
                 continue
 
             face_bgr = self.detect_and_crop_face(bgr_image)
-
             if face_bgr is None:
                 logging.debug(f"No face detected in frame: {frame_path.name}. Skipping.")
                 continue
@@ -226,7 +189,6 @@ class Prediction:
             detected_face_paths.append(face_path)
 
         logging.info(f"{len(detected_face_paths)} faces detected.")
-
         return detected_face_paths
 
     # Create model input tensor from detected face images.
@@ -297,7 +259,6 @@ class Prediction:
             logging.info("Prediction started.")
             self.create_artifact_directories()
             self.load_trained_model()
-
             sequence_length = self.prediction_config.sequence_length
 
             frame_path_list = self.extract_frames(
@@ -309,12 +270,9 @@ class Prediction:
                 face_path_list=face_path_list,
                 sequence_length=sequence_length
             )
-            (
-                predicted_label,
-                prediction_probability
-            ) = self.predict(
-                input_tensor
-            )
+
+            (predicted_label,prediction_probability) = self.predict(input_tensor)
+
             self.save_prediction(
                 predicted_label=predicted_label,
                 prediction_probability=prediction_probability
