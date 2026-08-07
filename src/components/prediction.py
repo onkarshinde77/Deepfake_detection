@@ -19,6 +19,10 @@ class Prediction:
         self.device = torch.device(
             "cuda" if torch.cuda.is_available() else "cpu"
         )
+        
+        # Create directories and load model weights once during initialization
+        self.create_artifact_directories()
+        self.load_trained_model()
 
         # Use InsightFace (buffalo_l) — matches the training face detection pipeline exactly.
         # During training, faces were cropped and resized to face_output_size using InsightFace.
@@ -50,11 +54,20 @@ class Prediction:
             f"→ ToTensor → Normalize(ImageNet stats)."
         )
 
-    # Create artifact directories.
+    # Create base artifact directory.
     def create_artifact_directories(self):
         self.prediction_config.artifact_directory.mkdir(parents=True,exist_ok=True)
-        self.prediction_config.extracted_frames_directory.mkdir(parents=True,exist_ok=True)
-        self.prediction_config.detected_faces_directory.mkdir(parents=True,exist_ok=True)
+
+    # Get a unique directory for each prediction (e.g., pred_01, pred_02)
+    def get_next_prediction_dir(self) -> Path:
+        base_dir = self.prediction_config.artifact_directory
+        counter = 1
+        while True:
+            pred_dir = base_dir / f"pred_{counter:02d}"
+            if not pred_dir.exists():
+                pred_dir.mkdir(parents=True, exist_ok=True)
+                return pred_dir
+            counter += 1
 
     # Load trained model weights.
     def load_trained_model(self):
@@ -92,7 +105,7 @@ class Prediction:
         return frame_indices
 
     # Extract frames from input video.
-    def extract_frames(self, video_path: Path, required_frames: int):
+    def extract_frames(self, video_path: Path, required_frames: int, extracted_frames_dir: Path):
         video_capture = cv2.VideoCapture(str(video_path))
         total_frames = int(video_capture.get(cv2.CAP_PROP_FRAME_COUNT))
 
@@ -110,7 +123,7 @@ class Prediction:
                 continue
 
             frame_name = (f"frame_{frame_number + 1:04d}.jpg")
-            frame_path = (self.prediction_config.extracted_frames_directory / frame_name)
+            frame_path = (extracted_frames_dir / frame_name)
 
             cv2.imwrite(str(frame_path), frame)
             extracted_frame_paths.append(frame_path)
@@ -167,7 +180,7 @@ class Prediction:
         return resized_face
 
     # Detect faces from extracted frames and save them.
-    def detect_faces(self, frame_path_list):
+    def detect_faces(self, frame_path_list, detected_faces_dir: Path):
         detected_face_paths = []
 
         for frame_path in frame_path_list:
@@ -181,7 +194,7 @@ class Prediction:
                 continue
 
             face_path = (
-                self.prediction_config.detected_faces_directory /
+                detected_faces_dir /
                 frame_path.name
             )
 
@@ -243,29 +256,39 @@ class Prediction:
         )
 
     # Save prediction result as JSON.
-    def save_prediction(self, predicted_label, prediction_probability):
+    def save_prediction(self, predicted_label, prediction_probability, result_file_path: Path):
 
         prediction_result = {
             "prediction": predicted_label,
             "probability": round(prediction_probability, 4)
         }
-        pred_file_path = self.prediction_config.prediction_result_file_path
-        with open(pred_file_path,"w", encoding="utf-8") as json_file:
+        with open(result_file_path,"w", encoding="utf-8") as json_file:
             json.dump(prediction_result,json_file,indent=4)
 
     # Execute complete prediction pipeline.
     def initiate_prediction(self, video_path: Path) -> PredictionArtifact:
         try:
             logging.info("Prediction started.")
-            self.create_artifact_directories()
-            self.load_trained_model()
             sequence_length = self.prediction_config.sequence_length
+
+            # Create unique prediction directory and subdirectories
+            pred_dir = self.get_next_prediction_dir()
+            extracted_frames_dir = pred_dir / "extracted_frames"
+            detected_faces_dir = pred_dir / "detected_faces"
+            result_file_path = pred_dir / "prediction_result.json"
+
+            extracted_frames_dir.mkdir(parents=True, exist_ok=True)
+            detected_faces_dir.mkdir(parents=True, exist_ok=True)
 
             frame_path_list = self.extract_frames(
                 video_path=video_path,
-                required_frames=sequence_length
+                required_frames=sequence_length,
+                extracted_frames_dir=extracted_frames_dir
             )
-            face_path_list = self.detect_faces(frame_path_list)
+            face_path_list = self.detect_faces(
+                frame_path_list=frame_path_list,
+                detected_faces_dir=detected_faces_dir
+            )
             input_tensor = self.create_input_tensor(
                 face_path_list=face_path_list,
                 sequence_length=sequence_length
@@ -275,15 +298,16 @@ class Prediction:
 
             self.save_prediction(
                 predicted_label=predicted_label,
-                prediction_probability=prediction_probability
+                prediction_probability=prediction_probability,
+                result_file_path=result_file_path
             )
-            logging.info("Prediction completed.")
+            logging.info(f"Prediction completed. Results saved in: {pred_dir}")
 
             return PredictionArtifact(
-                artifact_directory=self.prediction_config.artifact_directory,
-                extracted_frames_directory=self.prediction_config.extracted_frames_directory,
-                detected_faces_directory=self.prediction_config.detected_faces_directory,
-                prediction_result_file_path=self.prediction_config.prediction_result_file_path,
+                artifact_directory=pred_dir,
+                extracted_frames_directory=extracted_frames_dir,
+                detected_faces_directory=detected_faces_dir,
+                prediction_result_file_path=result_file_path,
                 best_model_file_path=self.prediction_config.best_model_file_path,
                 input_video_path=video_path,
                 predicted_class=predicted_label,
