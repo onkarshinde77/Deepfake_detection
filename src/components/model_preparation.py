@@ -157,7 +157,6 @@ class ModelPreparation:
             transformer_dropout=self.model_preparation_config.transformer_dropout,
             classifier_hidden_dim_1=self.model_preparation_config.classifier_hidden_dim_1,
             classifier_hidden_dim_2=self.model_preparation_config.classifier_hidden_dim_2,
-            number_of_classes=self.model_preparation_config.number_of_classes,
             classifier_output_dim=self.model_preparation_config.classifier_output_dim
         )
         logging.info("Model architecture ready. Trained weights will be loaded by Prediction component.")

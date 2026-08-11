@@ -1,5 +1,8 @@
 import json
 import sys
+import base64
+import io
+import time
 from pathlib import Path
 import cv2
 import torch
@@ -317,6 +320,172 @@ class Prediction:
         except Exception as error:
             raise CustomException(error, sys)
 
+    # ── API-specific inference path ───────────────────────────────────────────────────────────
+    # Differences from initiate_prediction():
+    #   • Uses caller-supplied tmp_dir (API owns the lifecycle; cleanup is guaranteed by finally).
+    #   • Calls forward_with_attention() → returns temporal attention weights for all 32 frames.
+    #   • Maps attention weights → frame scores; top-5 frames get is_influential=True.
+    #   • Top-5 face images are base64-encoded as JPEG thumbnails (no large-file storage).
+    #   • Returns a plain dict — no PredictionArtifact, no JSON written to disk.
+    #   • initiate_prediction() is completely unchanged.
+    # ─────────────────────────────────────────────────────────────────────────────────────────
+    def api_inference(self, video_path: Path, tmp_dir: Path) -> dict:
+        try:
+            t_start = time.perf_counter()
+            sequence_length = self.prediction_config.sequence_length
 
+            # Create working subdirectories inside the caller-controlled tmp_dir.
+            extracted_frames_dir = tmp_dir / "frames"
+            detected_faces_dir   = tmp_dir / "faces"
+            extracted_frames_dir.mkdir(parents=True, exist_ok=True)
+            detected_faces_dir.mkdir(parents=True, exist_ok=True)
 
-            
+            # ── Step 1: frame extraction ──────────────────────────────────────
+            frame_path_list = self.extract_frames(
+                video_path=video_path,
+                required_frames=sequence_length,
+                extracted_frames_dir=extracted_frames_dir,
+            )
+            frames_analyzed = len(frame_path_list)
+
+            # Compute per-frame video timestamps so the UI can display them.
+            cap = cv2.VideoCapture(str(video_path))
+            fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+            total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+            cap.release()
+            frame_indices_raw = self.calculate_frame_indices(total_frames, sequence_length)
+            # frame_indices_raw[i] is the absolute frame number that was sampled for position i.
+            frame_timestamps = [
+                round(idx / fps, 3) for idx in frame_indices_raw
+            ]
+
+            # ── Step 2: face detection ────────────────────────────────────────
+            face_path_list = self.detect_faces(
+                frame_path_list=frame_path_list,
+                detected_faces_dir=detected_faces_dir,
+            )
+            faces_detected = len(face_path_list)
+
+            if faces_detected == 0:
+                raise ValueError(
+                    "No faces were detected in the uploaded video. "
+                    "Please upload a video with clearly visible faces."
+                )
+
+            # ── Step 3: build input tensor ────────────────────────────────────
+            input_tensor = self.create_input_tensor(
+                face_path_list=face_path_list,
+                sequence_length=sequence_length,
+            )
+
+            # ── Step 4: model inference with attention ────────────────────────
+            with torch.no_grad():
+                logits, attn_weights = self.model.forward_with_attention(input_tensor)
+                # logits:      (1, 1)
+                # attn_weights:(1, seq_len, 1)
+                deepfake_prob = torch.sigmoid(logits).item()   # P(deepfake)
+                real_prob     = 1.0 - deepfake_prob
+
+                # Temporal attention weights → (seq_len,) on CPU
+                weights_cpu = attn_weights.squeeze().cpu().tolist()
+                # Normalise to [0,1] range relative to the max weight (for display only).
+                w_max = max(weights_cpu) if max(weights_cpu) > 0 else 1.0
+                norm_weights = [w / w_max for w in weights_cpu]
+
+            # ── Step 5: classification verdict ────────────────────────────────
+            if deepfake_prob >= 0.5:
+                prediction = "DEEPFAKE"
+                confidence = deepfake_prob
+            else:
+                prediction = "REAL"
+                confidence = real_prob
+
+            # ── Step 6: map attention weights → per-frame scores ──────────────
+            # norm_weights has one value per position in [0, sequence_length).
+            # face_path_list may be shorter than sequence_length if some frames had no face;
+            # we sort by filename (matches create_input_tensor sort order).
+            sorted_face_paths = sorted(face_path_list)
+
+            # Build a mapping: face_stem → position in the sorted list
+            # e.g. "frame_0003" → index 2 in sorted_face_paths
+            face_stem_to_pos = {p.stem: i for i, p in enumerate(sorted_face_paths)}
+
+            # frame_path_list[i] corresponds to input position i (before padding).
+            # Positions that had no detected face are skipped in face_path_list.
+            frame_scores = []
+            for frame_idx, frame_path in enumerate(frame_path_list):
+                pos = face_stem_to_pos.get(frame_path.stem)
+                score = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
+                # Raw deepfake-ness score: weight * deepfake_prob (scaled to 0-1)
+                deepfake_frame_score = round(float(score) * deepfake_prob, 4)
+
+                frame_scores.append({
+                    "frame_index":   frame_idx,
+                    "timestamp":     frame_timestamps[frame_idx] if frame_idx < len(frame_timestamps) else 0.0,
+                    "score":         deepfake_frame_score,
+                    "thumbnail":     None,           # filled for top-5 below
+                    "is_influential": False,          # overridden for top-5 below
+                })
+
+            # ── Step 7: top-5 most influential frames (highest attention weight) ──
+            # Sort by normalised attention weight descending and pick top 5.
+            indexed_weights = []
+            for frame_idx, frame_path in enumerate(frame_path_list):
+                pos = face_stem_to_pos.get(frame_path.stem)
+                w   = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
+                indexed_weights.append((w, frame_idx, frame_path))
+
+            indexed_weights.sort(key=lambda t: t[0], reverse=True)
+            top5 = indexed_weights[:5]
+            top5_frame_indices = {fi for _, fi, _ in top5}
+
+            THUMBNAIL_JPEG_QUALITY = 75   # good balance of size vs quality
+            THUMBNAIL_MAX_PX       = 320  # max side length for thumbnail
+
+            for _, frame_idx, face_path in top5:
+                # Try to load the corresponding face crop for this frame.
+                face_img = None
+                if face_path.exists():
+                    bgr = cv2.imread(str(face_path))
+                    if bgr is not None:
+                        # Resize keeping aspect ratio so payload stays small.
+                        h, w = bgr.shape[:2]
+                        scale = min(THUMBNAIL_MAX_PX / max(h, w), 1.0)
+                        if scale < 1.0:
+                            bgr = cv2.resize(
+                                bgr,
+                                (int(w * scale), int(h * scale)),
+                                interpolation=cv2.INTER_AREA,
+                            )
+                        _, buf = cv2.imencode(
+                            ".jpg", bgr,
+                            [cv2.IMWRITE_JPEG_QUALITY, THUMBNAIL_JPEG_QUALITY]
+                        )
+                        face_img = "data:image/jpeg;base64," + base64.b64encode(buf).decode()
+
+                # Patch the pre-built frame_scores entry.
+                frame_scores[frame_idx]["thumbnail"]     = face_img
+                frame_scores[frame_idx]["is_influential"] = True
+
+            processing_time = round(time.perf_counter() - t_start, 3)
+
+            logging.info(
+                f"api_inference done | prediction={prediction} | "
+                f"deepfake_prob={deepfake_prob:.4f} | "
+                f"frames={frames_analyzed} | faces={faces_detected} | "
+                f"time={processing_time}s"
+            )
+
+            return {
+                "prediction":             prediction,
+                "real_probability":       round(real_prob, 4),
+                "deepfake_probability":   round(deepfake_prob, 4),
+                "confidence":             round(confidence, 4),
+                "frames_analyzed":        frames_analyzed,
+                "faces_detected":         faces_detected,
+                "processing_time_seconds": processing_time,
+                "frame_scores":           frame_scores,
+            }
+
+        except Exception as error:
+            raise CustomException(error, sys)

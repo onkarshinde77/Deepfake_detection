@@ -15,3 +15,10 @@ nvidia-smi
 # Continuously monitor VRAM (refresh every second)
 nvidia-smi -l 2
 
+# Backend run (first activate virtual environment )
+cd /mnt/f/Projects/Deepfake_detection
+uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+
+# Frontend
+cd /mnt/f/Projects/Deepfake_detection/frontend
+npm run dev

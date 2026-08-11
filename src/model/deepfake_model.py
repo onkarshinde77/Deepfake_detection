@@ -19,7 +19,6 @@ class DeepfakeModel(nn.Module):
         transformer_dropout: float,
         classifier_hidden_dim_1: int,
         classifier_hidden_dim_2: int,
-        number_of_classes: int,
         classifier_output_dim:int
     ):
         super().__init__()
@@ -158,3 +157,17 @@ class DeepfakeModel(nn.Module):
         aggregated_features = self.aggregate_temporal_features(transformer_features)
         logits = self.classifier(aggregated_features)
         return logits
+
+    # Inference-only: identical computation but also returns temporal attention weights. ──
+    # forward() is kept untouched so training behavior is not affected in any way.
+    # Returns:
+    #   logits          – same tensor forward() returns, shape (B, 1)
+    #   attn_weights    – temporal attention weights, shape (B, seq_len, 1)
+    #                     squeeze to (seq_len,) for a single-sample inference call.
+    def forward_with_attention(self, x):
+        frame_features      = self.extract_frame_features(x)          # (B, seq, 1792)
+        transformer_features = self.transformer(frame_features)        # (B, seq, 512)
+        attn_weights        = self.temporal_attention(transformer_features)  # (B, seq, 1)
+        aggregated_features = torch.sum(transformer_features * attn_weights, dim=1)  # (B, 512)
+        logits              = self.classifier(aggregated_features)     # (B, 1)
+        return logits, attn_weights                                    # (B, 1), (B, seq, 1)
