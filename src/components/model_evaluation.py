@@ -145,17 +145,17 @@ class ModelEvaluation:
             true_positive_rate
         )
     
-        # Save evaluation metrics.
-    
+    # Save evaluation metrics.
     def save_evaluation_metrics(self,evaluation_metrics):
         metrics_directory = self.model_evaluation_config.evaluation_metrics_file_path
-        metrics_directory.mkdir(parents=True,exist_ok=True)
+        metrics_directory.parent.mkdir(parents=True,exist_ok=True)
         with open(metrics_directory, "w", encoding="utf-8") as json_file:
             json.dump(evaluation_metrics,json_file,indent=4)
 
     # Save classification report.
     def save_classification_report(self,classification_report_result):
         report_file_path =self.model_evaluation_config.classification_report_file_path
+        report_file_path.parent.mkdir(parents=True, exist_ok=True)
         with open(report_file_path,"w",encoding="utf-8") as text_file:
             text_file.write(classification_report_result)
 
@@ -168,6 +168,8 @@ class ModelEvaluation:
 
     # Save confusion matrix image.
     def save_confusion_matrix(self,confusion_matrix_result):
+        image_path = self.model_evaluation_config.confusion_matrix_image_path
+        image_path.parent.mkdir(parents=True, exist_ok=True)
         plt.figure(figsize=(6,6))
         sns.heatmap(
             confusion_matrix_result,
@@ -185,11 +187,13 @@ class ModelEvaluation:
         plt.ylabel("True Label")
         plt.title("Confusion Matrix")
         plt.tight_layout()
-        plt.savefig(self.model_evaluation_config.confusion_matrix_image_path)
+        plt.savefig(image_path)
         plt.close()
 
     # Save ROC curve image.
     def save_roc_curve(self,false_positive_rate,true_positive_rate,roc_auc):
+        image_path = self.model_evaluation_config.roc_curve_image_path
+        image_path.parent.mkdir(parents=True, exist_ok=True)
         plt.figure(figsize=(6,6))
         plt.plot(
             false_positive_rate,
@@ -204,11 +208,10 @@ class ModelEvaluation:
         plt.legend()
         plt.tight_layout()
 
-        plt.savefig( self.model_evaluation_config.roc_curve_image_path )
+        plt.savefig(image_path)
         plt.close()    
         
-        # Execute complete model evaluation pipeline.
-    
+    # Execute complete model evaluation pipeline.
     def initiate_model_evaluation(self) -> ModelEvaluationArtifact:
 
         try:

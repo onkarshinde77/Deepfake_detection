@@ -215,7 +215,7 @@ class ConfigurationManager:
     def get_model_evaluation_config(self) -> ModelEvaluationConfig:
 
         config = self.configuration["model_evaluation"]
-        artifact_directory = Path(self.artifact_dir_name) / config["artifact_directory"]
+        artifact_directory = self.artifact_dir_name / config["artifact_directory"]
         evaluation_metrics_file_path = (artifact_directory / config["evaluation_metrics_file"])
         classification_report_file_path = (artifact_directory / config["classification_report_file"])
         confusion_matrix_image_path = (artifact_directory / config["confusion_matrix_image"])

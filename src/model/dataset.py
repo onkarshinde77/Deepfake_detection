@@ -78,33 +78,6 @@ class DeepfakeDataset(Dataset):
             else: return False
         return count==32
                 
-    # remove this after complete the project
-    def save_augmentation_sample(self, original_rgb, transformed_tensor):
-        if getattr(self, '_sample_saved', False):
-            return
-        self._sample_saved = True
-        
-        try:
-            save_dir = Path("artifacts/sample_data_argumentation")
-            save_dir.mkdir(parents=True, exist_ok=True)
-            
-            # Save original image (resized to target image size for comparison)
-            orig_img = Image.fromarray(original_rgb)
-            orig_img = orig_img.resize((self.image_size, self.image_size))
-            orig_img.save(save_dir / "1_original_sample.jpg")
-            
-            # Save augmented image (un-normalize it first)
-            mean = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
-            std = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
-            unnormalized = transformed_tensor * std + mean
-            unnormalized = torch.clamp(unnormalized, 0, 1)
-            
-            aug_img = T.ToPILImage()(unnormalized)
-            aug_img.save(save_dir / "2_augmented_sample.jpg")
-            
-        except Exception as e:
-            print(f"Failed to save augmentation sample: {e}")
-
     def read_video_frames(self, video_directory: Path):
         read_start = time.perf_counter() # temporaty code remove it after
         frame_list = []
@@ -117,17 +90,9 @@ class DeepfakeDataset(Dataset):
                 continue
             frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
             transformed_frame = self.transform(frame)
-            
-            # if self.training and not getattr(self, '_sample_saved', False):
-            #     self.save_augmentation_sample(frame, transformed_frame)
-                
+               
             del frame
             frame_list.append(transformed_frame)
-        logging.info(
-            f"Read {len(frame_list)} frames from "
-            f"{video_directory.name} in "
-            f"{time.perf_counter()-read_start:.3f} sec"
-        ) # temporaty code remove it after
         return frame_list
 
     def pad_or_sample_frames(self, frame_list)->List:
