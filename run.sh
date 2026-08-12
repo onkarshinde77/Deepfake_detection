@@ -20,5 +20,6 @@ cd /mnt/f/Projects/Deepfake_detection
 uvicorn app:app --host 0.0.0.0 --port 8000 --reload
 
 # Frontend
+conda deactivate
 cd /mnt/f/Projects/Deepfake_detection/frontend
 npm run dev

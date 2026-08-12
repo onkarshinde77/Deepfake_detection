@@ -1,0 +1,10 @@
+[2026-08-11 11:02:23,451] 64 root - INFO - === DeepScan API startup ===
+[2026-08-11 11:02:23,451] 41 root - INFO - Loading model on device: cuda
+[2026-08-11 11:02:23,459] 148 root - INFO - Building DeepfakeModel architecture for inference (no pretrained weights loaded).
+[2026-08-11 11:02:23,672] 163 root - INFO - Model architecture ready. Trained weights will be loaded by Prediction component.
+[2026-08-11 11:02:24,487] 94 root - INFO - Best trained model loaded from: artifacts/model_training/trained_model/best_model.pth
+[2026-08-11 11:02:27,687] 36 root - INFO - face_model_artifact_dir for prediction : artifacts
+[2026-08-11 11:02:27,707] 39 root - INFO - InsightFace detector initialised (ctx_id=0).
+[2026-08-11 11:02:27,708] 55 root - INFO - Prediction transform: Resize(380) → ToTensor → Normalize(ImageNet stats).
+[2026-08-11 11:02:27,709] 56 root - INFO - Model loaded and ready.
+[2026-08-11 11:04:14,107] 67 root - INFO - === DeepScan API shutdown ===
