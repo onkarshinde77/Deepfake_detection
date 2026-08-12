@@ -320,15 +320,14 @@ class Prediction:
         except Exception as error:
             raise CustomException(error, sys)
 
-    # ── API-specific inference path ───────────────────────────────────────────────────────────
+    # API-specific inference path
     # Differences from initiate_prediction():
-    #   • Uses caller-supplied tmp_dir (API owns the lifecycle; cleanup is guaranteed by finally).
-    #   • Calls forward_with_attention() → returns temporal attention weights for all 32 frames.
-    #   • Maps attention weights → frame scores; top-5 frames get is_influential=True.
-    #   • Top-5 face images are base64-encoded as JPEG thumbnails (no large-file storage).
-    #   • Returns a plain dict — no PredictionArtifact, no JSON written to disk.
-    #   • initiate_prediction() is completely unchanged.
-    # ─────────────────────────────────────────────────────────────────────────────────────────
+    #   Uses caller-supplied tmp_dir (API owns the lifecycle; cleanup is guaranteed by finally).
+    #   Calls forward_with_attention() → returns temporal attention weights for all 32 frames.
+    #   Maps attention weights → frame scores; top-5 frames get is_influential=True.
+    #   Top-5 face images are base64-encoded as JPEG thumbnails (no large-file storage).
+    #   Returns a plain dict — no PredictionArtifact, no JSON written to disk.
+    #   initiate_prediction() is completely unchanged.
     def api_inference(self, video_path: Path, tmp_dir: Path) -> dict:
         try:
             t_start = time.perf_counter()
@@ -340,12 +339,13 @@ class Prediction:
             extracted_frames_dir.mkdir(parents=True, exist_ok=True)
             detected_faces_dir.mkdir(parents=True, exist_ok=True)
 
-            # ── Step 1: frame extraction ──────────────────────────────────────
+            # Step 1: frame extraction
             frame_path_list = self.extract_frames(
                 video_path=video_path,
                 required_frames=sequence_length,
                 extracted_frames_dir=extracted_frames_dir,
             )
+
             frames_analyzed = len(frame_path_list)
 
             # Compute per-frame video timestamps so the UI can display them.
@@ -355,11 +355,9 @@ class Prediction:
             cap.release()
             frame_indices_raw = self.calculate_frame_indices(total_frames, sequence_length)
             # frame_indices_raw[i] is the absolute frame number that was sampled for position i.
-            frame_timestamps = [
-                round(idx / fps, 3) for idx in frame_indices_raw
-            ]
+            frame_timestamps = [round(idx / fps, 3) for idx in frame_indices_raw]
 
-            # ── Step 2: face detection ────────────────────────────────────────
+            # Step 2: face detection
             face_path_list = self.detect_faces(
                 frame_path_list=frame_path_list,
                 detected_faces_dir=detected_faces_dir,
