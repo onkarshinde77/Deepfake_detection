@@ -164,6 +164,6 @@ The model was rigorously tested on a hold-out test dataset of 300 videos (150 Re
 
 | Confusion Matrix | ROC Curve |
 | :---: | :---: |
-| ![Confusion Matrix](artifacts/model_evaluation/confusion_matrix.png) | ![ROC Curve](artifacts/model_evaluation/roc_curve.png) |
+| ![Confusion Matrix](assets/model_evaluation/confusion_matrix.png) | ![ROC Curve](assets/model_evaluation/roc_curve.png) |
 
 ---

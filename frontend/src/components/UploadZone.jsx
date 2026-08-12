@@ -57,7 +57,7 @@ export default function UploadZone({ onFileSelect, hasFile, onReset, isAnalyzing
         className={`upload-zone relative flex flex-col items-center justify-center gap-5 rounded-2xl border-2 border-dashed p-12 cursor-pointer transition-all
           ${isDragging
             ? 'drag-over border-cyan-500 bg-cyan-500/5'
-            : 'border-slate-700 hover:border-slate-600 hover:bg-slate-800/30'
+            : 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800/30'
           }
           ${isAnalyzing ? 'pointer-events-none opacity-50' : ''}
         `}
@@ -80,10 +80,10 @@ export default function UploadZone({ onFileSelect, hasFile, onReset, isAnalyzing
         />
 
         {/* Animated icon */}
-        <div className={`relative p-5 rounded-2xl bg-slate-800/80 border border-slate-700 transition-transform ${isDragging ? 'scale-110' : ''}`}>
+        <div className={`relative p-5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 transition-transform ${isDragging ? 'scale-110' : ''}`}>
           {isDragging
-            ? <Film className="w-10 h-10 text-cyan-400" />
-            : <Upload className="w-10 h-10 text-slate-400" />
+            ? <Film className="w-10 h-10 text-cyan-500 dark:text-cyan-400" />
+            : <Upload className="w-10 h-10 text-slate-500 dark:text-slate-400" />
           }
           {isDragging && (
             <span className="absolute inset-0 rounded-2xl border-2 border-cyan-400 animate-ping opacity-30" />
@@ -91,13 +91,13 @@ export default function UploadZone({ onFileSelect, hasFile, onReset, isAnalyzing
         </div>
 
         <div className="text-center space-y-2">
-          <p className="text-base font-semibold text-slate-200">
+          <p className="text-base font-semibold text-slate-800 dark:text-slate-200">
             {isDragging ? 'Release to upload' : 'Drop your video here'}
           </p>
-          <p className="text-sm text-slate-500">
-            or <span className="text-cyan-400 underline underline-offset-2 cursor-pointer">click to browse</span>
+          <p className="text-sm text-slate-600 dark:text-slate-500">
+            or <span className="text-cyan-600 dark:text-cyan-400 underline underline-offset-2 cursor-pointer">click to browse</span>
           </p>
-          <p className="text-xs text-slate-600 font-mono">
+          <p className="text-xs text-slate-500 dark:text-slate-600 font-mono">
             MP4 · AVI · MOV · MKV · WebM &nbsp;|&nbsp; max {MAX_SIZE_MB} MB
           </p>
         </div>
@@ -110,7 +110,7 @@ export default function UploadZone({ onFileSelect, hasFile, onReset, isAnalyzing
       </div>
 
       {validationError && (
-        <div className="mt-3 flex items-center gap-2 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm animate-fade-in">
+        <div className="mt-3 flex items-center gap-2 px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-sm animate-fade-in">
           <AlertCircle className="w-4 h-4 flex-shrink-0" />
           <span>{validationError}</span>
           <button

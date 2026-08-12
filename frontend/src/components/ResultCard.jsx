@@ -27,7 +27,7 @@ export default function ResultCard({ result }) {
         isReal ? 'bg-cyan-400' : 'bg-rose-400'
       }`} />
 
-      <div className="relative p-6 sm:p-8">
+      <div className="relative p-6 sm:p-8 bg-white dark:bg-transparent rounded-2xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">
@@ -35,8 +35,8 @@ export default function ResultCard({ result }) {
           </p>
           <span className={`text-xs font-mono px-2.5 py-1 rounded-full border ${
             isReal
-              ? 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20'
-              : 'text-rose-400 bg-rose-400/10 border-rose-400/20'
+              ? 'text-cyan-600 dark:text-cyan-400 bg-cyan-400/10 border-cyan-400/20'
+              : 'text-rose-600 dark:text-rose-400 bg-rose-400/10 border-rose-400/20'
           }`}>
             {confidence}% confidence
           </span>
@@ -46,17 +46,17 @@ export default function ResultCard({ result }) {
         <div className="flex items-center gap-5 mb-8">
           <div className={`p-4 rounded-2xl ${isReal ? 'bg-cyan-500/15' : 'bg-rose-500/15'}`}>
             {isReal
-              ? <ShieldCheck className="w-12 h-12 text-cyan-400" strokeWidth={1.5} />
-              : <ShieldAlert className="w-12 h-12 text-rose-400" strokeWidth={1.5} />
+              ? <ShieldCheck className="w-12 h-12 text-cyan-500 dark:text-cyan-400" strokeWidth={1.5} />
+              : <ShieldAlert className="w-12 h-12 text-rose-500 dark:text-rose-400" strokeWidth={1.5} />
             }
           </div>
           <div>
             <p className={`text-5xl sm:text-6xl font-black tracking-tight leading-none ${
-              isReal ? 'text-cyan-400' : 'text-rose-400'
+              isReal ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'
             }`}>
               {result.prediction}
             </p>
-            <p className="text-sm text-slate-400 mt-2">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
               {isReal
                 ? 'This video appears to be authentic'
                 : 'This video shows signs of manipulation'
@@ -70,13 +70,13 @@ export default function ResultCard({ result }) {
           {/* Real probability */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <span className="flex items-center gap-1.5 text-sm text-slate-300 font-medium">
-                <TrendingDown className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300 font-medium">
+                <TrendingDown className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                 Real Probability
               </span>
-              <span className="text-sm font-bold text-cyan-400 mono">{realPct}%</span>
+              <span className="text-sm font-bold text-cyan-600 dark:text-cyan-400 mono">{realPct}%</span>
             </div>
-            <div className="h-2.5 bg-slate-700/60 rounded-full overflow-hidden">
+            <div className="h-2.5 bg-slate-200 dark:bg-slate-700/60 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-cyan-600 to-cyan-400 rounded-full transition-all duration-1000 ease-out"
                 style={{ width: `${realPct}%` }}
@@ -87,13 +87,13 @@ export default function ResultCard({ result }) {
           {/* Deepfake probability */}
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <span className="flex items-center gap-1.5 text-sm text-slate-300 font-medium">
-                <TrendingUp className="w-3.5 h-3.5 text-rose-400" />
+              <span className="flex items-center gap-1.5 text-sm text-slate-700 dark:text-slate-300 font-medium">
+                <TrendingUp className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                 Deepfake Probability
               </span>
-              <span className="text-sm font-bold text-rose-400 mono">{fakePct}%</span>
+              <span className="text-sm font-bold text-rose-600 dark:text-rose-400 mono">{fakePct}%</span>
             </div>
-            <div className="h-2.5 bg-slate-700/60 rounded-full overflow-hidden">
+            <div className="h-2.5 bg-slate-200 dark:bg-slate-700/60 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-rose-600 to-rose-400 rounded-full transition-all duration-1000 ease-out"
                 style={{ width: `${fakePct}%` }}

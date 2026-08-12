@@ -8,19 +8,19 @@ function FrameThumbnail({ frame, index }) {
 
   return (
     <div className={`relative rounded-xl overflow-hidden group transition-transform hover:-translate-y-1 duration-200 ${
-      isInfluential ? 'frame-influential' : 'border border-slate-700'
+      isInfluential ? 'frame-influential' : 'border border-slate-200 dark:border-slate-700'
     }`}>
       {/* Thumbnail */}
       {frame.thumbnail ? (
         <img
           src={frame.thumbnail.startsWith('data:') ? frame.thumbnail : `data:image/jpeg;base64,${frame.thumbnail}`}
           alt={`Frame ${frame.frame_index}`}
-          className="w-full aspect-video object-cover"
+          className="w-full aspect-video object-cover bg-slate-100 dark:bg-slate-900"
           loading="lazy"
         />
       ) : (
-        <div className="w-full aspect-video bg-slate-800 flex items-center justify-center">
-          <ImageOff className="w-6 h-6 text-slate-600" />
+        <div className="w-full aspect-video bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+          <ImageOff className="w-6 h-6 text-slate-400 dark:text-slate-600" />
         </div>
       )}
 
@@ -36,7 +36,7 @@ function FrameThumbnail({ frame, index }) {
             </span>
           </div>
           {frame.timestamp != null && (
-            <p className="text-[10px] text-slate-400 mt-0.5">
+            <p className="text-[10px] text-slate-300 dark:text-slate-400 mt-0.5">
               {frame.timestamp.toFixed(2)}s
             </p>
           )}
@@ -55,7 +55,7 @@ function FrameThumbnail({ frame, index }) {
       {/* High risk warning */}
       {isHighRisk && !isInfluential && (
         <div className="absolute top-1.5 left-1.5">
-          <div className="w-5 h-5 rounded-full bg-rose-500/80 flex items-center justify-center">
+          <div className="w-5 h-5 rounded-full bg-rose-500/90 dark:bg-rose-500/80 flex items-center justify-center">
             <AlertTriangle className="w-2.5 h-2.5 text-white" />
           </div>
         </div>
@@ -85,23 +85,23 @@ export default function FrameGallery({ result }) {
     <div className="glass-card rounded-2xl p-6 animate-slide-up">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-300 uppercase tracking-wide">
             Frame-Level Analysis
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 dark:text-slate-500 mt-0.5">
             {frames.length} frames analyzed · {influentialCount} most influential
           </p>
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <span className="flex items-center gap-1.5 text-slate-500">
-            <span className="w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400 flex items-center justify-center">
-              <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
+          <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-500">
+            <span className="w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400/50 flex items-center justify-center">
+              <Star className="w-2.5 h-2.5 text-amber-500 dark:text-amber-400 fill-amber-500 dark:fill-amber-400" />
             </span>
             Most influential
           </span>
-          <span className="flex items-center gap-1.5 text-slate-500">
+          <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-500">
             <span className="w-4 h-4 rounded-full bg-rose-500/20 flex items-center justify-center">
-              <AlertTriangle className="w-2.5 h-2.5 text-rose-400" />
+              <AlertTriangle className="w-2.5 h-2.5 text-rose-500 dark:text-rose-400" />
             </span>
             High risk
           </span>
@@ -117,7 +117,7 @@ export default function FrameGallery({ result }) {
       {frames.length > INITIAL_COUNT && (
         <button
           onClick={() => setShowAll((p) => !p)}
-          className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-700 text-sm text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-all"
+          className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all"
         >
           {showAll ? (
             <><ChevronUp className="w-4 h-4" /> Show fewer frames</>

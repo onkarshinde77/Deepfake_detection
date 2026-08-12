@@ -21,7 +21,7 @@ function StageItem({ stage, icon: Icon, index, currentStage, isLast }) {
       {index > 0 && (
         <div className="absolute top-5 right-1/2 left-[-50%] h-0.5 z-0 hidden sm:block">
           <div className={`h-full transition-all duration-700 ${
-            done ? 'bg-gradient-to-r from-cyan-500 to-indigo-500' : 'bg-slate-700'
+            done ? 'bg-gradient-to-r from-cyan-500 to-indigo-500' : 'bg-slate-200 dark:bg-slate-700'
           }`} />
         </div>
       )}
@@ -31,25 +31,25 @@ function StageItem({ stage, icon: Icon, index, currentStage, isLast }) {
         ${done
           ? 'bg-gradient-to-br from-cyan-500 to-indigo-600 border-cyan-400 shadow-cyan-glow'
           : active
-            ? 'bg-slate-800 border-cyan-400'
-            : 'bg-slate-800/60 border-slate-700'
+            ? 'bg-white dark:bg-slate-800 border-cyan-500 dark:border-cyan-400'
+            : 'bg-slate-100 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
         }`}>
         {done
           ? <Check className="w-4 h-4 text-white" />
           : active
-            ? <Loader2 className="w-4 h-4 text-cyan-400 animate-spin" />
-            : <Icon className="w-4 h-4 text-slate-600" />
+            ? <Loader2 className="w-4 h-4 text-cyan-500 dark:text-cyan-400 animate-spin" />
+            : <Icon className="w-4 h-4 text-slate-400 dark:text-slate-600" />
         }
         {/* Pulse ring for active */}
         {active && (
-          <span className="absolute inset-0 rounded-full border-2 border-cyan-400 animate-ping opacity-40" />
+          <span className="absolute inset-0 rounded-full border-2 border-cyan-500 dark:border-cyan-400 animate-ping opacity-40" />
         )}
       </div>
 
       {/* Label */}
       <div className="mt-2 text-center px-1">
         <p className={`text-xs font-semibold transition-colors duration-300 ${
-          done ? 'text-cyan-400' : active ? 'text-white' : 'text-slate-600'
+          done ? 'text-cyan-600 dark:text-cyan-400' : active ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-600'
         }`}>
           {stage.label}
         </p>
@@ -71,17 +71,17 @@ export default function AnalysisProgress({ currentStage, status }) {
   return (
     <div className="glass-card rounded-2xl p-6 animate-slide-up">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-sm font-semibold text-slate-300 tracking-wide uppercase">
+        <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-300 tracking-wide uppercase">
           Analysis Pipeline
         </h2>
         {status !== 'done' && (
-          <span className="flex items-center gap-1.5 text-xs font-mono text-cyan-400 px-2.5 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/20">
+          <span className="flex items-center gap-1.5 text-xs font-mono text-cyan-600 dark:text-cyan-400 px-2.5 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/20">
             <Loader2 className="w-3 h-3 animate-spin" />
             Processing…
           </span>
         )}
         {status === 'done' && (
-          <span className="flex items-center gap-1.5 text-xs font-mono text-green-400 px-2.5 py-1 rounded-full bg-green-400/10 border border-green-400/20">
+          <span className="flex items-center gap-1.5 text-xs font-mono text-green-600 dark:text-green-400 px-2.5 py-1 rounded-full bg-green-400/10 border border-green-400/20">
             <Check className="w-3 h-3" />
             Complete
           </span>
@@ -102,7 +102,7 @@ export default function AnalysisProgress({ currentStage, status }) {
       </div>
 
       {/* Progress bar */}
-      <div className="mt-5 h-1 bg-slate-700 rounded-full overflow-hidden">
+      <div className="mt-5 h-1 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
         <div
           className="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 rounded-full transition-all duration-700 ease-in-out relative"
           style={{ width: `${(effectiveStage / PIPELINE_STAGES.length) * 100}%` }}
@@ -110,7 +110,7 @@ export default function AnalysisProgress({ currentStage, status }) {
           <div className="absolute inset-0 shimmer" />
         </div>
       </div>
-      <div className="flex justify-between mt-1.5 text-[10px] font-mono text-slate-600">
+      <div className="flex justify-between mt-1.5 text-[10px] font-mono text-slate-500 dark:text-slate-600">
         <span>0%</span>
         <span>{Math.round((effectiveStage / PIPELINE_STAGES.length) * 100)}%</span>
         <span>100%</span>

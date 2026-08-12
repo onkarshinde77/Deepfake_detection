@@ -60,14 +60,14 @@ export default function VideoPreview({ file, videoUrl, onReset, isAnalyzing }) {
       </div>
 
       {/* Metadata bar */}
-      <div className="px-5 py-4">
+      <div className="px-5 py-4 bg-white dark:bg-transparent">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 rounded-lg bg-indigo-500/15 border border-indigo-500/20 flex-shrink-0">
-              <FileVideo className="w-4 h-4 text-indigo-400" />
+            <div className="p-2 rounded-lg bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex-shrink-0">
+              <FileVideo className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-slate-200 truncate" title={file.name}>
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-200 truncate" title={file.name}>
                 {file.name}
               </p>
               <div className="flex items-center gap-3 mt-1 flex-wrap">
@@ -87,7 +87,7 @@ export default function VideoPreview({ file, videoUrl, onReset, isAnalyzing }) {
           {!isAnalyzing && (
             <button
               onClick={onReset}
-              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition-colors flex-shrink-0"
+              className="p-1.5 rounded-lg text-slate-500 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors flex-shrink-0"
               aria-label="Remove video"
             >
               <X className="w-4 h-4" />
