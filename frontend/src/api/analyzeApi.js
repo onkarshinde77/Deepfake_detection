@@ -22,6 +22,7 @@ const BASE_URL = '/api'
  *     frame_index: number,
  *     timestamp: number,
  *     score: number,               // 0-1, deepfake score for this frame
+ *     attention_weight: number,    // 0-1, raw temporal attention weight
  *     thumbnail: string,           // base64 JPEG or URL
  *     is_influential: boolean,
  *   }>,

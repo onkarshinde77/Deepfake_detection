@@ -410,43 +410,21 @@ class Prediction:
 
             # frame_path_list[i] corresponds to input position i (before padding).
             # Positions that had no detected face are skipped in face_path_list.
+            face_path_by_stem = {p.stem: p for p in face_path_list}
             frame_scores = []
             for frame_idx, frame_path in enumerate(frame_path_list):
                 pos = face_stem_to_pos.get(frame_path.stem)
-                score = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
-                # Raw deepfake-ness score: weight * deepfake_prob (scaled to 0-1)
-                deepfake_frame_score = round(float(score) * deepfake_prob, 4)
+                attention_weight = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
+                # Raw deepfake-ness score: attention weight * deepfake_prob (scaled to 0-1)
+                deepfake_frame_score = round(float(attention_weight) * deepfake_prob, 4)
 
-                frame_scores.append({
-                    "frame_index":   frame_idx,
-                    "timestamp":     frame_timestamps[frame_idx] if frame_idx < len(frame_timestamps) else 0.0,
-                    "score":         deepfake_frame_score,
-                    "thumbnail":     None,           # filled for top-5 below
-                    "is_influential": False,          # overridden for top-5 below
-                })
-
-            # ── Step 7: top-5 most influential frames (highest attention weight) ──
-            # Sort by normalised attention weight descending and pick top 5.
-            indexed_weights = []
-            for frame_idx, frame_path in enumerate(frame_path_list):
-                pos = face_stem_to_pos.get(frame_path.stem)
-                w   = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
-                indexed_weights.append((w, frame_idx, frame_path))
-
-            indexed_weights.sort(key=lambda t: t[0], reverse=True)
-            top5 = indexed_weights[:5]
-            top5_frame_indices = {fi for _, fi, _ in top5}
-
-            THUMBNAIL_JPEG_QUALITY = 75   # good balance of size vs quality
-            THUMBNAIL_MAX_PX       = 320  # max side length for thumbnail
-
-            for _, frame_idx, face_path in top5:
-                # Try to load the corresponding face crop for this frame.
+                face_crop_path = face_path_by_stem.get(frame_path.stem)
                 face_img = None
-                if face_path.exists():
-                    bgr = cv2.imread(str(face_path))
+                if face_crop_path is not None and face_crop_path.exists():
+                    bgr = cv2.imread(str(face_crop_path))
                     if bgr is not None:
-                        # Resize keeping aspect ratio so payload stays small.
+                        THUMBNAIL_JPEG_QUALITY = 75
+                        THUMBNAIL_MAX_PX = 320
                         h, w = bgr.shape[:2]
                         scale = min(THUMBNAIL_MAX_PX / max(h, w), 1.0)
                         if scale < 1.0:
@@ -461,8 +439,27 @@ class Prediction:
                         )
                         face_img = "data:image/jpeg;base64," + base64.b64encode(buf).decode()
 
-                # Patch the pre-built frame_scores entry.
-                frame_scores[frame_idx]["thumbnail"]     = face_img
+                frame_scores.append({
+                    "frame_index":      frame_idx,
+                    "timestamp":        frame_timestamps[frame_idx] if frame_idx < len(frame_timestamps) else 0.0,
+                    "score":            deepfake_frame_score,
+                    "attention_weight": round(float(attention_weight), 4),
+                    "thumbnail":        face_img,
+                    "is_influential":   False,
+                })
+
+            # ── Step 7: top-5 most influential frames (highest attention weight) ──
+            indexed_weights = []
+            for frame_idx, frame_path in enumerate(frame_path_list):
+                pos = face_stem_to_pos.get(frame_path.stem)
+                w = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
+                indexed_weights.append((w, frame_idx))
+
+            indexed_weights.sort(key=lambda t: t[0], reverse=True)
+            top5 = indexed_weights[:5]
+            top5_frame_indices = {fi for _, fi in top5}
+
+            for frame_idx in top5_frame_indices:
                 frame_scores[frame_idx]["is_influential"] = True
 
             processing_time = round(time.perf_counter() - t_start, 3)

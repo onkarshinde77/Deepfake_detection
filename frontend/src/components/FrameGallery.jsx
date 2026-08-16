@@ -2,9 +2,10 @@ import React, { useState } from 'react'
 import { Star, AlertTriangle, ImageOff, ChevronDown, ChevronUp } from 'lucide-react'
 
 function FrameThumbnail({ frame, index }) {
-  const score = (frame.score * 100).toFixed(0)
+  const attentionWeight = Number(frame.attention_weight ?? frame.score ?? 0)
+  const weightPercent = (attentionWeight * 100).toFixed(0)
   const isInfluential = frame.is_influential
-  const isHighRisk = frame.score > 0.7
+  const isHighRisk = attentionWeight > 0.7
 
   return (
     <div className={`relative rounded-xl overflow-hidden group transition-transform hover:-translate-y-1 duration-200 ${
@@ -32,7 +33,7 @@ function FrameThumbnail({ frame, index }) {
               #{frame.frame_index}
             </span>
             <span className={`text-xs font-bold mono ${isHighRisk ? 'text-rose-400' : 'text-cyan-400'}`}>
-              {score}%
+              {weightPercent}%
             </span>
           </div>
           {frame.timestamp != null && (
@@ -65,7 +66,7 @@ function FrameThumbnail({ frame, index }) {
       <div className="absolute bottom-0 inset-x-0 h-1">
         <div
           className={`h-full ${isHighRisk ? 'bg-rose-500' : 'bg-cyan-500'}`}
-          style={{ width: `${score}%` }}
+          style={{ width: `${weightPercent}%` }}
         />
       </div>
     </div>
