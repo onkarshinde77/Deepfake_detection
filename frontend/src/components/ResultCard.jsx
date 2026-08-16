@@ -33,40 +33,56 @@ export default function ResultCard({ result }) {
           <p className="text-xs font-mono text-slate-500 uppercase tracking-widest">
             Analysis Result
           </p>
-          <span className={`text-xs font-mono px-2.5 py-1 rounded-full border ${
-            isReal
-              ? 'text-cyan-600 dark:text-cyan-400 bg-cyan-400/10 border-cyan-400/20'
-              : 'text-rose-600 dark:text-rose-400 bg-rose-400/10 border-rose-400/20'
-          }`}>
-            {confidence}% confidence
-          </span>
         </div>
 
-        {/* Main verdict */}
-        <div className="flex items-center gap-5 mb-8">
-          <div className={`p-4 rounded-2xl ${isReal ? 'bg-cyan-500/15' : 'bg-rose-500/15'}`}>
-            {isReal
-              ? <ShieldCheck className="w-12 h-12 text-cyan-500 dark:text-cyan-400" strokeWidth={1.5} />
-              : <ShieldAlert className="w-12 h-12 text-rose-500 dark:text-rose-400" strokeWidth={1.5} />
-            }
-          </div>
-          <div>
-            <p className={`text-5xl sm:text-6xl font-black tracking-tight leading-none ${
-              isReal ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'
-            }`}>
-              {result.prediction}
-            </p>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          {/* Main verdict */}
+          <div className="flex items-center gap-5 flex-1">
+            <div className={`p-4 rounded-2xl ${isReal ? 'bg-cyan-500/15' : 'bg-rose-500/15'}`}>
               {isReal
-                ? 'This video appears to be authentic'
-                : 'This video shows signs of manipulation'
+                ? <ShieldCheck className="w-12 h-12 text-cyan-500 dark:text-cyan-400" strokeWidth={1.5} />
+                : <ShieldAlert className="w-12 h-12 text-rose-500 dark:text-rose-400" strokeWidth={1.5} />
               }
-            </p>
+            </div>
+            <div>
+              <p className={`text-5xl sm:text-6xl font-black tracking-tight leading-none ${
+                isReal ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'
+              }`}>
+                {result.prediction}
+              </p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                {isReal
+                  ? 'This video appears to be authentic'
+                  : 'This video shows signs of manipulation'
+                }
+              </p>
+            </div>
+          </div>
+
+          {/* Circular probability badge */}
+          <div className="flex justify-end sm:mt-1">
+            <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-slate-200/80 dark:bg-slate-700/70 p-2 shadow-inner">
+              <div
+                className="flex h-full w-full items-center justify-center rounded-full"
+                style={{
+                  background: `conic-gradient(${isReal ? '#06b6d4' : '#f43f5e'} ${isReal ? realPct : fakePct}%, rgba(148, 163, 184, 0.28) 0)`,
+                }}
+              >
+                <div className="flex h-[68%] w-[68%] flex-col items-center justify-center rounded-full bg-white dark:bg-slate-900 text-center shadow-sm">
+                  <span className={`text-sxl font-black leading-none ${isReal ? 'text-cyan-600 dark:text-cyan-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    {isReal ? realPct : fakePct}%
+                  </span>
+                  <span className="mt-1 text-[9px] font-mono uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
+                    {isReal ? 'Real' : 'Fake'}
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Probability bars */}
-        <div className="space-y-4">
+        <div className="space-y-4 mt-8">
           {/* Real probability */}
           <div>
             <div className="flex justify-between items-center mb-1.5">

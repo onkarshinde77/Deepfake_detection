@@ -4,7 +4,6 @@ import UploadZone from '../components/UploadZone'
 import VideoPreview from '../components/VideoPreview'
 import AnalysisProgress from '../components/AnalysisProgress'
 import ResultCard from '../components/ResultCard'
-import ProbabilityChart from '../components/ProbabilityChart'
 import FrameGallery from '../components/FrameGallery'
 import SummaryStats from '../components/SummaryStats'
 import DownloadReport from '../components/DownloadReport'
@@ -43,7 +42,7 @@ export default function Home() {
       )}
 
       {/* Main layout: Upload/Preview + Sidebar */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="flex justify-center gap-6">
         {/* ── Left column (2/3 or full if no sidebar elements) ── */}
         <div className="lg:col-span-2 space-y-6">
           {/* Upload zone (hidden once file selected) */}
@@ -114,11 +113,15 @@ export default function Home() {
           {/* Result card */}
           {hasResult && <ResultCard result={result} />}
 
-          {/* Probability chart */}
-          {hasResult && <ProbabilityChart result={result} />}
-
           {/* Frame gallery */}
           {hasResult && <FrameGallery result={result} />}
+
+          {hasResult && (
+            <div className="space-y-6">
+              <SummaryStats result={result} />
+              <DownloadReport result={result} file={file} />
+            </div>
+          )}
 
           {/* Analyze another */}
           {hasResult && (
@@ -130,15 +133,6 @@ export default function Home() {
               Analyze Another Video
             </button>
           )}
-        </div>
-
-        {/* ── Right column (1/3) — always visible sidebar ── */}
-        <div className="space-y-6">
-          {/* Analysis summary stats */}
-          {hasResult && <SummaryStats result={result} />}
-
-          {/* Download report */}
-          {hasResult && <DownloadReport result={result} file={file} />}
         </div>
       </div>
     </div>

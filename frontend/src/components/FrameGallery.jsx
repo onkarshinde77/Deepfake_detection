@@ -73,7 +73,7 @@ function FrameThumbnail({ frame, index }) {
 }
 
 export default function FrameGallery({ result }) {
-  const [showAll, setShowAll] = useState(false)
+  const [showAll, setShowAll] = useState(true)
   if (!result?.frame_scores?.length) return null
 
   const frames = result.frame_scores
