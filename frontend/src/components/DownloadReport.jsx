@@ -35,6 +35,8 @@ function buildReport(result, file) {
       frame_index: f.frame_index,
       timestamp: f.timestamp,
       deepfake_score: f.score,
+      real_score: f.real_score,
+      attention_weight: f.attention_weight,
       is_influential: f.is_influential,
     })) ?? [],
   }

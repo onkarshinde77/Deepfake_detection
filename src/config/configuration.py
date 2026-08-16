@@ -237,7 +237,7 @@ class ConfigurationManager:
     def get_prediction_config(self) -> PredictionConfig:
 
         config = self.configuration["prediction"]
-        artifact_directory = Path(self.artifact_dir_name) / config["artifact_directory"]
+        artifact_directory = self.artifact_dir_name / config["artifact_directory"]
         extracted_frames_directory = (artifact_directory / config["extracted_frames_directory"])
         detected_faces_directory = ( artifact_directory / config["detected_faces_directory"])
         prediction_result_file_path = (artifact_directory / config["prediction_result_file"])

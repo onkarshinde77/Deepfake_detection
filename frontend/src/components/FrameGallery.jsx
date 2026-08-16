@@ -26,18 +26,18 @@ function FrameThumbnail({ frame, index }) {
       )}
 
       {/* Score overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent">
         <div className="absolute bottom-0 inset-x-0 p-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-mono text-white">
               #{frame.frame_index}
             </span>
-            <span className={`text-xs font-bold mono ${isHighRisk ? 'text-rose-400' : 'text-cyan-400'}`}>
+            <span className={`text-xs font-bold mono ${isHighRisk ? 'text-rose-300' : 'text-cyan-300'}`}>
               {weightPercent}%
             </span>
           </div>
           {frame.timestamp != null && (
-            <p className="text-[10px] text-slate-300 dark:text-slate-400 mt-0.5">
+            <p className="text-[10px] text-slate-200 mt-0.5">
               {frame.timestamp.toFixed(2)}s
             </p>
           )}

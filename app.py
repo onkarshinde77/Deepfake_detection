@@ -154,11 +154,11 @@ async def _run_prediction(file: UploadFile) -> JSONResponse:
 async def analyze_video(video: UploadFile = File(..., description="Video file to analyze")):
     return await _run_prediction(video)
 
-@app.post("/api/predict",summary="Analyze video for deepfakes (alias)",include_in_schema=True,)
-async def predict_video(video: UploadFile = File(...)):
-    return await _run_prediction(video)
+# @app.post("/api/predict",summary="Analyze video for deepfakes (alias)",include_in_schema=True,)
+# async def predict_video(video: UploadFile = File(...)):
+#     return await _run_prediction(video)
 
-# ── Dev entry point 
+# Dev entry point 
 if __name__ == "__main__":
     uvicorn.run("app:app",host="0.0.0.0",port=8000,reload=True,log_level="info",)
 

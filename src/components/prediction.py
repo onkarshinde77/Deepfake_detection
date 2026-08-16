@@ -345,7 +345,6 @@ class Prediction:
                 required_frames=sequence_length,
                 extracted_frames_dir=extracted_frames_dir,
             )
-
             frames_analyzed = len(frame_path_list)
 
             # Compute per-frame video timestamps so the UI can display them.
@@ -370,13 +369,13 @@ class Prediction:
                     "Please upload a video with clearly visible faces."
                 )
 
-            # ── Step 3: build input tensor ────────────────────────────────────
+            # Step 3: build input tensor
             input_tensor = self.create_input_tensor(
                 face_path_list=face_path_list,
                 sequence_length=sequence_length,
             )
 
-            # ── Step 4: model inference with attention ────────────────────────
+            # Step 4: model inference with attention
             with torch.no_grad():
                 logits, attn_weights = self.model.forward_with_attention(input_tensor)
                 # logits:      (1, 1)
@@ -390,7 +389,7 @@ class Prediction:
                 w_max = max(weights_cpu) if max(weights_cpu) > 0 else 1.0
                 norm_weights = [w / w_max for w in weights_cpu]
 
-            # ── Step 5: classification verdict ────────────────────────────────
+            # Step 5: classification verdict
             if deepfake_prob >= 0.5:
                 prediction = "DEEPFAKE"
                 confidence = deepfake_prob
@@ -398,7 +397,7 @@ class Prediction:
                 prediction = "REAL"
                 confidence = real_prob
 
-            # ── Step 6: map attention weights → per-frame scores ──────────────
+            # Step 6: map attention weights → per-frame scores
             # norm_weights has one value per position in [0, sequence_length).
             # face_path_list may be shorter than sequence_length if some frames had no face;
             # we sort by filename (matches create_input_tensor sort order).
@@ -415,8 +414,10 @@ class Prediction:
             for frame_idx, frame_path in enumerate(frame_path_list):
                 pos = face_stem_to_pos.get(frame_path.stem)
                 attention_weight = norm_weights[pos] if pos is not None and pos < len(norm_weights) else 0.0
-                # Raw deepfake-ness score: attention weight * deepfake_prob (scaled to 0-1)
+                # Per-frame scores should reflect the model's current global probability,
+                # weighted by the temporal attention assigned to this frame.
                 deepfake_frame_score = round(float(attention_weight) * deepfake_prob, 4)
+                real_frame_score = round(float(attention_weight) * real_prob, 4)
 
                 face_crop_path = face_path_by_stem.get(frame_path.stem)
                 face_img = None
@@ -443,12 +444,13 @@ class Prediction:
                     "frame_index":      frame_idx,
                     "timestamp":        frame_timestamps[frame_idx] if frame_idx < len(frame_timestamps) else 0.0,
                     "score":            deepfake_frame_score,
+                    "real_score":       real_frame_score,
                     "attention_weight": round(float(attention_weight), 4),
                     "thumbnail":        face_img,
                     "is_influential":   False,
                 })
 
-            # ── Step 7: top-5 most influential frames (highest attention weight) ──
+            # Step 7: top-5 most influential frames (highest attention weight)
             indexed_weights = []
             for frame_idx, frame_path in enumerate(frame_path_list):
                 pos = face_stem_to_pos.get(frame_path.stem)
