@@ -8,7 +8,6 @@ from fastapi import FastAPI, File, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-# from src.logger.logger import logging
 from src.config.configuration import ConfigurationManager
 from src.components.model_preparation import ModelPreparation
 from src.components.prediction import Prediction
@@ -22,7 +21,6 @@ _prediction: Prediction | None = None
 
 def _load_model() -> Prediction:
     """Build model + load best_model.pth once at startup."""
-    # logging.info(f"Loading model on device: {DEVICE}")
     config = ConfigurationManager()
 
     model_preparation_config = config.get_model_preparation_config()
@@ -37,7 +35,6 @@ def _load_model() -> Prediction:
         prediction_config=prediction_config,
         model=model,
     )
-    # logging.info("Model loaded and ready.")
     return prediction
 
 
@@ -45,10 +42,8 @@ def _load_model() -> Prediction:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _prediction
-    # logging.info("=== DeepScan API startup ===")
     _prediction = _load_model()
     yield
-    # logging.info("=== DeepScan API shutdown ===")
 
 # ── FastAPI app  
 app = FastAPI(
