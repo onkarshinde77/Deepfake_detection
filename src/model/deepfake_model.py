@@ -2,8 +2,6 @@ import math
 import torch
 import torch.nn as nn
 import timm
-
-from src.logger.logger import logging
 from src.transformer.transformer import DeepfakeTransformer
 
 class DeepfakeModel(nn.Module):

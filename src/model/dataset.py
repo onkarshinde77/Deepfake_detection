@@ -2,14 +2,10 @@ import random
 from pathlib import Path
 from typing import List
 import cv2
-import time
 import torch
-from PIL import Image
-import torchvision.transforms as T
 from torchvision import transforms
 from torch.utils.data import Dataset
 
-from src.logger.logger import logging
 
 class DeepfakeDataset(Dataset):
 
@@ -31,7 +27,6 @@ class DeepfakeDataset(Dataset):
 
     def create_transform(self):
         # if self.training:
-        #     logging.info("I am in create_transform function dataset.py file to tranform image for training")
         #     return transforms.Compose([
         #         transforms.ToPILImage(), # converts this NumPy array into a PIL (Python Imaging Library) Image object.
         #         transforms.Resize((self.image_size, self.image_size)),
@@ -40,7 +35,6 @@ class DeepfakeDataset(Dataset):
         #         transforms.ToTensor(),
         #         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
         #     ])
-        logging.info("I am in create_transform function dataset.py file to tranform image for validation/testing")
         return transforms.Compose([
             transforms.ToPILImage(),
             transforms.Resize((self.image_size, self.image_size)),
@@ -63,11 +57,9 @@ class DeepfakeDataset(Dataset):
                 if not self.has_valid_frames(video_directory):
                     skipped += 1
                     continue
-                # logging.info(f"load video for create dataset in video_directory_list : {video_directory} : lable : {label}") # remove this after
                 video_directory_list.append((video_directory, label))
-        if skipped > 0:
-            logging.info(f"[DeepfakeDataset] WARNING: Skipped {skipped} empty video directories.")
-            print(f"[DeepfakeDataset] WARNING: Skipped {skipped} empty video directories.")
+        # if skipped > 0:
+        #     print(f"[DeepfakeDataset] WARNING: Skipped {skipped} empty video directories.")
         random.shuffle(video_directory_list)
         return video_directory_list
 
@@ -79,7 +71,6 @@ class DeepfakeDataset(Dataset):
         return count==32
                 
     def read_video_frames(self, video_directory: Path):
-        read_start = time.perf_counter() # temporaty code remove it after
         frame_list = []
         frame_path_list = sorted(video_directory.iterdir())
         for frame_path in frame_path_list:

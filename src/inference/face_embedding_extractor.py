@@ -35,13 +35,9 @@ from PIL import Image
 
 from src.model.deepfake_model import DeepfakeModel
 from src.config.configuration import ConfigurationManager
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 
-
-# ─────────────────────────────────────────────────────────────────────────────
 # Default image pre-processing transform (identical to training pipeline).
-# ─────────────────────────────────────────────────────────────────────────────
 def _default_transform(image_size: int = 380) -> T.Compose:
     return T.Compose([
         T.Resize((image_size, image_size)),
@@ -82,15 +78,12 @@ class FaceEmbeddingExtractor:
             self.image_size = image_size
             self.transform = _default_transform(image_size)
 
-            # ── Device ───────────────────────────────────────────────────────
             if device == "auto":
                 self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
             else:
                 self.device = torch.device(device)
 
-            logging.info(f"FaceEmbeddingExtractor: using device {self.device}")
-
-            # ── Build model from config ───────────────────────────────────────
+            # Build model from config
             config_manager = ConfigurationManager()
             cfg = config_manager.get_model_preparation_config()
 
@@ -105,10 +98,9 @@ class FaceEmbeddingExtractor:
                 transformer_dropout=cfg.transformer_dropout,
                 classifier_hidden_dim_1=cfg.classifier_hidden_dim_1,
                 classifier_hidden_dim_2=cfg.classifier_hidden_dim_2,
-                number_of_classes=cfg.number_of_classes
             )
 
-            # ── Load trained weights ──────────────────────────────────────────
+            # Load trained weights 
             model_path = Path(model_path)
             if not model_path.exists():
                 raise FileNotFoundError(
@@ -121,16 +113,10 @@ class FaceEmbeddingExtractor:
             self.model.to(self.device)
             self.model.eval()
 
-            logging.info(
-                f"FaceEmbeddingExtractor: loaded fine-tuned model from {model_path}"
-            )
-
         except Exception as error:
             raise CustomException(error, sys)
 
-    # ─────────────────────────────────────────────────────────────────────────
     # Extract a 512-dim embedding from a single image file path.
-    # ─────────────────────────────────────────────────────────────────────────
     def extract_from_path(self, image_path: Union[str, Path]) -> torch.Tensor:
         """
         Parameters
@@ -148,9 +134,7 @@ class FaceEmbeddingExtractor:
         except Exception as error:
             raise CustomException(error, sys)
 
-    # ─────────────────────────────────────────────────────────────────────────
     # Extract 512-dim embeddings from a list of image file paths (batched).
-    # ─────────────────────────────────────────────────────────────────────────
     def extract_from_paths(
         self,
         image_paths: List[Union[str, Path]]
@@ -174,9 +158,7 @@ class FaceEmbeddingExtractor:
         except Exception as error:
             raise CustomException(error, sys)
 
-    # ─────────────────────────────────────────────────────────────────────────
     # Extract 512-dim embeddings from a pre-loaded normalized tensor.
-    # ─────────────────────────────────────────────────────────────────────────
     def extract_from_tensor(self, face_tensor: torch.Tensor) -> torch.Tensor:
         """
         Parameters
@@ -192,9 +174,7 @@ class FaceEmbeddingExtractor:
         except Exception as error:
             raise CustomException(error, sys)
 
-    # ─────────────────────────────────────────────────────────────────────────
     # Internal: run the backbone + transformer to get (B, 512) embeddings.
-    # ─────────────────────────────────────────────────────────────────────────
     @torch.no_grad()
     def _run_embedding(self, face_tensor: torch.Tensor) -> torch.Tensor:
         face_tensor = face_tensor.to(self.device)
@@ -202,9 +182,6 @@ class FaceEmbeddingExtractor:
         return embeddings.cpu()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# Quick smoke-test: python -m src.inference.face_embedding_extractor
-# ─────────────────────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     import argparse
 
