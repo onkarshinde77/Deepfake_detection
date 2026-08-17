@@ -4,7 +4,6 @@ import cv2
 import torch
 from insightface.app import FaceAnalysis
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import FaceDetectionConfig
 from src.entity.artifact_entity import (
@@ -24,7 +23,6 @@ class FaceDetection:
         self.app = None
         ctx_id = 0 if torch.cuda.is_available() else -1
         device_name = torch.cuda.get_device_name(0) if ctx_id == 0 else "CPU"
-        logging.info(f"InsightFace detector running on: {device_name} (ctx_id={ctx_id})")
 
     def create_artifact_directories(self):
         self.face_detection_config.artifact_directory.mkdir(parents=True, exist_ok=True)
@@ -65,24 +63,20 @@ class FaceDetection:
     def detect_face(self, bgr_image):
         detections = self.app.get(bgr_image)
         if not detections:
-            logging.debug("No faces detected in frame")
             return None
         valid_faces = []
         for face in detections:
             if face.det_score < self.face_detection_config.minimum_face_confidence:
-                logging.debug(f"Face confidence {face.det_score:.2f} below threshold {self.face_detection_config.minimum_face_confidence}")
                 continue
             x1, y1, x2, y2 = int(face.bbox[0]), int(face.bbox[1]), int(face.bbox[2]), int(face.bbox[3])
             face_area = (x2 - x1) * (y2 - y1)
             if face_area > 0:
                 valid_faces.append((face_area, (x1, y1, x2, y2)))
         if not valid_faces:
-            logging.debug("No valid faces after filtering")
             return None
         if self.face_detection_config.select_largest_face:
             valid_faces.sort(key=lambda f: f[0], reverse=True)
         selected_face = valid_faces[0][1]
-        logging.debug(f"Selected face bbox: {selected_face}, area: {valid_faces[0][0]}")
         return selected_face
 
     def crop_and_resize_face(self, bgr_image, bounding_box):
@@ -111,7 +105,6 @@ class FaceDetection:
         for frame_path in frame_path_list:
             bgr_image = cv2.imread(str(frame_path))
             if bgr_image is None:
-                logging.warning(f"Could not read frame: {frame_path.name}. Skipping.")
                 continue
 
             bounding_box = self.detect_face(bgr_image)
@@ -130,10 +123,6 @@ class FaceDetection:
             faces_saved += 1
 
         if faces_saved == 0 and missed_frames:
-            logging.warning(
-                f"No faces detected in any frame of '{video_frame_directory.name}'. "
-                f"Saving {len(missed_frames)} resized original frames as fallback."
-            )
             for frame_path, bgr_image in missed_frames:
                 resized = self.resize_frame(bgr_image)
                 cv2.imwrite(str(output_directory / frame_path.name), resized)
@@ -150,7 +139,6 @@ class FaceDetection:
         total_videos = len(video_directory_list)
 
         for video_index, video_directory in enumerate(video_directory_list, 1):
-            logging.info(f"  [{video_index}/{total_videos}] Processing video: {video_directory.name}")
             output_directory = self.create_video_face_directory(
                 parent_directory=destination_directory,
                 video_name=video_directory.name
@@ -159,19 +147,10 @@ class FaceDetection:
                 video_frame_directory=video_directory,
                 output_directory=output_directory
             )
-            logging.info(f"Faces saved: {faces_saved} | Frames without face: {faces_missed}")
 
     def initiate_face_detection(self) -> FaceDetectionArtifact:
         try:
-            logging.info("Face Detection started (InsightFace detector).")
-            logging.info(
-                f"  Output face size: "
-                f"{self.face_detection_config.face_output_size}x"
-                f"{self.face_detection_config.face_output_size} px"
-            )
-
             if self.is_artifact_present():
-                logging.info("Face Detection artifact already exists. Skipping face detection step.")
                 return FaceDetectionArtifact(
                     artifact_directory=self.face_detection_config.artifact_directory,
                     detected_face_directory=self.face_detection_config.detected_face_directory,
@@ -187,21 +166,11 @@ class FaceDetection:
             self.app.prepare(ctx_id=ctx_id, det_size=(640, 640))
             self.create_artifact_directories()
 
-            logging.info("Processing DEEPFAKE videos ...")
             if not self.face_detection_config.deepfake_face_directory.exists() :
                 self.detect_faces_from_directory(
                     source_directory=self.frame_extraction_artifact.deepfake_frame_directory,
                     destination_directory=self.face_detection_config.deepfake_face_directory
                 )
-            else:
-                logging.info("Face Detection artifact already exists. Skipping face detection step for deepfake.")
-
-            logging.info("Processing ORIGINAL videos ...")
-            self.detect_faces_from_directory(
-                source_directory=self.frame_extraction_artifact.original_frame_directory,
-                destination_directory=self.face_detection_config.original_face_directory
-            )
-            logging.info("Face Detection completed successfully.")
 
             return FaceDetectionArtifact(
                 artifact_directory=self.face_detection_config.artifact_directory,

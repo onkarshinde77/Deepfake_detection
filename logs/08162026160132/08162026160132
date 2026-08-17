@@ -1,9 +1,0 @@
-[2026-08-16 16:01:33,383] 148 root - INFO - Building DeepfakeModel architecture for inference (no pretrained weights loaded).
-[2026-08-16 16:01:34,153] 162 root - INFO - Model architecture ready. Trained weights will be loaded by Prediction component.
-[2026-08-16 16:01:34,720] 94 root - INFO - Best trained model loaded from: artifacts\model_training\trained_model\best_model.pth
-[2026-08-16 16:01:37,207] 36 root - INFO - face_model_artifact_dir for prediction : artifacts
-[2026-08-16 16:01:38,785] 39 root - INFO - InsightFace detector initialised (ctx_id=-1).
-[2026-08-16 16:01:38,785] 55 root - INFO - Prediction transform: Resize(380) \u2192 ToTensor \u2192 Normalize(ImageNet stats).
-[2026-08-16 16:02:17,655] 135 root - INFO - 32 frames extracted.
-[2026-08-16 16:02:49,744] 207 root - INFO - 32 faces detected.
-[2026-08-16 16:03:18,580] 467 root - INFO - api_inference done | prediction=DEEPFAKE | deepfake_prob=0.9706 | frames=32 | faces=32 | time=67.686s

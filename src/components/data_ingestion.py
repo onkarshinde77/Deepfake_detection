@@ -2,7 +2,6 @@ import json
 import sys
 from pathlib import Path
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.constants import SUPPORTED_VIDEO_EXTENSIONS
 from src.entity.config_entity import DataIngestionConfig
@@ -76,10 +75,7 @@ class DataIngestion:
     # Execute complete Data Ingestion pipeline.
     def initiate_data_ingestion(self) -> DataIngestionArtifact:
         try:
-            logging.info("Data Ingestion started.")
-
             if self.is_artifact_present():
-                logging.info("Data ingestion artifact already exists. Skipping data ingestion step.")
                 summary = self.load_dataset_summary()
                 return DataIngestionArtifact(
                     artifact_directory=self.data_ingestion_config.artifact_directory,
@@ -104,11 +100,6 @@ class DataIngestion:
                 total_original_videos,
                 total_dataset_videos
             )
-
-            logging.info(f"Deepfake Videos : {total_deepfake_videos}")
-            logging.info(f"Original Videos : {total_original_videos}")
-            logging.info(f"Total Videos : {total_dataset_videos}")
-            logging.info("Data Ingestion completed.")
 
             return DataIngestionArtifact(
                 artifact_directory=self.data_ingestion_config.artifact_directory ,

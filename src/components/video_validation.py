@@ -1,11 +1,9 @@
-from pandas.core.indexers import objects
 import json
 import shutil
 import sys
 from pathlib import Path
 import cv2
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.constants import SUPPORTED_VIDEO_EXTENSIONS
 from src.entity.config_entity import VideoValidationConfig
@@ -117,14 +115,8 @@ class VideoValidation:
                     destination_directory=destination_directory
                 )
                 valid_video_count += 1
-                logging.info(
-                    f"Valid Video : {video_path.name} | Resolution: {metadata['resolution']}"
-                )
             else:
                 invalid_video_count += 1
-                logging.warning(
-                    f"Invalid Video : {video_path.name} -> {validation_message}"
-                )
 
         summary = {
             "total_videos": len(video_path_list),
@@ -265,12 +257,8 @@ class VideoValidation:
     # Execute complete Video Validation pipeline.
     def initiate_video_validation(self) -> VideoValidationArtifact:
         try:
-            logging.info("Video Validation started.")
-
             if self.is_artifact_present():
-                logging.info("Video validation artifact already exists. Skipping validation step.")
                 validation_report = self.load_validation_report()
-                logging.info(f"Validation report loaded: {str(validation_report)}")
                 artifact_obj = self.build_video_validation_artifact(validation_report)
                 return artifact_obj
 
@@ -358,14 +346,6 @@ class VideoValidation:
                 invalid_deepfake_videos +
                 invalid_original_videos
             )
-
-            logging.info(f"Valid Deepfake Videos : {valid_deepfake_videos}")
-            logging.info(f"Valid Original Videos : {valid_original_videos}")
-            logging.info(f"Invalid Deepfake Videos : {invalid_deepfake_videos}")
-            logging.info(f"Invalid Original Videos : {invalid_original_videos}")
-            logging.info(f"Total Valid Videos : {total_valid_videos}")
-            logging.info(f"Total Invalid Videos : {total_invalid_videos}")
-            logging.info("Video Validation completed.")
 
             return VideoValidationArtifact(
                 artifact_directory=self.video_validation_config.artifact_directory,

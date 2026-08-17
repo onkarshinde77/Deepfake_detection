@@ -1,7 +1,6 @@
 import json
 import sys
 import base64
-import io
 import time
 from pathlib import Path
 import cv2
@@ -10,7 +9,6 @@ import torchvision.transforms as transforms
 from insightface.app import FaceAnalysis
 from PIL import Image
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import PredictionConfig
 from src.entity.artifact_entity import PredictionArtifact
@@ -33,10 +31,8 @@ class Prediction:
             name="buffalo_l",
             root=self.prediction_config.face_model_artifact_dir
         )
-        logging.info(f"face_model_artifact_dir for prediction : {self.prediction_config.face_model_artifact_dir}")
         ctx_id = 0 if torch.cuda.is_available() else -1
         self.face_app.prepare(ctx_id=ctx_id, det_size=(640, 640))
-        logging.info(f"InsightFace detector initialised (ctx_id={ctx_id}).")
 
         # Build the same transform used at training/validation time (dataset.py create_transform).
         # Training pipeline: ToPILImage → Resize(image_size) → ToTensor → Normalize
@@ -52,10 +48,6 @@ class Prediction:
                 std=[0.229, 0.224, 0.225]
             )
         ])
-        logging.info(
-            f"Prediction transform: Resize({self.prediction_config.image_size}) "
-            f"→ ToTensor → Normalize(ImageNet stats)."
-        )
 
     # Create base artifact directory.
     def create_artifact_directories(self):
@@ -91,7 +83,6 @@ class Prediction:
 
         self.model.to(self.device)
         self.model.eval()
-        logging.info(f"Best trained model loaded from: {best_model_path}")
 
     # Calculate uniformly sampled frame indices.
     def calculate_frame_indices(self,total_frames,required_frames):
@@ -132,7 +123,6 @@ class Prediction:
             extracted_frame_paths.append(frame_path)
 
         video_capture.release()
-        logging.info(f"{len(extracted_frame_paths)} frames extracted.")
 
         return extracted_frame_paths
 
@@ -193,7 +183,6 @@ class Prediction:
 
             face_bgr = self.detect_and_crop_face(bgr_image)
             if face_bgr is None:
-                logging.debug(f"No face detected in frame: {frame_path.name}. Skipping.")
                 continue
 
             face_path = (
@@ -204,7 +193,6 @@ class Prediction:
             cv2.imwrite(str(face_path), face_bgr)
             detected_face_paths.append(face_path)
 
-        logging.info(f"{len(detected_face_paths)} faces detected.")
         return detected_face_paths
 
     # Create model input tensor from detected face images.
@@ -250,9 +238,6 @@ class Prediction:
             predicted_label = "Original"
             prediction_probability = 1.0 - probability
 
-        logging.info(f"Prediction : {predicted_label}")
-        logging.info(f"Confidence : {prediction_probability:.4f}")
-
         return (
             predicted_label,
             prediction_probability
@@ -271,7 +256,6 @@ class Prediction:
     # Execute complete prediction pipeline.
     def initiate_prediction(self, video_path: Path) -> PredictionArtifact:
         try:
-            logging.info("Prediction started.")
             sequence_length = self.prediction_config.sequence_length
 
             # Create unique prediction directory and subdirectories
@@ -304,7 +288,6 @@ class Prediction:
                 prediction_probability=prediction_probability,
                 result_file_path=result_file_path
             )
-            logging.info(f"Prediction completed. Results saved in: {pred_dir}")
 
             return PredictionArtifact(
                 artifact_directory=pred_dir,
@@ -463,15 +446,7 @@ class Prediction:
 
             for frame_idx in top5_frame_indices:
                 frame_scores[frame_idx]["is_influential"] = True
-
             processing_time = round(time.perf_counter() - t_start, 3)
-
-            logging.info(
-                f"api_inference done | prediction={prediction} | "
-                f"deepfake_prob={deepfake_prob:.4f} | "
-                f"frames={frames_analyzed} | faces={faces_detected} | "
-                f"time={processing_time}s"
-            )
 
             return {
                 "prediction":             prediction,

@@ -2,7 +2,6 @@ import sys
 from pathlib import Path
 import cv2
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import FrameExtractionConfig
 from src.entity.artifact_entity import (
@@ -103,8 +102,6 @@ class FrameExtraction:
         video_path_list = self.get_video_paths(source_directory)
         
         for video_path in video_path_list:
-            logging.info(f"Extracting frames from : {video_path.name}")
-
             video_frame_directory = self.create_video_frame_directory(
                 parent_directory=destination_directory,
                 video_name=video_path.stem
@@ -114,23 +111,19 @@ class FrameExtraction:
                 output_directory=video_frame_directory
             )    
             total_extracted_frames += extracted_frame_count
-            logging.info(f"{extracted_frame_count} frames extracted from {video_path.name}")
 
         return total_extracted_frames
 
     # Execute complete Frame Extraction pipeline.
     def initiate_frame_extraction(self) -> FrameExtractionArtifact:
         try:
-            logging.info("Frame Extraction started.")
             if self.is_artifact_present():
-                logging.info("Frame extraction artifact already exists. Skipping frame extraction step.")
                 frame_extraction_artifact = FrameExtractionArtifact(
                     artifact_directory=self.frame_extraction_config.artifact_directory,
                     extracted_frame_directory=self.frame_extraction_config.extracted_frame_directory,
                     deepfake_frame_directory=self.frame_extraction_config.deepfake_frame_directory,
                     original_frame_directory=self.frame_extraction_config.original_frame_directory
                 )
-                logging.info("Frame Extraction completed.")
                 return frame_extraction_artifact
                 
             self.create_artifact_directories()
@@ -143,11 +136,6 @@ class FrameExtraction:
                 source_directory=self.video_validation_artifact.validated_original_directory,
                 destination_directory=self.frame_extraction_config.original_frame_directory
             )
-            logging.info(f"Deepfake Frames : {deepfake_frame_count}")
-            logging.info(f"Original Frames : {original_frame_count}")
-            logging.info(f"Total Frames : {deepfake_frame_count + original_frame_count}")
-            logging.info("Frame Extraction completed.")
-
             return FrameExtractionArtifact(
                 artifact_directory=self.frame_extraction_config.artifact_directory,
                 extracted_frame_directory=self.frame_extraction_config.extracted_frame_directory,

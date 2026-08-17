@@ -16,7 +16,6 @@ from sklearn.metrics import (
 )
 from tqdm import tqdm
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import ModelEvaluationConfig
 from src.entity.artifact_entity import (
@@ -51,7 +50,6 @@ class ModelEvaluation:
         )
         self.model.to(self.device)
         self.model.eval()
-        logging.info("Best trained model loaded successfully & set to evaluation mode.")
     
     # Evaluate model on the test dataset.
     def evaluate_model(self):
@@ -215,7 +213,6 @@ class ModelEvaluation:
     def initiate_model_evaluation(self) -> ModelEvaluationArtifact:
 
         try:
-            logging.info("Model Evaluation started.")
             self.create_artifact_directories()
             self.load_trained_model()
             (
@@ -246,7 +243,6 @@ class ModelEvaluation:
                 true_positive_rate=true_positive_rate,
                 roc_auc=evaluation_metrics["roc_auc"]
             )
-            logging.info("Model Evaluation completed.")
 
             return ModelEvaluationArtifact(
                 artifact_directory=self.model_evaluation_config.artifact_directory,

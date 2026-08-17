@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 from tqdm import tqdm
 
-from src.logger.logger import logging
 from src.exception.exception import CustomException
 from src.entity.config_entity import DatasetCreationConfig
 from src.entity.artifact_entity import (
@@ -59,14 +58,12 @@ class DatasetCreation:
 
     # Split videos into train, validation and test.
     def split_video_directories(self,video_directory_list: list[Path]):
-        logging.info(f"###### Starting split video directory : {video_directory_list} #######")
         if self.dataset_creation_config.shuffle_dataset:
             # random.seed() : "Whenever you generate random numbers, always start from this fixed starting point."
             random.seed(self.dataset_creation_config.random_seed)
             random.shuffle(video_directory_list)
 
         total_videos = len(video_directory_list)
-        logging.info(f"###### Totoal Video : {total_videos} #######")
 
         train_end_index = int(total_videos * self.dataset_creation_config.train_split_ratio )
         validation_end_index = (train_end_index + int(total_videos * self.dataset_creation_config.validation_split_ratio))
@@ -82,7 +79,6 @@ class DatasetCreation:
     
     # Copy video directories to the destination directory.
     def copy_video_directories(self,video_directory_list: list[Path],destination_class_directory: Path):
-        logging.info(f"###### start copying video directories : {destination_class_directory.name} #######")
         destination_class_directory.mkdir(parents=True,exist_ok=True)
         for video_directory in tqdm(video_directory_list):
             destination_video_directory = (
@@ -125,13 +121,6 @@ class DatasetCreation:
             destination_class_directory=test_class_directory
         )
 
-        logging.info(
-            f"{source_class_directory.name} -> "
-            f"Train : {len(train_videos)}, "
-            f"Validation : {len(validation_videos)}, "
-            f"Test : {len(test_videos)}"
-        )
-
         del train_videos
         del validation_videos
         del test_videos
@@ -140,7 +129,6 @@ class DatasetCreation:
     # Execute complete Dataset Creation pipeline.
     def initiate_dataset_creation(self) -> DatasetCreationArtifact:
         try:
-            logging.info("Dataset Creation started.")
             total_ratio = (
                 self.dataset_creation_config.train_split_ratio +
                 self.dataset_creation_config.validation_split_ratio +
@@ -151,7 +139,6 @@ class DatasetCreation:
                 raise ValueError("Dataset split ratios must sum to 1.0.")
 
             if self.is_artifact_present():
-                logging.info("Dataset creation artifact already exists. Skipping dataset creation step.")
                 return DatasetCreationArtifact(
                     artifact_directory=self.dataset_creation_config.artifact_directory,
                     dataset_directory=self.dataset_creation_config.dataset_directory,
@@ -176,7 +163,6 @@ class DatasetCreation:
                 test_class_directory=self.dataset_creation_config.test_directory / self.dataset_creation_config.original_class_name,
             )
 
-            logging.info("Dataset Creation completed.")
             return DatasetCreationArtifact(
                 artifact_directory=self.dataset_creation_config.artifact_directory,
                 dataset_directory=self.dataset_creation_config.dataset_directory,
