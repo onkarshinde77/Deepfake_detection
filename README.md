@@ -167,3 +167,41 @@ The model was rigorously tested on a hold-out test dataset of 300 videos (150 Re
 | ![Confusion Matrix](assets/model_evaluation/confusion_matrix.png) | ![ROC Curve](assets/model_evaluation/roc_curve.png) |
 
 ---
+
+## 🚀 How to Run
+
+### Backend (FastAPI)
+
+```bash
+# 1. Create and activate a virtual environment
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # Linux / WSL / macOS
+
+# 2. Install dependencies
+python -m pip install -r requirements.txt
+
+# 3. Start the API server (with auto-reload)
+uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+```
+
+The API will be available at **http://localhost:8000**.
+
+---
+
+### Frontend (React + Vite)
+
+```bash
+# 1. Navigate to the frontend directory
+cd frontend
+
+# 2. Install Node dependencies
+npm i
+
+# 3. Start the development server (with HMR)
+npm run dev
+```
+
+The UI will be available at **http://localhost:5173**.
+
+---

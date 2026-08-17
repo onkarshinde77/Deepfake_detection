@@ -1,7 +1,3 @@
-python -m venv .venv
-.venv/Scripts/activate
-python -m pip install -r requirements.txt
-
 # activate gpu virtual enviroment
 wsl -d Ubuntu -u meow
 # activate virtual environment
@@ -15,11 +11,16 @@ nvidia-smi
 # Continuously monitor VRAM (refresh every second)
 nvidia-smi -l 2
 
+python -m venv .venv
+.venv/Scripts/activate
+python -m pip install -r requirements.txt
+ 
 # Backend run (first activate virtual environment )
-cd /mnt/f/Projects/Deepfake_detection
 uvicorn app:app --host 0.0.0.0 --port 8000 --reload
 
 # Frontend
-conda deactivate
-cd /mnt/f/Projects/Deepfake_detection/frontend
+cd frontend
 npm run dev
+
+# docker run command
+docker run -p 8000:8000 deepscan-backend
