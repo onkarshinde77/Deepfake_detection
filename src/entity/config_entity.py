@@ -12,9 +12,9 @@ class DataIngestionConfig:
     
 # Data Ingestion Config
 @dataclass(frozen=True)
-class DataIngestionConfig:
+class DataIngestionConfig:  
     artifact_directory: Path
-    dataset_directory: Path
+    dataset_directory: Path 
     deepfake_directory: Path
     original_directory: Path
     dataset_summary_file_path: Path
