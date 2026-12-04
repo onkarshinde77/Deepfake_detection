@@ -203,5 +203,5 @@ npm run dev
 ```
 
 The UI will be available at **http://localhost:5173**.
-
+### Train models for this projects : **https://drive.google.com/drive/folders/1WlTOPEDH2eyqN4p2FGF1HJeAYGT4S9D0?usp=sharing**
 ---
